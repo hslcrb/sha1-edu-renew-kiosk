@@ -1,6 +1,5 @@
-// @ts-nocheck -- existing React view preserved while migrating its legacy createElement overloads.
 import React, { useState, useEffect } from 'react';
-const h = React.createElement;
+const h = React.createElement as (...args: any[]) => React.ReactElement;
 type Entry = {id:string; kind:'meal'|'exercise'|'weight'; name?:string; meal?:string; minutes?:number; value?:number};
 type Days = Record<string,{entries:Entry[]}>;
 type Props = {stage:1|2; otherHref?:string};
@@ -13,8 +12,8 @@ const dateKey=(offset=0)=>{const d=new Date();d.setDate(d.getDate()+offset);retu
 const dateLabel=k=>{const [y,m,d]=k.split('-').map(Number);return new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(new Date(y,m-1,d))};
 const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const paths={leaf:'M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-8 8-16ZM5 21c3-5 6-8 11-11',meal:'M5 3v8a3 3 0 0 0 6 0V3M8 3v18M19 3c-3 3-4 7-4 10h4v8M19 3v10',run:'M14 3h.01M7 13l4-4 4 4h5M11 9l-2 6-5 5M9 15l5 3 1 4M14 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4',scale:'M4 5h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm4 5a5 5 0 0 1 8 0M12 9l2 3',plus:'M12 5v14M5 12h14',left:'m15 18-6-6 6-6',right:'m9 18 6-6-6-6',check:'m5 12 4 4L19 6'};
-function Icon({name,size=20}){return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]||paths.plus}))}
-function Ring({value,total,label}){const r=27,c=2*Math.PI*r,part=Math.min(1,value/total);return h('div',{className:'ring-wrap'},h('div',{className:'ring','aria-label':label+' '+value+' / '+total},h('svg',{viewBox:'0 0 66 66','aria-hidden':true},h('circle',{className:'track',cx:33,cy:33,r}),h('circle',{className:'progress',cx:33,cy:33,r,strokeDasharray:(c*part)+' '+c})),h('b',null,value)),h('small',null,label))}
+function Icon({name,size=20}:{name:string;size?:number}){return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]||paths.plus}))}
+function Ring({value,total,label}:{value:number;total:number;label:string}){const r=27,c=2*Math.PI*r,part=Math.min(1,value/total);return h('div',{className:'ring-wrap'},h('div',{className:'ring','aria-label':label+' '+value+' / '+total},h('svg',{viewBox:'0 0 66 66','aria-hidden':true},h('circle',{className:'track',cx:33,cy:33,r}),h('circle',{className:'progress',cx:33,cy:33,r,strokeDasharray:(c*part)+' '+c})),h('b',null,value)),h('small',null,label))}
 export default function HarugyeolApp({stage=2,otherHref}: Props){
 const modern=stage===2,key='harugyeol-stage-'+stage;
 const [view,setView]=useState(modern?'home':'meal'),[demo,setDemo]=useState(false);
@@ -25,18 +24,18 @@ const date=dateKey(offset), today=days[date]||{entries:[]},entries=Array.isArray
 const prior=Object.keys(days).filter(d=>d<date).sort().reverse().flatMap(d=>(days[d].entries||[]).filter(x=>x.kind==='weight').slice().reverse())[0]?.value;
 const lastWeight=latest??prior;
 const recent=(kind)=>[...new Set(Object.keys(days).sort().reverse().flatMap(k=>(days[k].entries||[]).slice().reverse().filter(x=>x.kind===kind).map(x=>kind==='meal'?x.name:x.name+' '+x.minutes+'분')))].slice(0,3);
-function commit(next,msg){if(!ready)return;setUndo({date,previous:entries});setDays(old=>({...old,[date]:{entries:next}}));setMessage(msg)}
+function commit(next:Entry[],msg:string){if(!ready)return;setUndo({date,previous:entries});setDays(old=>({...old,[date]:{entries:next}}));setMessage(msg)}
 function addMeal(n,m=meal){n=n.trim();if(!n)return;commit([...entries,{id:uid(),kind:'meal',name:n,meal:m}],'식단을 기록했어요');setName('');setPanel('');if(view==='food')setView('meal')}
 function addMove(n,m){n=n.trim();m=Number(m);if(!n||!Number.isFinite(m)||m<1||m>1440)return;commit([...entries,{id:uid(),kind:'exercise',name:n,minutes:m}],'운동을 기록했어요');setExercise('');setPanel('')}
 function addWeight(v){v=Number(v);if(!Number.isFinite(v)||v<1||v>700)return;commit([...entries,{id:uid(),kind:'weight',value:Math.round(v*10)/10}],'체중을 기록했어요');setWeight('');setPanel('')}
-function open(p,m){setPanel(panel===p&&(!m||m===meal)?'':p);if(m)setMeal(m);setName('');setExercise('');if(p==='weight')setWeight(lastWeight==null?'':String(lastWeight))}
+function open(p:string,m?:string){setPanel(panel===p&&(!m||m===meal)?'':p);if(m)setMeal(m);setName('');setExercise('');if(p==='weight')setWeight(lastWeight==null?'':String(lastWeight))}
 function changeDay(n){setOffset(x=>Math.min(0,x+n));setPanel('');setMessage('');setUndo(null)}
 function revert(){if(!undo)return;setDays(old=>({...old,[undo.date]:{entries:undo.previous}}));setUndo(null);setMessage('기록을 되돌렸어요')}
 function remove(id){commit(entries.filter(x=>x.id!==id),'기록을 삭제했어요')}
 const button=(label,onClick,cls='ghost',extra={})=>h('button',{type:'button',className:cls,onClick,disabled:!ready,...extra},label);
 const input=(value,set,placeholder,extra={})=>h('input',{value,onChange:e=>set(e.target.value),placeholder,...extra});
 const form=(onSubmit,...children)=>h('form',{className:'subform',onSubmit:e=>{e.preventDefault();if(ready)onSubmit()}},...children);
-function entry(x){return h('div',{className:'entry',key:x.id},h('div',null,h('strong',null,x.kind==='weight'?x.value.toFixed(1)+' kg':x.name),h('small',null,x.kind==='meal'?x.meal:x.kind==='exercise'?x.minutes+'분':'체중')),button('삭제',()=>remove(x.id),'del',{'aria-label':(x.name||'체중')+' 삭제'}))}
+function entry(x:Entry){return h('div',{className:'entry',key:x.id},h('div',null,h('strong',null,x.kind==='weight'?x.value.toFixed(1)+' kg':x.name),h('small',null,x.kind==='meal'?x.meal:x.kind==='exercise'?x.minutes+'분':'체중')),button('삭제',()=>remove(x.id),'del',{'aria-label':(x.name||'체중')+' 삭제'}))}
 const mealSelect=h('select',{value:meal,onChange:e=>setMeal(e.target.value),'aria-label':'끼니'},...MEALS.map(m=>h('option',{key:m},m)));
 const mealForm=form(()=>addMeal(name),h('div',{className:'formline'},input(name,setName,'음식 이름',{'aria-label':'음식 이름',maxLength:80,required:true}),h('button',{className:'primary',disabled:!ready},'저장')));
 const exerciseForm=form(()=>addMove(exercise,mins),input(exercise,setExercise,'운동 이름',{'aria-label':'운동 이름',required:true,maxLength:80}),h('div',{className:'formline'},input(mins,setMins,'운동 시간(분)',{'aria-label':'운동 시간(분)',type:'number',min:1,max:1440,required:true}),h('button',{className:'primary',disabled:!ready},'저장')));
@@ -50,7 +49,7 @@ function presetMoves(){return [...new Set([...recent('exercise'),...ACTIVITIES])
 const mealCard=h('section',{className:'panel',id:'meals'},h('div',{className:'section-title'},h('h2',null,'식단'),h('small',null,meals.length+'건 기록')),...MEALS.map(m=>{const items=meals.filter(x=>x.meal===m);return h('div',{key:m},h('div',{className:'mealrow'},h('div',{className:'rowtop'},h('div',{className:'tile-icon'},h(Icon,{name:'meal'})),h('div',null,h('h3',null,m),h('p',null,items.length?items.map(x=>x.name).join(', '):'아직 기록 없음'))),button(h(Icon,{name:'plus'}),()=>open('meal',m),'add',{'aria-label':m+' 기록 추가','aria-expanded':panel==='meal'&&meal===m})),panel==='meal'&&meal===m&&h('div',null,h('div',{className:'chips'},...[...new Set([...recent('meal'),...FOODS])].map(n=>button(n,()=>n==='직접 입력'?go('food'):addMeal(n,m),'chip',{key:n}))),mealForm,...items.map(entry))) }));
 const moveCard=h('section',{className:'metric',id:'exercise'},h('div',{className:'rowtop'},h('div',{className:'tile-icon'},h(Icon,{name:'run'})),h('h3',null,'운동')),h('div',{className:'value'},minutes,h('span',null,' 분')),h('div',{className:'meta'},moves.length+'회 기록'),button(panel==='exercise'?'닫기':'운동 기록 +',()=>open('exercise'),'ghost',{'aria-expanded':panel==='exercise'}),panel==='exercise'&&h('div',null,h('div',{className:'chips'},...presetMoves()),exerciseForm,...moves.map(entry)));
 const weightCard=h('section',{className:'metric',id:'weight'},h('div',{className:'rowtop'},h('div',{className:'tile-icon'},h(Icon,{name:'scale'})),h('h3',null,'체중')),h('div',{className:'value'},latest==null?(prior==null?'미기록':prior.toFixed(1)):latest.toFixed(1),lastWeight!=null&&h('span',null,' kg')),h('div',{className:'meta'},latest==null?(prior==null?'원할 때 기록하세요':'최근 기록 · 오늘 미기록'):'오늘 기록'),button(panel==='weight'?'닫기':'체중 기록 +',()=>open('weight'),'ghost',{'aria-expanded':panel==='weight'}),panel==='weight'&&h('div',null,weightForm,...weights.map(entry)));
-function jump(p,m){open(p,m);requestAnimationFrame(()=>document.getElementById(p==='meal'?'meals':p)?.scrollIntoView({block:'nearest',behavior:'instant'}))}
+function jump(p:string,m?:string){open(p,m);requestAnimationFrame(()=>document.getElementById(p==='meal'?'meals':p)?.scrollIntoView({block:'nearest',behavior:'instant'}))}
 function go(v){setView(v);setPanel(modern&&['meal','exercise','weight'].includes(v)?v:'');setName('');setExercise('');if(v==='weight')setWeight(lastWeight==null?'':String(lastWeight));setMessage('');setUndo(null);if(!demo&&typeof window!=='undefined'){const u=new URL(window.location.href);u.searchParams.set('screen',v);window.history.replaceState(null,'',u)}window.scrollTo({top:0,behavior:'instant'})}
 const menu=modern?[['home','오늘'],['meal','식단'],['exercise','운동'],['weight','체중'],['history','기록']]:[['meal','식단'],['exercise','운동'],['weight','체중'],['history','기록']];
 const nav=h('nav',{className:'screen-nav','aria-label':'기록 화면'},...menu.map(([id,label])=>button(label,()=>go(id),'',{'key':id,'aria-current':view===id||view==='food'&&id==='meal'?'page':undefined})));
