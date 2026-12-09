@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/prepare-next.mjs && next dev",
-    "build": "node scripts/prepare-next.mjs && next build && node scripts/finalize-next.mjs"
+    "dev": "next dev",
+    "build": "next build && node scripts/finalize-next.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22"
@@ -12,7 +13,12 @@
   "dependencies": {
     "next": "16.5.0",
     "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "html-react-parser": "5.2.7"
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
   }
 }

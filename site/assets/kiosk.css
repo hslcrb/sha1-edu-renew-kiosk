@@ -1,5 +1,5 @@
 @font-face{font-family:Korail2007;src:url("fonts/KORAIL2007.ttf") format("truetype");font-display:swap;font-style:normal;font-weight:400}
-:root{color-scheme:light;--blue:#005bac;--blue-dark:#00498b;--sky:#00b2e3;--ink:#182d40;--muted:#536779;--line:#d6e1ea;--pale:#edf5fc;--surface:#f3f7fb;--body-size:18px;--heading-size:42px;--station-size:25px;--radius:18px;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--surface);font-synthesis:weight}
+:root{color-scheme:light;--blue:#005bac;--blue-dark:#00498b;--sky:#00b2e3;--ink:#182d40;--muted:#536779;--line:#d6e1ea;--pale:#edf5fc;--surface:#f3f7fb;--body-size:18px;--heading-size:42px;--station-size:25px;--radius:18px;font-family:"Pretendard GOV","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--surface);font-synthesis:weight}
 *{box-sizing:border-box}
 body{margin:0}
 button,input,a{-webkit-tap-highlight-color:transparent}
@@ -18,7 +18,7 @@ button svg{flex:none}
 .launcher{width:min(700px,100%);padding:60px 28px 45px}
 .launcher-logo{width:166px;height:auto;display:block;margin-bottom:52px}
 .launcher-context{color:var(--blue);font-size:17px;font-weight:700;margin:0 0 15px}
-.launcher h1{font:400 clamp(44px,8vw,66px)/1.18 Korail2007,"Malgun Gothic",sans-serif;letter-spacing:-.045em;margin:0 0 22px}
+.launcher h1{font:400 clamp(44px,8vw,66px)/1.18 Korail2007,"Pretendard GOV","Malgun Gothic",sans-serif;letter-spacing:-.045em;margin:0 0 22px}
 .launcher-description{font-size:20px;line-height:1.7;color:var(--muted);margin:0 0 39px}
 .proposal-list{display:grid;gap:16px}
 .proposal-link{display:flex;align-items:center;gap:20px;border-radius:100px;background:var(--blue);color:#fff;padding:21px 28px 21px 22px;text-decoration:none;min-height:98px;transition:background .15s}
@@ -54,7 +54,7 @@ button svg{flex:none}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:stretch}
 .screen{background:#fff;border:1px solid #e2e9ef;border-radius:24px;padding:32px 34px;min-width:0;min-height:564px}
 .screen-header{margin-bottom:27px}
-.screen h1{font:400 var(--heading-size)/1.24 Korail2007,"Malgun Gothic",sans-serif;letter-spacing:-.045em;margin:0 0 10px;word-break:keep-all}
+.screen h1{font:400 var(--heading-size)/1.24 Korail2007,"Pretendard GOV","Malgun Gothic",sans-serif;letter-spacing:-.045em;margin:0 0 10px;word-break:keep-all}
 .screen h1:focus{outline:none}
 .screen-intro{font-size:var(--body-size);color:var(--muted);line-height:1.6;margin:0;word-break:keep-all}
 .route-choice{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:22px}
@@ -194,7 +194,7 @@ dialog::backdrop{background:#0a274b70;backdrop-filter:blur(3px)}
 
 /* Korail kiosk: follow the browser/OS preference without JS or session changes. */
 @media (prefers-color-scheme: dark) {
-  :root:has(.kiosk-shell) {
+  :root[data-project=korail] {
     color-scheme: dark;
     --blue: #8bc8ff;
     --blue-dark: #b4dcff;

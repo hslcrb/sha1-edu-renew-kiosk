@@ -1,1 +1,1 @@
-export default { output: 'export', images: { unoptimized: true }, trailingSlash: false };
+export default { output: 'export', images: { unoptimized: true }, trailingSlash: false, pageExtensions: ['tsx','ts'] };
