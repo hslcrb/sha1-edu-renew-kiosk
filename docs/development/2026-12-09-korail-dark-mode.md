@@ -40,3 +40,7 @@
 Cloudflare Browser Rendering으로 사용자 도메인의 `/kiosk-01.html`을 열었다. 최종 경로는 `/kiosk-01`, body class는 `kiosk-page`이며 `__NEXT_DATA__`, `/_next/static/`, Next.js 빌드 ID `6qCkn3RCQMJf8sPEsYKJt`, 페이지 `/[...route]`를 확인했다. `assets/kiosk.css`가 실제 로드되며 다크 관련 미디어 규칙은 3개다. 검사 브라우저는 `matchMedia('(prefers-color-scheme: dark)').matches`가 false였고 화면 배경은 rgb(255, 255, 255)였다. 브라우저의 CSSOM에서 다크 미디어 규칙을 일시적으로 활성화하는 검사에서는 rgb(23, 38, 53) 및 color-scheme dark로 바뀌었다. 이 검사는 서버나 소스를 변경하지 않는다. 역 선택 버튼 6개 렌더링도 확인했다. 실제 사용자 기기의 시스템 설정 또는 다크 선호도는 확인하지 않았다.
 
 Next.js 구현은 `src/project-page.jsx`에서 생성된 HTML 카탈로그, `dangerouslySetInnerHTML` 및 기존 스크립트 실행을 사용하는 Pages Router 호환 방식이다. Next.js 정적 산출물이라는 사실과 완전한 React 컴포넌트 및 상태 관리 재작성은 구분해야 한다. 전체 네이티브 전환을 완료했다고 주장하지 않는다. 다른 경로의 직접 검증은 브라우저 API 429 제한으로 최초 시도에서 미완료다.
+
+### 전체 공개 경로 재확인
+
+429 제한 이후 단일 브라우저 세션에서 동일 출처 fetch 및 DOMParser로 5개 페이지의 실제 응답 HTML을 검사했다. `/`, `/kiosk-01.html`, `/harugyeol/`, `/harugyeol/stage-1.html`, `/harugyeol/stage-2.html` 모두 HTTP 200, `__NEXT_DATA__`와 `/_next/static/` 존재, 동일한 빌드 ID `6qCkn3RCQMJf8sPEsYKJt`를 확인했다. 이 검사는 모든 화면의 React 네이티브 구현이나 사용자 상호작용 검증을 의미하지 않는다. 최초 429로 미완료였던 산출물 확인은 이 방식으로 완료했다.
