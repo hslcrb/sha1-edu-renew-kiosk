@@ -1,0 +1,26 @@
+# Local dependencies and generated output
+node_modules/
+dist/
+build/
+.next/
+coverage/
+__pycache__/
+*.py[cod]
+
+# Local credentials and editor state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary analysis, downloads and working files
+.tmp/
+tmp/
+*.tmp
+*.log
+*.crdownload

@@ -1,0 +1,4 @@
+interface:
+  display_name: "키오스크 제작"
+  short_description: "기존 키오스크 개선과 신규 제작을 위한 흐름·접근성·검증 설계"
+  default_prompt: "$build-kiosk를 사용해 이 과제의 범위에 맞는 키오스크 제작 또는 개선 작업을 진행해 줘."

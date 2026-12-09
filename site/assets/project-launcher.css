@@ -1,0 +1,48 @@
+/* Launcher only: avoid changing the kiosk's interaction styles. */
+:root{color-scheme:light dark;--launcher-bg:#f7f7f7;--launcher-fg:#171717;--launcher-muted:#626262;--launcher-line:#d9d9d9;--launcher-surface:#fff;--launcher-hover:#171717;--launcher-hover-text:#fff}
+.launcher-page{background:var(--launcher-bg);color:var(--launcher-fg);border:0;min-height:100dvh;display:grid;place-items:center;font-family:"Pretendard GOV Variable","Pretendard GOV",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic",sans-serif}
+.launcher{width:min(680px,100%);padding:64px 24px 48px}
+.launcher-context{color:var(--launcher-muted);font-size:13px;letter-spacing:.08em;font-weight:700;margin:0 0 12px}
+.launcher h1{font-family:inherit;font-size:clamp(42px,8vw,64px);font-weight:750;line-height:1.12;letter-spacing:-.055em;margin:0 0 16px}
+.launcher-description{font-size:17px;line-height:1.65;color:var(--launcher-muted);margin:0 0 22px}
+.repository-pill,.project-pill,.stage-pill,.launcher .proposal-link{display:flex;align-items:center;gap:12px;min-height:48px;border:1px solid var(--launcher-line);border-radius:999px;background:var(--launcher-surface);color:var(--launcher-fg);text-decoration:none;padding:12px 18px;transition:background-color .18s ease,color .18s ease,border-color .18s ease;min-width:0;cursor:pointer}
+.repository-pill{display:inline-flex;font-size:14px;font-weight:650;gap:9px;padding:10px 16px}
+.repository-pill:hover,.repository-pill:focus-visible{background:var(--launcher-hover);color:var(--launcher-hover-text);border-color:var(--launcher-hover)}
+.github-mark,.repository-pill svg,.proposal-number svg{width:20px;height:20px;flex:0 0 20px;margin:0;display:block}
+.repository-pill svg{width:17px;height:17px;flex-basis:17px}
+.catalog-status{color:var(--launcher-muted);font-size:13px;margin:26px 0 12px;line-height:1.5}
+.proposal-list{display:grid;gap:10px}
+.project-group{min-width:0}
+.project-pill{min-height:68px;padding:14px 20px;list-style:none}
+.project-pill::-webkit-details-marker{display:none}
+.project-pill::marker{content:""}
+.project-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.project-copy strong{display:block;font-size:17px;line-height:1.4}
+.project-copy small{display:block;font-size:13px;line-height:1.5;margin-top:3px;color:var(--launcher-muted)}
+.project-end{display:flex;align-items:center;gap:9px;flex:none}
+.project-count{font-size:12px;color:var(--launcher-muted);white-space:nowrap}
+.project-chevron{font-size:21px;line-height:1;transition:transform .18s ease}
+.project-group[open] .project-chevron{transform:rotate(180deg)}
+.project-pill:hover,.project-pill:focus-visible,.project-group[open]>.project-pill,.stage-pill:hover,.stage-pill:focus-visible{background:var(--project-accent);color:var(--project-foreground);border-color:var(--project-accent)}
+.project-pill:hover .project-copy small,.project-pill:focus-visible .project-copy small,.project-group[open] .project-copy small,.project-pill:hover .project-count,.project-pill:focus-visible .project-count,.project-group[open] .project-count{color:inherit}
+.project-stages{display:grid;gap:7px;padding:8px 0 6px 24px}
+.stage-pill{min-height:48px;font-size:14px;font-weight:600;padding:10px 16px}
+.stage-pill .github-mark{width:16px;height:16px;flex-basis:16px}
+.pill-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.pill-arrow{flex:none;font-size:17px}
+.source-pill{border-style:dashed}
+.launcher .proposal-link{min-height:68px}
+.launcher .proposal-link .proposal-number{width:auto;height:auto;background:transparent;color:inherit}
+.launcher .proposal-link:hover,.launcher .proposal-link:focus-visible{background:#005bac;color:#fff;border-color:#005bac}
+.launcher .proposal-link strong{font-size:17px}
+.launcher .proposal-link small{color:var(--launcher-muted);font-size:13px}
+.launcher .proposal-link:hover small,.launcher .proposal-link:focus-visible small{color:inherit}
+.launcher a:focus-visible,.launcher summary:focus-visible{outline:3px solid var(--launcher-fg);outline-offset:3px}
+.launcher-footer,.catalog-empty{color:var(--launcher-muted);font-size:13px;line-height:1.6}
+.launcher-footer{margin:32px 0 0}
+@media(prefers-color-scheme:dark){:root{--launcher-bg:#111;--launcher-fg:#f4f4f4;--launcher-muted:#b1b1b1;--launcher-line:#444;--launcher-surface:#1c1c1c;--launcher-hover:#f4f4f4;--launcher-hover-text:#171717}}
+@media(max-width:400px){.launcher{padding:40px 16px 32px}.project-pill{padding:12px 14px;gap:10px}.project-end{gap:5px}.project-stages{padding-left:12px}.project-count{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.launcher *, .launcher *::before,.launcher *::after{transition:none!important;animation:none!important}}
+@media(forced-colors:active){.project-group[open]>.project-pill{border-width:2px}.launcher a:focus-visible,.launcher summary:focus-visible{outline-color:Highlight}}
+
+.launcher .proposal-link[data-project-accent="harugyeol"]:hover,.launcher .proposal-link[data-project-accent="harugyeol"]:focus-visible{background:#05ad43;color:#000;border-color:#05ad43}

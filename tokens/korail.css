@@ -1,0 +1,16 @@
+/* Official WEB colors: https://info.korail.com/info/contents.do?key=720
+ * Verified 2026-12-03 (Asia/Seoul).
+ * Preserve logo gradients in the original asset; do not recolor them with these tokens.
+ * These declarations are preparation assets, not a completed kiosk theme.
+ */
+:root {
+  --korail-blue: #005bac;
+  --korail-light-blue: #00b2e3;
+  --korail-gray: #77777a;
+
+  /* Project proposals, not official KORAIL interface specifications. */
+  --kiosk-action: var(--korail-blue);
+  --kiosk-on-action: #ffffff;
+  --kiosk-accent: var(--korail-light-blue);
+  --kiosk-text-candidate: #1b2b3a;
+}

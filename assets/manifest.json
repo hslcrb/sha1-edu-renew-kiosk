@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "verified_date": "2026-12-03",
+  "timezone": "Asia/Seoul",
+  "assets": [
+    {
+      "path": "assets/brand/koraillogo.svg",
+      "original_filename": "koraillogo.svg",
+      "mime_type": "image/svg+xml",
+      "bytes": 4319,
+      "sha256": "0bb3f6857f9014a547ca7edb63d14cc697f310cf0ebd53146fc4ea41e0239ebf",
+      "source": "user-provided attachment",
+      "modified": false,
+      "public_repository_upload_requested": true,
+      "rights_notice": "THIRD_PARTY_NOTICES.md",
+      "observed": {
+        "viewBox": "0 0 99.964661 24.135462",
+        "gradient_colors": [
+          "#0066B3",
+          "#00AFDC"
+        ]
+      }
+    },
+    {
+      "path": "assets/fonts/KORAIL2007.ttf",
+      "original_filename": "KORAIL2007.ttf",
+      "mime_type": "font/ttf",
+      "bytes": 570516,
+      "sha256": "6720a114093de5ac22d87cee25b55b6d3828614e21ad57602c16137af4d1efc2",
+      "source": "user-provided attachment",
+      "modified": false,
+      "public_repository_upload_requested": true,
+      "rights_notice": "THIRD_PARTY_NOTICES.md",
+      "observed": {
+        "name_table": {
+          "0": [
+            "Copyright KORAIL"
+          ],
+          "1": [
+            "Korail2007",
+            "코레일2007"
+          ],
+          "2": [
+            "Regular"
+          ],
+          "3": [
+            "Korail2007 Regular",
+            "코레일2007 Regular"
+          ],
+          "4": [
+            "Korail2007",
+            "코레일2007"
+          ],
+          "5": [
+            "Version 1.0"
+          ],
+          "6": [
+            "Korail2007"
+          ],
+          "13": [],
+          "14": []
+        },
+        "fsType": 4,
+        "glyph_count": 3435,
+        "unicode_cmap_count": 3432,
+        "hangul_syllables": 2350,
+        "units_per_em": 900,
+        "missing_sample_codepoints": [
+          "U+20A9"
+        ],
+        "blog_reference": "https://blog.naver.com/rmflt/110147734851",
+        "blog_binary_hash_compared": false
+      }
+    }
+  ]
+}

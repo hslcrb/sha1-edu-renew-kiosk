@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "verified_date": "2026-12-03",
+  "official_source": "https://info.korail.com/info/contents.do?key=720",
+  "official": {
+    "blue": {
+      "hex": "#005BAC",
+      "rgb": [
+        0,
+        91,
+        172
+      ],
+      "process_as_published": "C100 + M60",
+      "pantone_as_published": "293CVC"
+    },
+    "lightBlue": {
+      "hex": "#00B2E3",
+      "rgb": [
+        0,
+        178,
+        227
+      ],
+      "process_as_published": "C80 + M8 + Y13",
+      "pantone_as_published": "306C"
+    },
+    "gray": {
+      "hex": "#77777A",
+      "rgb": [
+        119,
+        119,
+        122
+      ],
+      "process_as_published": "M1 + K68",
+      "pantone_as_published": "Cool Gray 9C"
+    },
+    "gold": {
+      "hex": null,
+      "rgb": null,
+      "pantone_as_published": "873C"
+    },
+    "silver": {
+      "hex": null,
+      "rgb": null,
+      "pantone_as_published": "877C"
+    }
+  },
+  "project_proposals": {
+    "status": "proposed-not-an-official-korail-ui-specification",
+    "action": "#005BAC",
+    "onAction": "#FFFFFF",
+    "accent": "#00B2E3",
+    "textCandidate": "#1B2B3A"
+  },
+  "asset_observed": {
+    "source": "assets/brand/koraillogo.svg",
+    "gradientColors": [
+      "#0066B3",
+      "#00AFDC"
+    ],
+    "modify_asset_to_match_tokens": false
+  },
+  "contrast": {
+    "method": "WCAG relative luminance for opaque sRGB",
+    "minimum_normal_text_aa": 4.5,
+    "minimum_large_text_aa": 3,
+    "combinations": [
+      {
+        "foreground": "#FFFFFF",
+        "background": "#005BAC",
+        "ratio": 6.7914
+      },
+      {
+        "foreground": "#FFFFFF",
+        "background": "#00B2E3",
+        "ratio": 2.4772
+      },
+      {
+        "foreground": "#77777A",
+        "background": "#FFFFFF",
+        "ratio": 4.4641
+      },
+      {
+        "foreground": "#1B2B3A",
+        "background": "#00B2E3",
+        "ratio": 5.8334
+      }
+    ],
+    "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+  }
+}

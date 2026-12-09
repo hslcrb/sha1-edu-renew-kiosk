@@ -1,0 +1,34 @@
+# 제3자 자료 고지
+
+확인 기준일: 2026-12-03. 이 문서는 자료의 출처와 권리 범위를 구분하기 위한 기록이다.
+
+## 프로젝트 작성물
+
+프로젝트가 직접 작성한 코드·문서·Agent Skills에는 루트의 [MIT License](LICENSE)를 적용한다. 다음 코레일 자산, 상표와 외부 자료는 해당 범위에서 제외한다.
+
+## 코레일 로고와 서체
+
+| 경로 | 제공 경로 | 취급 |
+| --- | --- | --- |
+| `assets/brand/koraillogo.svg` | 사용자가 제공한 SVG 원본 | 원본의 형태·비례·그라데이션을 보존 |
+| `assets/fonts/KORAIL2007.ttf` | 사용자가 제공한 TTF 원본 | 파일 내부 이름·권리·버전 정보를 그대로 보존 |
+
+이 파일들은 사용자의 공개 저장소 등록 지시에 따라 프로젝트 자료로 관리한다. 파일을 보유하거나 저장소에 등록했다는 사실이 새로운 재배포 권한이나 MIT/OFL 라이선스를 부여하지는 않는다. 코레일 명칭·CI와 서체의 권리는 한국철도공사 및 각 원본 파일에 표시된 권리자에게 있다.
+
+코레일 공식 서체 안내는 무료 다운로드·사용을 안내하면서 판매·유상양도·무단배포를 금지한다. 공식 CI 페이지 하단에는 공공누리 제4유형 표시도 있다. 현재 공식 안내의 적용 범위와 사용자가 제공한 구형 `KORAIL2007.ttf`의 개별 조건을 같은 것으로 단정하지 않으며, 원본 파일과 확인된 고지를 함께 기록한다. 외부 배포·변형·재사용 시 각 자료의 원문 조건을 확인한다.
+
+- [코레일 로고타입과 사용 안내](https://info.korail.com/info/contents.do?key=719)
+- [코레일 공식 색상시스템](https://info.korail.com/info/contents.do?key=720)
+- [코레일 공식 서체시스템·사용 안내](https://info.korail.com/info/contents.do?key=721)
+- [사용자가 지정한 코레일2007 폰트 참고 게시물](https://blog.naver.com/rmflt/110147734851)
+- [공공누리 제4유형 안내](https://www.kogl.or.kr/info/licenseType4.do)
+
+파일 해시·색상·폰트 메타데이터와 출처 확인 내용은 [자산 기록](docs/brand/assets.md)에 정리한다. 이 프로젝트는 한국철도공사의 후원·인증·제휴를 표시하지 않는다.
+
+## 외부 문헌과 향후 추가 자료
+
+인용 문헌은 원출처에 권리가 있다. 외부 소프트웨어·아이콘·사진 등을 추가하면 파일 또는 패키지의 원래 라이선스와 고지를 보존하고 이 문서에 적용 경로를 추가한다.
+
+## GitHub 아이콘
+
+프로젝트 런처의 GitHub mark는 [Primer Octicons mark-github-16.svg](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg)를 사용한다. SVG 경로는 유지하고 표시색만 currentColor로 상속한다. MIT 원문 고지는 [github-mark.LICENSE.txt](site/assets/github-mark.LICENSE.txt)에 보존한다. GitHub 상표의 권리는 GitHub에 있으며 공식 제휴를 의미하지 않는다.

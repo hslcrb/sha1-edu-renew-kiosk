@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#005bac">
+  <meta name="description" content="다음역, 수원 첫 번째 시안. 한눈에 고르는 승차권 구매 체험.">
+  <title>한눈에 고르는 승차권 | 다음역, 수원</title>
+  <link rel="icon" href="assets/brand/koraillogo.svg" type="image/svg+xml">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/kiosk.css">
+  <style>
+    :root { font-family: "Pretendard GOV", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+    .screen h1, .launcher h1 { font-family: Korail2007, "Pretendard GOV", "Malgun Gothic", sans-serif; }
+  </style>
+  <script src="assets/kiosk-model.js" defer></script>
+  <script src="assets/kiosk.js" defer></script>
+</head>
+<body class="kiosk-page" data-stage="configure">
+  <a class="skip-link" href="#screen-title">주요 내용으로 이동</a>
+  <div class="kiosk-shell">
+    <header class="kiosk-header">
+      <div class="station-brand">
+        <img src="assets/brand/koraillogo.svg" width="149" height="36" alt="KORAIL">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div class="station-name"><strong>수원역</strong><span>Suwon Station</span></div>
+      </div>
+      <div class="header-tools">
+        <button id="large-type" class="tool-button" type="button" aria-pressed="false"><span class="type-icon" aria-hidden="true">가</span><span>큰 글자</span></button>
+        <button id="help-button" class="tool-button" type="button"><span class="help-icon" aria-hidden="true">?</span><span>이용 안내</span></button>
+      </div>
+    </header>
+
+    <nav class="progress-nav" aria-label="승차권 구매 단계">
+      <ol id="progress-list">
+        <li aria-current="step"><span>1</span>여정 선택</li>
+        <li><span>2</span>열차 선택</li>
+        <li><span>3</span>내용 확인</li>
+        <li><span>4</span>발권 완료</li>
+      </ol>
+      <span class="demo-label">모의 체험</span>
+    </nav>
+
+    <main id="kiosk-main" class="workspace">
+      <section id="screen" class="screen" aria-labelledby="screen-title"></section>
+      <aside class="journey-summary" aria-labelledby="summary-title">
+        <div class="summary-top"><h2 id="summary-title">이번 여정</h2><svg class="rail-icon" aria-hidden="true" viewBox="0 0 40 40" fill="none"><rect x="10" y="4" width="20" height="27" rx="6" stroke="currentColor" stroke-width="1.8"/><path d="M11 17h18M16 4v13m8-13v13M13 31l-4 5m18-5 4 5M15 35h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="25" r="2" fill="currentColor"/><circle cx="25" cy="25" r="2" fill="currentColor"/></svg></div>
+        <div class="summary-route"><div><span>출발</span><strong>수원</strong></div><span class="route-line" aria-hidden="true"></span><div><span>도착</span><strong id="summary-destination" class="unset">선택 전</strong></div></div>
+        <dl class="summary-details"><div><dt>가는 날</dt><dd id="summary-date"></dd></div><div><dt>인원</dt><dd id="summary-passengers">일반 1명</dd></div><div id="summary-train-row" hidden><dt>열차</dt><dd id="summary-train"></dd></div></dl>
+        <div class="summary-bottom"><div class="summary-fare"><span>총 예시 운임</span><strong id="summary-fare">열차 선택 후</strong></div><p id="action-hint" class="action-hint">도착역을 선택해 주세요.</p><button id="primary-action" class="primary-action" type="button" disabled>열차 조회<span aria-hidden="true">›</span></button></div>
+      </aside>
+    </main>
+
+    <footer class="kiosk-footer"><button id="reset-button" class="reset-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M6 9v11h12V9m-9 11v-7h6v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>처음으로</button><p>시간표와 운임은 예시이며 실제 결제되지 않습니다.</p><span class="footer-mark">다음역, 수원</span></footer>
+  </div>
+  <div id="announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="info-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><div class="dialog-heading"><h2 id="dialog-title">이용 안내</h2><button id="dialog-close" class="dialog-close" type="button" aria-label="닫기">×</button></div><div id="dialog-body"></div><div id="dialog-actions" class="dialog-actions"></div></div></dialog>
+  <noscript><div class="noscript-notice">승차권 체험을 이용하려면 브라우저에서 JavaScript를 켜 주세요. <a href="index.html">시안 목록으로 돌아가기</a></div></noscript>
+</body>
+</html>
