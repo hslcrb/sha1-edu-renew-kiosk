@@ -34,3 +34,9 @@
 - 연결 도메인: `edu.kioskrenew.rhee.life`, `edu-renew-kiosk.pages.dev`
 - 최초 개발기 커밋 `2578f18d3aa1cbb7b7e95049b3c3f2595e3a6e67`의 후속 자동 배포는 이 확인 시점에 queued 상태였다. 구현 자체의 운영 배포는 이미 성공했다.
 - 브라우저에서 실제 색상 전환 및 모든 거래 상태의 시각 검증은 아직 수행하지 않았다.
+
+## 운영 브라우저 직접 검증
+
+Cloudflare Browser Rendering으로 사용자 도메인의 `/kiosk-01.html`을 열었다. 최종 경로는 `/kiosk-01`, body class는 `kiosk-page`이며 `__NEXT_DATA__`, `/_next/static/`, Next.js 빌드 ID `6qCkn3RCQMJf8sPEsYKJt`, 페이지 `/[...route]`를 확인했다. `assets/kiosk.css`가 실제 로드되며 다크 관련 미디어 규칙은 3개다. 검사 브라우저는 `matchMedia('(prefers-color-scheme: dark)').matches`가 false였고 화면 배경은 rgb(255, 255, 255)였다. 브라우저의 CSSOM에서 다크 미디어 규칙을 일시적으로 활성화하는 검사에서는 rgb(23, 38, 53) 및 color-scheme dark로 바뀌었다. 이 검사는 서버나 소스를 변경하지 않는다. 역 선택 버튼 6개 렌더링도 확인했다. 실제 사용자 기기의 시스템 설정 또는 다크 선호도는 확인하지 않았다.
+
+Next.js 구현은 `src/project-page.jsx`에서 생성된 HTML 카탈로그, `dangerouslySetInnerHTML` 및 기존 스크립트 실행을 사용하는 Pages Router 호환 방식이다. Next.js 정적 산출물이라는 사실과 완전한 React 컴포넌트 및 상태 관리 재작성은 구분해야 한다. 전체 네이티브 전환을 완료했다고 주장하지 않는다. 다른 경로의 직접 검증은 브라우저 API 429 제한으로 최초 시도에서 미완료다.
