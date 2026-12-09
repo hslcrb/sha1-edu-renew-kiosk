@@ -32,3 +32,7 @@
 ## GitHub 아이콘
 
 프로젝트 런처의 GitHub mark는 [Primer Octicons mark-github-16.svg](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg)를 사용한다. SVG 경로는 유지하고 표시색만 currentColor로 상속한다. MIT 원문 고지는 [github-mark.LICENSE.txt](site/assets/github-mark.LICENSE.txt)에 보존한다. GitHub 상표의 권리는 GitHub에 있으며 공식 제휴를 의미하지 않는다.
+
+## Paperlogy (페이퍼로지)
+
+프로젝트 런처 제목에 이주임 × 김도균의 Paperlogy ExtraBold 800을 사용한다. [눈누 배포 안내](https://noonnu.cc/font_page/1456)의 SIL Open Font License 조건을 따른다. [버전 고정 웹폰트](https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2)를 CDN에서 로드하며 원본 파일을 변경하거나 저장소에 동봉하지 않는다. 글꼴 단독 판매와 라이선스 변경은 하지 않는다.

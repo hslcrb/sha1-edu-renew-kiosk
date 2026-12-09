@@ -46,3 +46,10 @@
 @media(forced-colors:active){.project-group[open]>.project-pill{border-width:2px}.launcher a:focus-visible,.launcher summary:focus-visible{outline-color:Highlight}}
 
 .launcher .proposal-link[data-project-accent="harugyeol"]:hover,.launcher .proposal-link[data-project-accent="harugyeol"]:focus-visible{background:#05ad43;color:#000;border-color:#05ad43}
+
+/* Project title lockup: shared by dynamic cards and static fallback links. */
+@font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+.project-copy,.launcher .proposal-link>span:not(.proposal-number){display:flex;flex:1 1 auto;min-width:0;align-items:baseline;gap:2px 12px;flex-wrap:wrap}
+.project-copy strong,.launcher .proposal-link strong{font-family:Paperlogy,"Pretendard GOV Variable","Pretendard GOV",sans-serif;font-size:clamp(20px,3.5vw,26px);font-weight:800;line-height:1.2;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+.project-copy small,.launcher .proposal-link small{font-size:13px;font-weight:500;line-height:1.45;margin:0;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+@media(max-width:480px){.project-copy,.launcher .proposal-link>span:not(.proposal-number){gap:2px 8px;flex-wrap:nowrap}.project-copy strong,.launcher .proposal-link strong{font-size:clamp(17px,4.2vw,20px);flex:0 1 auto;min-width:0}.project-copy small,.launcher .proposal-link small{font-size:11px;flex:0 1 auto}.project-end{gap:4px}.project-count{font-size:10px}}
