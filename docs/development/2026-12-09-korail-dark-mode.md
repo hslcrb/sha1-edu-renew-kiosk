@@ -22,3 +22,15 @@
 ## 검증
 
 원격 main에서 CSS를 다시 읽어 자동 감지 미디어 쿼리, color-scheme, 중괄호 균형을 확인했다. 기존 HTML의 CSS 링크, kiosk-shell 및 kiosk-page 클래스 존재도 확인했다. 이는 소스 수준 검사이며 실제 브라우저에서 테마 전환, 모든 거래 흐름, 대비 수치와 접근성 적합성, 새 Cloudflare 배포는 별도 확인 대상이다.
+
+## Cloudflare 운영 배포 확인
+
+- 확인일: 2026-12-09, Asia/Seoul
+- Git 연결: `hslcrb/sha1-edu-renew-kiosk`, `main`, 운영 자동 배포 활성화
+- 구현 커밋: `c2cb108b5d97fd7be2d521cb2cee957ed7704be2`
+- 운영 배포 ID: `26bb59e1-14f7-4e73-9283-ba4984ab6b5a`
+- 운영 배포 완료: 2026-12-09 14:34:13 KST
+- Cloudflare API의 canonical_deployment에서 구현 커밋과 deploy success를 확인했다. queued, initialize, clone_repo, build, deploy 전 단계 success.
+- 연결 도메인: `edu.kioskrenew.rhee.life`, `edu-renew-kiosk.pages.dev`
+- 최초 개발기 커밋 `2578f18d3aa1cbb7b7e95049b3c3f2595e3a6e67`의 후속 자동 배포는 이 확인 시점에 queued 상태였다. 구현 자체의 운영 배포는 이미 성공했다.
+- 브라우저에서 실제 색상 전환 및 모든 거래 상태의 시각 검증은 아직 수행하지 않았다.
