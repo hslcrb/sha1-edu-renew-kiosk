@@ -2,7 +2,7 @@
 
 ## 현재 승인 범위
 
-저장소는 **`hslcrb/edu-renew-kiosk`, Public, `main`**이다. 준비 단계 이후 사용자가 첫 정적 키오스크 구현과 Cloudflare 자동 배포를 명시했다. 현재 승인 범위는 다음과 같다.
+현재 작업 저장소는 **`hslcrb/sha1-edu-renew-kiosk`, Public, `main`**이다. 2026-12-09 사용자 지시에 따라 이전 SHA-256 저장소 `hslcrb/edu-renew-kiosk`에는 후속 변경을 하지 않는다. 준비 단계 이후 사용자가 첫 정적 키오스크 구현과 Cloudflare 자동 배포를 명시했다. 현재 승인 범위는 다음과 같다.
 
 - `site/index.html`: 각 키오스크 HTML로 이동하는 pill 버튼 목록
 - `site/kiosk-01.html`: 코레일 승차권 과업을 주제로 한 첫 신규 설계 프로토타입
