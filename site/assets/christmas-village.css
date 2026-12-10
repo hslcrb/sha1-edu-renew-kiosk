@@ -39,15 +39,9 @@
 
 :root[data-theme="christmas"] .launcher-shell { isolation: isolate; }
 :root[data-theme="christmas"] :is(.launcher-topbar, .launcher, .launcher-footer) { position: relative; z-index: 1; }
-:root[data-theme="christmas"] .launcher-footer { padding-block: 14px 0; }
 :root[data-theme="christmas"] .launcher-footer button { background: var(--iris-page); }
 :root[data-theme="christmas"] .launcher-footer button:hover { background: var(--iris-surface); }
 
-@media (min-width: 641px) {
-  :root[data-theme="christmas"] .launcher { margin-top: clamp(32px, 5vh, 54px); }
-  :root[data-theme="christmas"] .iris-toolbar { margin-top: 24px; }
-  :root[data-theme="christmas"] .iris-filter-items[data-layout="grid"] .iris-entry-visual { height: clamp(128px, 17vh, 172px); }
-}
 
 @media (max-height: 560px) {
   .iris-village { position: relative; }
@@ -60,3 +54,11 @@
 @media (prefers-reduced-motion: reduce) {
   .iris-village-snow { visibility: hidden; }
 }
+
+/* Original Iris panorama stays intact; these AX Hanbom wings occupy only spare side margins. */
+.ax-christmas-wings{position:absolute;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden}
+.ax-christmas-wing{display:none;position:absolute;top:clamp(154px,20vh,240px);width:min(205px,calc((100% - 880px)/2 - 14px));height:auto;max-height:440px}
+.ax-christmas-wing-left{left:12px}
+.ax-christmas-wing-right{right:12px}
+@media(min-width:1100px) and (min-height:560px){.ax-christmas-wing{display:block}}
+@media(min-width:1600px){.ax-christmas-wing-left{left:max(18px,calc((100% - 1450px)/2))}.ax-christmas-wing-right{right:max(18px,calc((100% - 1450px)/2))}}

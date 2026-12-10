@@ -57,10 +57,6 @@
 .launcher-footer{margin:35px 0 0;color:var(--launcher-muted);text-align:center;font-size:12px}
 .catalog-empty{padding:36px;color:var(--launcher-muted);font-size:14px}
 @font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
-:root[data-theme=christmas] .launcher{margin-top:clamp(24px,4vh,50px);padding-bottom:0}
-:root[data-theme=christmas] .launcher-section-header{margin-top:28px}
-:root[data-theme=christmas] .project-visual{height:148px}
-:root[data-theme=christmas] .launcher-footer{margin-top:18px}
 :root[data-theme=christmas] .iris-village{margin-top:auto}
 @media(max-width:640px){.launcher-topbar{padding:17px 15px 0;flex-direction:column;gap:10px}.launcher{width:calc(100% - 32px);margin-top:42px}.launcher-section-header{margin-top:44px;align-items:start;flex-wrap:wrap}.launcher-description{font-size:14px}.project-group{flex-basis:min(84vw,360px)}.launcher-theme{max-width:100%;overflow-x:auto}.launcher-theme button{padding-inline:9px}.project-body{padding:19px}.carousel-controls{justify-content:center}}
 @media(max-width:380px){.launcher-view{margin-top:2px}.launcher-section-header{gap:10px}.project-group{flex-basis:88vw}}
@@ -96,5 +92,18 @@ html[data-project=launcher]{color:var(--launcher-fg);background:var(--launcher-b
 .proposal-grid .project-glyph{font-size:30px}
 .proposal-grid .project-visual-number{display:none}
 .proposal-grid .project-body{padding:0}
-:root[data-theme=christmas] .proposal-grid .project-visual{height:64px}
 @media(max-width:640px){.launcher-topbar{padding:18px 12px 0;gap:8px}.launcher-theme-wrap{flex-direction:column;gap:5px;width:100%}.launcher-theme{width:min(100%,19rem)}.launcher{width:calc(100% - 36px)}.launcher-section-header{align-items:center;margin-top:32px}.project-body{padding:16px 8px 0}.stage-pill{padding:9px 10px;gap:7px;font-size:12px}.stage-pill .github-mark{width:14px;height:14px;flex-basis:14px}.proposal-grid .project-group{padding:14px;gap:12px}}
+
+/* Shared seasonal geometry: only colors and decoration change with the theme. */
+html[data-project=launcher]{scrollbar-gutter:stable both-edges}
+.launcher-shell{position:relative}
+.launcher-topbar,.launcher,.launcher-footer{position:relative;z-index:1}
+.launcher{margin-top:clamp(32px,5vh,54px);padding-bottom:0}
+.launcher-section-header{margin-top:28px}
+.project-visual{height:148px}
+.launcher-footer{margin-top:18px;padding-block:14px 0}
+.proposal-grid .project-visual{height:64px}
+.project-visual-korail{background:#fff;color:#243a49}
+.korail-launcher-logo{display:block;width:74%;max-width:232px;height:auto;max-height:68%;object-fit:contain;object-position:center}
+.proposal-grid .korail-launcher-logo{width:79%;max-width:100%;height:auto}
+@media(max-width:640px){.launcher{margin-top:clamp(24px,4vh,50px)}.launcher-section-header{margin-top:28px}}
