@@ -66,3 +66,35 @@
 @media(max-width:380px){.launcher-view{margin-top:2px}.launcher-section-header{gap:10px}.project-group{flex-basis:88vw}}
 @media(prefers-reduced-motion:reduce){.launcher-shell *, .launcher-shell *::before,.launcher-shell *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.stage-pill{outline:1px solid CanvasText}.project-group{border:1px solid CanvasText}}
+
+/* 2026-12-10: centered, count-aware complete cards. No clipped neighboring slides. */
+html[data-project=launcher]{color:var(--launcher-fg);background:var(--launcher-bg)}
+.launcher-topbar{justify-content:center;flex-wrap:wrap;padding-top:28px;gap:12px 24px}
+.launcher-theme-wrap{display:flex;align-items:center;gap:10px;max-width:100%}
+.launcher-theme-label{font-size:12px;font-weight:600;color:var(--launcher-muted);white-space:nowrap}
+.launcher-theme{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,19rem);max-width:none;overflow:visible}
+.launcher-theme button{min-width:0;padding:8px 7px;white-space:nowrap}
+.launcher{width:min(100% - 40px,880px)}
+.launcher-section-header{width:min(100%,760px);margin-inline:auto}
+.proposal-list{width:min(100%,760px);margin-inline:auto}
+.proposal-carousel{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:16px;overflow:visible;scroll-snap-type:none;scroll-padding:0;padding:4px 0 0;touch-action:pan-y pinch-zoom}
+.proposal-carousel .project-group{flex:0 1 var(--card-width,280px);width:var(--card-width,280px);min-width:min(100%,212px);max-width:372px;scroll-snap-align:none}
+.project-group[hidden]{display:none!important}
+.project-group{border-radius:24px;padding:10px 10px 16px;overflow:visible}
+.project-visual{border-radius:17px}
+.project-body{padding:20px 14px 0}
+.project-glyph{font-size:clamp(45px,9vw,72px)}
+.project-heading h3{font-size:clamp(19px,2.8vw,25px);overflow-wrap:anywhere}
+.project-arrow{display:grid;place-items:center;min-width:32px;min-height:36px;border-radius:10px}
+.project-arrow:hover{background:var(--launcher-surface-hover)}
+.project-subtitle{margin:4px 0 16px}
+.stage-pill{padding:9px 12px;min-height:44px}
+.carousel-controls{width:min(100%,760px);margin-inline:auto;justify-content:center}
+.proposal-grid{display:flex;flex-direction:column;align-items:stretch}
+.proposal-grid .project-group{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:16px;width:100%;max-width:none;padding:18px}
+.proposal-grid .project-visual{height:64px;width:64px;border-radius:15px}
+.proposal-grid .project-glyph{font-size:30px}
+.proposal-grid .project-visual-number{display:none}
+.proposal-grid .project-body{padding:0}
+:root[data-theme=christmas] .proposal-grid .project-visual{height:64px}
+@media(max-width:640px){.launcher-topbar{padding:18px 12px 0;gap:8px}.launcher-theme-wrap{flex-direction:column;gap:5px;width:100%}.launcher-theme{width:min(100%,19rem)}.launcher{width:calc(100% - 36px)}.launcher-section-header{align-items:center;margin-top:32px}.project-body{padding:16px 8px 0}.stage-pill{padding:9px 10px;gap:7px;font-size:12px}.stage-pill .github-mark{width:14px;height:14px;flex-basis:14px}.proposal-grid .project-group{padding:14px;gap:12px}}
