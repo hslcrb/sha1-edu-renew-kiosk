@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/finalize-next.mjs && npm run build:submission",
     "typecheck": "tsc --noEmit",
-    "build:submission": "node scripts/build-submissions.mjs"
+    "build:submission": "npm run test:submission && node scripts/build-submissions.mjs",
+    "test:submission": "node scripts/test-submissions.mjs"
   },
   "engines": {
     "node": ">=22"

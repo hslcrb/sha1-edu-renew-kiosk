@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import {submissionFor} from '../src/submissions.mjs';
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {catalogFromPaths,catalogFromTree,foregroundFor,encodePath} from '../src/catalog';
 import {ChristmasVillage} from '../src/launcher/christmas-village';
@@ -22,19 +23,6 @@ function Mark(){return <svg className="github-mark" viewBox="0 0 16 16" fill="cu
 function StageLink({href,label,external=false}:{href:string;label:string;external?:boolean}){return <a className={'stage-pill'+(external?' source-pill':'')} href={href} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}><Mark/><span className="pill-label">{label}</span><span className="pill-arrow" aria-hidden="true">{external?'↗':'→'}</span></a>}
 
 type Submission={href:string;filename:string};
-const KORAIL_SUBMISSION:Submission={href:'/submission/korail.html',filename:'30213_키오스크기차발매기_v0.html'};
-const HARUGYEOL_SUBMISSIONS:Record<0|1,Submission>={
- 0:{href:'/submission/harugyeol-v0.html',filename:'30213_식단운동기록앱_v0.html'},
- 1:{href:'/submission/harugyeol-v1.html',filename:'30213_식단운동기록앱_v1.html'}
-};
-function submissionFor(id:string,path?:string):Submission|undefined{
- if(id==='kiosk'&&path==='kiosk-01.html')return KORAIL_SUBMISSION;
- if(id==='harugyeol'){
-  if(path==='harugyeol/stage-1.html')return HARUGYEOL_SUBMISSIONS[0];
-  if(path==='harugyeol/stage-2.html'||path==='harugyeol/index.html')return HARUGYEOL_SUBMISSIONS[1];
- }
- return undefined;
-}
 function StageRow({href,label,submission}:{href:string;label:string;submission?:Submission}){
  return <div className="stage-row"><StageLink href={href} label={label}/>{submission&&<a className="html-download-pill" href={submission.href} download={submission.filename} title={submission.filename+' 다운로드'} aria-label={label+' HTML 다운로드: '+submission.filename}><img src="/assets/brand/html5white.svg" alt="" width={19} height={22} draggable={false} onDragStart={e=>e.preventDefault()}/></a>}</div>;
 }

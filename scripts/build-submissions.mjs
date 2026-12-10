@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
+import { submissionEntries } from '../src/submissions.mjs';
 
 const root=process.cwd();
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
@@ -125,7 +126,15 @@ function verify(name,content){
  return {file:name,bytes:n,sha256:sha(Buffer.from(content))};
 }
 fs.mkdirSync(out,{recursive:true});
-const haruV0=requireReplace(haru,'data-initial-route="home"','data-initial-route="stage-1"','Harugyeol v0');
-const haruV1=requireReplace(haru,'data-initial-route="home"','data-initial-route="stage-2"','Harugyeol v1');
-const report=[['korail.html',kiosk],['harugyeol.html',haru],['harugyeol-v0.html',haruV0],['harugyeol-v1.html',haruV1]].map(([file,content])=>{const result=verify(file,content);fs.writeFileSync(path.join(out,file),content,'utf8');return result});
+const outputs = new Map([['harugyeol.html',haru]]);
+const bundles={korail:kiosk,harugyeol:haru};
+for(const entry of submissionEntries()){
+ const source=bundles[entry.bundle];
+ if(!source)throw Error('Missing submission bundle: '+entry.bundle);
+ const content=entry.initialRoute==='home'?source:requireReplace(source,'data-initial-route="home"','data-initial-route="'+entry.initialRoute+'"',entry.filename);
+ outputs.set(entry.filename,content);
+ if(entry.legacy)outputs.set(entry.legacy,content);
+}
+const report=[...outputs].map(([file,content])=>{const result=verify(file,content);fs.writeFileSync(path.join(out,file),content,'utf8');return result});
+fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(submissionEntries().map(({id,version,filename,href})=>({id,version,filename,href})),null,2)+'\n');
 console.log('Verified standalone submission HTML (inline JS/CSS, own-CDN fonts with offline fallback): '+JSON.stringify(report));
