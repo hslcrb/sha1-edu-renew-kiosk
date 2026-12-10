@@ -1,0 +1,62 @@
+.iris-village {
+  --snow-depth: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+  flex: none;
+  width: 100%;
+  height: clamp(184px, 20vw, 340px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.iris-village-panorama {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.iris-village .iris-roof-snow {
+  opacity: var(--snow-depth);
+  stroke-width: calc(0.1px + 8px * var(--snow-depth));
+}
+
+.iris-village-drift {
+  transform: translateY(calc(8px - 24px * var(--snow-depth)));
+}
+
+.iris-village-moon { transform: translate(460px, 10px); }
+
+.iris-village-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--intro-ink);
+}
+
+:root[data-theme="christmas"] .launcher-shell { isolation: isolate; }
+:root[data-theme="christmas"] :is(.launcher-topbar, .launcher, .launcher-footer) { position: relative; z-index: 1; }
+:root[data-theme="christmas"] .launcher-footer { padding-block: 14px 0; }
+:root[data-theme="christmas"] .launcher-footer button { background: var(--iris-page); }
+:root[data-theme="christmas"] .launcher-footer button:hover { background: var(--iris-surface); }
+
+@media (min-width: 641px) {
+  :root[data-theme="christmas"] .launcher { margin-top: clamp(32px, 5vh, 54px); }
+  :root[data-theme="christmas"] .iris-toolbar { margin-top: 24px; }
+  :root[data-theme="christmas"] .iris-filter-items[data-layout="grid"] .iris-entry-visual { height: clamp(128px, 17vh, 172px); }
+}
+
+@media (max-height: 560px) {
+  .iris-village { position: relative; }
+}
+
+@media (max-width: 640px) {
+  .iris-village-moon { transform: translate(-158px, 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iris-village-snow { visibility: hidden; }
+}

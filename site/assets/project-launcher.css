@@ -1,55 +1,68 @@
-/* Launcher only: avoid changing the kiosk's interaction styles. */
-:root{color-scheme:light dark;--launcher-bg:#f7f7f7;--launcher-fg:#171717;--launcher-muted:#626262;--launcher-line:#d9d9d9;--launcher-surface:#fff;--launcher-hover:#171717;--launcher-hover-text:#fff}
-.launcher-page{background:var(--launcher-bg);color:var(--launcher-fg);border:0;min-height:100dvh;display:grid;place-items:center;font-family:"Pretendard GOV Variable","Pretendard GOV",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic",sans-serif}
-.launcher{width:min(680px,100%);padding:64px 24px 48px}
-.launcher-context{color:var(--launcher-muted);font-size:13px;letter-spacing:.08em;font-weight:700;margin:0 0 12px}
-.launcher h1{font-family:inherit;font-size:clamp(42px,8vw,64px);font-weight:750;line-height:1.12;letter-spacing:-.055em;margin:0 0 16px}
-.launcher-description{font-size:17px;line-height:1.65;color:var(--launcher-muted);margin:0 0 22px}
-.repository-pill,.project-pill,.stage-pill,.launcher .proposal-link{display:flex;align-items:center;gap:12px;min-height:48px;border:1px solid var(--launcher-line);border-radius:999px;background:var(--launcher-surface);color:var(--launcher-fg);text-decoration:none;padding:12px 18px;transition:background-color .18s ease,color .18s ease,border-color .18s ease;min-width:0;cursor:pointer}
-.repository-pill{display:inline-flex;font-size:14px;font-weight:650;gap:9px;padding:10px 16px}
-.repository-pill:hover,.repository-pill:focus-visible{background:var(--launcher-hover);color:var(--launcher-hover-text);border-color:var(--launcher-hover)}
-.github-mark,.repository-pill svg,.proposal-number svg{width:20px;height:20px;flex:0 0 20px;margin:0;display:block}
-.repository-pill svg{width:17px;height:17px;flex-basis:17px}
-.catalog-status{color:var(--launcher-muted);font-size:13px;margin:26px 0 12px;line-height:1.5}
-.proposal-list{display:grid;gap:10px}
-.project-group{min-width:0}
-.project-pill{min-height:68px;padding:14px 20px;list-style:none}
-.project-pill::-webkit-details-marker{display:none}
-.project-pill::marker{content:""}
-.project-copy{flex:1;min-width:0;overflow-wrap:anywhere}
-.project-copy strong{display:block;font-size:17px;line-height:1.4}
-.project-copy small{display:block;font-size:13px;line-height:1.5;margin-top:3px;color:var(--launcher-muted)}
-.project-end{display:flex;align-items:center;gap:9px;flex:none}
-.project-count{font-size:12px;color:var(--launcher-muted);white-space:nowrap}
-.project-chevron{font-size:21px;line-height:1;transition:transform .18s ease}
-.project-group[open] .project-chevron{transform:rotate(180deg)}
-.project-pill:hover,.project-pill:focus-visible,.project-group[open]>.project-pill,.stage-pill:hover,.stage-pill:focus-visible{background:var(--project-accent);color:var(--project-foreground);border-color:var(--project-accent)}
-.project-pill:hover .project-copy small,.project-pill:focus-visible .project-copy small,.project-group[open] .project-copy small,.project-pill:hover .project-count,.project-pill:focus-visible .project-count,.project-group[open] .project-count{color:inherit}
-.project-stages{display:grid;gap:7px;padding:8px 0 6px 24px}
-.stage-pill{min-height:48px;font-size:14px;font-weight:600;padding:10px 16px}
-.stage-pill .github-mark{width:16px;height:16px;flex-basis:16px}
+/* Iris private directory visual language, adapted for AX Hanbom launcher.
+   Scoped to launcher-page: no kiosk or Harugyeol UI changes. */
+:root{--launcher-bg:light-dark(#fafafa,#141618);--launcher-fg:light-dark(#181818,#f4f5f7);--launcher-muted:light-dark(#595959,#bac1c9);--launcher-surface:light-dark(#f0f0f0,#23272b);--launcher-surface-hover:light-dark(#e4e4e4,#353b42);--launcher-selected:light-dark(#202020,#e6eaf0);--launcher-selected-fg:light-dark(#fff,#171a1e);--launcher-focus:var(--launcher-fg);--intro-ink:#f4f4f4;color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=christmas]{color-scheme:dark;--launcher-bg:#10271f;--launcher-fg:#fff5df;--launcher-muted:#c4d3c1;--launcher-surface:#1d392e;--launcher-surface-hover:#304b3d;--launcher-selected:#ff959b;--launcher-selected-fg:#3a131d;--launcher-focus:#f1ca79;--intro-ink:#fff5df}
+.launcher-page{display:block;border:0;min-height:100dvh;background:var(--launcher-bg);color:var(--launcher-fg);font-family:"Pretendard GOV Variable","Pretendard GOV",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.launcher-shell{min-height:100svh;display:flex;flex-direction:column;isolation:isolate;overflow:clip}
+.launcher-shell *{box-sizing:border-box}
+.launcher-shell button{font:inherit;cursor:pointer;touch-action:manipulation}
+.launcher-shell a{color:inherit;text-decoration:none}
+.launcher-shell :is(a,button):focus-visible{outline:2px solid var(--launcher-focus);outline-offset:4px}
+.launcher-skip{position:fixed;left:50%;top:10px;z-index:20;transform:translate(-50%,-180%);background:var(--launcher-selected);color:var(--launcher-selected-fg)!important;border-radius:12px;padding:12px 16px}
+.launcher-skip:focus{transform:translate(-50%,0)}
+.launcher-topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px clamp(20px,5vw,64px) 0;max-width:1320px;width:100%;margin:0 auto}
+.launcher-brand{font-size:14px;font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+.launcher-brand span{font-size:10px;letter-spacing:.1em;color:var(--launcher-muted);margin-left:7px}
+.launcher-theme,.launcher-view{display:flex;align-items:center;gap:3px;padding:4px;border-radius:16px;background:var(--launcher-surface)}
+.launcher-theme button,.launcher-view button{border:0;border-radius:12px;background:transparent;color:var(--launcher-muted);padding:11px 12px;min-height:44px;font-size:12px;font-weight:650;white-space:nowrap}
+.launcher-theme button[aria-pressed=true],.launcher-view button[aria-pressed=true]{background:var(--launcher-selected);color:var(--launcher-selected-fg)}
+.launcher-theme button:hover:not([aria-pressed=true]),.launcher-view button:hover:not([aria-pressed=true]){background:var(--launcher-surface-hover);color:var(--launcher-fg)}
+.launcher{width:min(100% - 48px,1080px);margin:68px auto 0;padding:0 0 38px}
+.launcher-context{color:var(--launcher-muted);font-size:11px;letter-spacing:.16em;font-weight:700;text-align:center;margin:0 0 11px}
+.launcher h1{font-family:inherit;font-weight:700;font-size:clamp(42px,6vw,64px);line-height:1.12;letter-spacing:-.06em;text-align:center;margin:0}
+.launcher-description{font-size:15px;line-height:1.65;color:var(--launcher-muted);text-align:center;margin:18px 0 20px}
+.repository-pill{display:flex;align-items:center;justify-content:center;width:max-content;margin:0 auto;gap:9px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--launcher-surface);font-size:13px;font-weight:650}
+.repository-pill:hover{background:var(--launcher-surface-hover)}
+.github-mark{width:17px;height:17px;flex:0 0 17px}
+.launcher-section-header{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:66px auto 12px}
+.launcher-section-header h2{font-size:19px;letter-spacing:-.045em;font-weight:700;margin:0 0 5px}
+.catalog-status{font-size:12px;color:var(--launcher-muted);margin:0;line-height:1.6}
+.carousel-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:14px}
+.carousel-controls[hidden]{display:none!important}
+.carousel-controls button{width:44px;height:44px;border-radius:999px;border:0;background:var(--launcher-surface);color:var(--launcher-fg);font-size:20px}
+.carousel-controls button:hover:not(:disabled){background:var(--launcher-surface-hover)}
+.carousel-controls button:disabled{opacity:.34;cursor:not-allowed}
+.carousel-controls span{font-size:12px;min-width:46px;text-align:center;color:var(--launcher-muted);font-variant-numeric:tabular-nums}
+.proposal-list{min-width:0;scrollbar-width:thin}
+.proposal-carousel{display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:2px;padding:0 0 18px}
+.proposal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;padding-bottom:18px}
+.project-group{flex:0 0 clamp(270px,42%,400px);min-width:0;scroll-snap-align:center;background:var(--launcher-surface);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.project-visual{height:clamp(148px,20vw,196px);background:var(--project-accent);color:var(--project-foreground);display:flex;align-items:center;justify-content:center;position:relative}
+.project-glyph{font-family:Paperlogy,"Pretendard GOV Variable",sans-serif;font-size:clamp(62px,10vw,94px);font-weight:800;line-height:1}
+.project-visual-number{position:absolute;bottom:15px;right:17px;font-size:11px;letter-spacing:.08em;font-weight:650}
+.project-body{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+.project-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.project-heading h3{font-family:Paperlogy,"Pretendard GOV Variable",sans-serif;font-size:clamp(22px,3vw,26px);font-weight:800;letter-spacing:-.035em;line-height:1.25;word-break:keep-all;margin:0}
+.project-arrow{font-size:21px;color:var(--launcher-muted)}
+.project-subtitle{font-size:13px;color:var(--launcher-muted);margin:6px 0 22px;line-height:1.55}
+.project-stages{display:grid;gap:8px;margin-top:auto}
+.stage-pill{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 14px;border:0;border-radius:999px;background:var(--launcher-bg);font-size:13px;font-weight:600;transition:background-color .17s,color .17s}
+.stage-pill .github-mark{width:15px;height:15px;flex-basis:15px}
+.stage-pill:hover,.stage-pill:focus-visible{background:var(--project-accent);color:var(--project-foreground)}
 .pill-label{flex:1;min-width:0;overflow-wrap:anywhere}
-.pill-arrow{flex:none;font-size:17px}
-.source-pill{border-style:dashed}
-.launcher .proposal-link{min-height:68px}
-.launcher .proposal-link .proposal-number{width:auto;height:auto;background:transparent;color:inherit}
-.launcher .proposal-link:hover,.launcher .proposal-link:focus-visible{background:#005bac;color:#fff;border-color:#005bac}
-.launcher .proposal-link strong{font-size:17px}
-.launcher .proposal-link small{color:var(--launcher-muted);font-size:13px}
-.launcher .proposal-link:hover small,.launcher .proposal-link:focus-visible small{color:inherit}
-.launcher a:focus-visible,.launcher summary:focus-visible{outline:3px solid var(--launcher-fg);outline-offset:3px}
-.launcher-footer,.catalog-empty{color:var(--launcher-muted);font-size:13px;line-height:1.6}
-.launcher-footer{margin:32px 0 0}
-@media(prefers-color-scheme:dark){:root{--launcher-bg:#111;--launcher-fg:#f4f4f4;--launcher-muted:#b1b1b1;--launcher-line:#444;--launcher-surface:#1c1c1c;--launcher-hover:#f4f4f4;--launcher-hover-text:#171717}}
-@media(max-width:400px){.launcher{padding:40px 16px 32px}.project-pill{padding:12px 14px;gap:10px}.project-end{gap:5px}.project-stages{padding-left:12px}.project-count{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.launcher *, .launcher *::before,.launcher *::after{transition:none!important;animation:none!important}}
-@media(forced-colors:active){.project-group[open]>.project-pill{border-width:2px}.launcher a:focus-visible,.launcher summary:focus-visible{outline-color:Highlight}}
-
-.launcher .proposal-link[data-project-accent="harugyeol"]:hover,.launcher .proposal-link[data-project-accent="harugyeol"]:focus-visible{background:#05ad43;color:#000;border-color:#05ad43}
-
-/* Project title lockup: shared by dynamic cards and static fallback links. */
-@font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
-.project-copy,.launcher .proposal-link>span:not(.proposal-number){display:flex;flex:1 1 auto;min-width:0;align-items:baseline;gap:2px 12px;flex-wrap:wrap}
-.project-copy strong,.launcher .proposal-link strong{font-family:Paperlogy,"Pretendard GOV Variable","Pretendard GOV",sans-serif;font-size:clamp(20px,3.5vw,26px);font-weight:800;line-height:1.2;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;margin:0}
-.project-copy small,.launcher .proposal-link small{font-size:13px;font-weight:500;line-height:1.45;margin:0;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
-@media(max-width:480px){.project-copy,.launcher .proposal-link>span:not(.proposal-number){gap:2px 8px;flex-wrap:nowrap}.project-copy strong,.launcher .proposal-link strong{font-size:clamp(17px,4.2vw,20px);flex:0 1 auto;min-width:0}.project-copy small,.launcher .proposal-link small{font-size:11px;flex:0 1 auto}.project-end{gap:4px}.project-count{font-size:10px}}
+.pill-arrow{font-size:17px}
+.source-pill{background:transparent;outline:1px solid var(--launcher-muted);outline-offset:-1px}
+.launcher-footer{margin:35px 0 0;color:var(--launcher-muted);text-align:center;font-size:12px}
+.catalog-empty{padding:36px;color:var(--launcher-muted);font-size:14px}
+@font-face{font-family:Paperlogy;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+:root[data-theme=christmas] .launcher{margin-top:clamp(24px,4vh,50px);padding-bottom:0}
+:root[data-theme=christmas] .launcher-section-header{margin-top:28px}
+:root[data-theme=christmas] .project-visual{height:148px}
+:root[data-theme=christmas] .launcher-footer{margin-top:18px}
+:root[data-theme=christmas] .iris-village{margin-top:auto}
+@media(max-width:640px){.launcher-topbar{padding:17px 15px 0;flex-direction:column;gap:10px}.launcher{width:calc(100% - 32px);margin-top:42px}.launcher-section-header{margin-top:44px;align-items:start;flex-wrap:wrap}.launcher-description{font-size:14px}.project-group{flex-basis:min(84vw,360px)}.launcher-theme{max-width:100%;overflow-x:auto}.launcher-theme button{padding-inline:9px}.project-body{padding:19px}.carousel-controls{justify-content:center}}
+@media(max-width:380px){.launcher-view{margin-top:2px}.launcher-section-header{gap:10px}.project-group{flex-basis:88vw}}
+@media(prefers-reduced-motion:reduce){.launcher-shell *, .launcher-shell *::before,.launcher-shell *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.stage-pill{outline:1px solid CanvasText}.project-group{border:1px solid CanvasText}}
