@@ -12,20 +12,33 @@ const out=path.join(root,'out','submission');
 const logo=data('image/svg+xml',bytes('site/assets/brand/koraillogo.svg'));
 const korailFont=data('font/ttf',bytes('site/assets/fonts/KORAIL2007.ttf'));
 function requireReplace(s,from,to,label){if(!s.includes(from))throw Error('Source changed: '+label);return s.replace(from,to)}
-function font(packageName){
- const dir=path.join(root,'node_modules',packageName);
- const files=fs.readdirSync(dir,{recursive:true}).map(String);
- const candidate=files.find(f=>/(?:^|[/\\])PretendardGOVVariable\.woff2$/i.test(f));
- if(!candidate)throw Error('Full Pretendard GOV variable font missing in '+packageName);
- const licenseFile=files.find(f=>/^(?:OFL|LICENSE)(?:\.(?:txt|md))?$/i.test(f))||files.find(f=>/(?:^|[/\\])OFL\.txt$/i.test(f));
- if(!licenseFile)throw Error('Font license missing: '+packageName);
- const source=fs.readFileSync(path.join(dir,candidate));
- if(source.subarray(0,4).toString()!=='wOF2')throw Error('Invalid WOFF2: '+packageName);
- const url=data('font/woff2',source);
- return {css:['Pretendard GOV','Pretendard GOV Variable'].map(family=>'@font-face{font-family:"'+family+'";font-weight:45 920;font-style:normal;font-display:swap;src:url("'+url+'") format("woff2")}').join('\n'),license:fs.readFileSync(path.join(dir,licenseFile),'utf8'),hash:sha(source)};
+// Download just the two version-pinned original WOFF2 assets at build time.
+const fontLicense=read('assets/fonts/Pretendard-OFL.txt');
+async function font(version,expected,family){
+ const file='dist/web/variable/woff2/PretendardGOVVariable.woff2';
+ const urls=[
+  'https://raw.githubusercontent.com/orioncactus/pretendard/v'+version+'/packages/pretendard-gov/'+file,
+  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v'+version+'/'+file,
+  'https://unpkg.com/pretendard-gov@'+version+'/'+file
+ ];
+ const failures=[];
+ for(const url of urls){
+  try{
+   const response=await fetch(url,{signal:AbortSignal.timeout(20000)});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const source=Buffer.from(await response.arrayBuffer());
+   const actual=createHash('sha1').update('blob '+source.length+'\0').update(source).digest('hex');
+   if(source.subarray(0,4).toString()!=='wOF2'||actual!==expected)throw Error('Font hash mismatch: '+actual);
+   console.log('Verified Pretendard GOV '+version+' '+source.length+' bytes');
+   return {css:'@font-face{font-family:"'+family+'";font-weight:45 920;font-style:normal;font-display:swap;src:url("'+data('font/woff2',source)+'") format("woff2")}',license:fontLicense,hash:sha(source)};
+  }catch(error){failures.push(url+': '+String(error));}
+ }
+ throw Error('Unable to retrieve pinned font '+version+': '+failures.join('; '));
 }
-const font138=font('pretendard-gov-v138');
-const font139=font('pretendard-gov');
+const [font138,font139]=await Promise.all([
+ font('1.3.8','1a4cabd1b060bfd47e0ee1085101f109df4788e7','Pretendard GOV Variable'),
+ font('1.3.9','39432c2b9c752fc342653742627026ad44904cae','Pretendard GOV')
+]);
 const kioskCSS=requireReplace(read('site/assets/kiosk.css'),'url("fonts/KORAIL2007.ttf")','url("'+korailFont+'")','Korail TTF');
 const landingCSS=read('site/assets/harugyeol-landing.css');
 const stageCSS=read('site/assets/harugyeol-stage.css').replace(/@import\s+url\([^)]*\)\s*;/g,'');
