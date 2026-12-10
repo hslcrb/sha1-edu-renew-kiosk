@@ -124,6 +124,6 @@ html[data-project=launcher]{scrollbar-gutter:stable both-edges}
 
 /* User-provided original Harugyeol artwork, rendered white only on the launcher. */
 .project-visual-harugyeol{background:#008020;color:#fff;user-select:none;-webkit-user-select:none}
-.harugyeol-card-mark{display:block;width:78%;max-width:240px;height:auto;max-height:72%;object-fit:contain;filter:brightness(0) invert(1);pointer-events:none;user-select:none;-webkit-user-drag:none}
-.proposal-grid .harugyeol-card-mark{width:84%;max-width:100%;height:auto}
+.harugyeol-card-mark{display:block;width:54%;max-width:176px;height:auto;max-height:56%;object-fit:contain;filter:brightness(0) invert(1);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.proposal-grid .harugyeol-card-mark{width:72%;max-width:100%;height:auto}
 .project-visual-harugyeol .project-visual-number{color:#fff}
