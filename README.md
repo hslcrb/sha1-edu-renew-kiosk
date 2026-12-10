@@ -75,7 +75,7 @@
 
 ## 제출용 HTML 및 이미지 쇼룸
 
-- [코레일 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/kiosk): 11개 화면.
+- [코레일 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/kiosk): 수원 → 동대구 정상 이용 흐름 4개 화면(여정 선택, 열차 선택, 내용 확인, 모의 발권 완료).
 - [하루결 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/harugyeol): v0 4개, v1 6개.
 - [제출 HTML 목록](https://edu.kioskrenew.rhee.life/submission/manifest.json) · [자동 캡처 목록](https://edu.kioskrenew.rhee.life/screenshots/manifest.json).
 

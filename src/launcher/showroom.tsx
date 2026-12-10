@@ -44,7 +44,7 @@ export default function Showroom({project}:{project:'kiosk'|'harugyeol'}){
  return <><Head><title>{name} 이미지 쇼룸 | AX 한봄</title><meta name="description" content={name+'의 빌드 자동 생성 화면 이미지와 제출용 PNG 다운로드'}/><meta name="color-scheme" content="light dark"/><link rel="stylesheet" href="/assets/showroom.css?v=20261210"/></Head>
  <main className="showroom" data-showroom={project}>
  <header className="showroom-header"><a className="showroom-back" href="/">← 프로젝트</a><nav aria-label="이미지 쇼룸"><a href="/showroom/kiosk" aria-current={korail?'page':undefined}>코레일</a><a href="/showroom/harugyeol" aria-current={!korail?'page':undefined}>하루결</a></nav></header>
- <section className="showroom-intro"><p>AX 한봄 · SCREEN GALLERY</p><h1>{name} 이미지 쇼룸</h1><p>빌드에서 실제 렌더링한 화면입니다. 한글 문서 제출용 또는 고해상도 원본을 개별 파일로 내려받을 수 있습니다.</p></section>
+ <section className="showroom-intro"><p>AX 한봄 · SCREEN GALLERY</p><h1>{name} 이미지 쇼룸</h1><p>{korail?'수원역에서 동대구역까지, 예시 승차권을 선택하고 모의 발권을 완료하는 네 단계입니다.':'빌드에서 실제 렌더링한 화면입니다.'} 한글 문서 제출용 또는 고해상도 원본을 개별 파일로 내려받을 수 있습니다.</p></section>
  {error?<section className="showroom-empty" role="alert"><p>{error}</p><button type="button" onClick={()=>setAttempt(x=>x+1)}>다시 시도</button></section>:!manifest?<p className="showroom-empty" role="status">이미지를 불러오는 중입니다.</p>:<>
  <div className="showroom-tools">
  <div className="showroom-filters" role="group" aria-label="버전 선택"><button type="button" aria-pressed={version==='all'} disabled={progress?.active} onClick={()=>setVersion('all')}>전체</button>{versions.map(v=><button type="button" key={v} aria-pressed={version===v} disabled={progress?.active} onClick={()=>setVersion(v)}>v{v}{project==='harugyeol'?(v===0?' · 초기안':v===1?' · 개선안':''):''}</button>)}</div>

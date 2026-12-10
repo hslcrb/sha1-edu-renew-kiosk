@@ -1,12 +1,12 @@
 import {submissionEntries} from './submissions.mjs';
 export const DOCUMENT_FIT=Object.freeze({width:336,height:264});
 export const CAPTURE_SCREENS=Object.freeze({
- kiosk:['configure','options','review','payment_pending','fulfillment_pending','complete','empty','payment_failed','payment_unknown','result_pending','print_error'],
+ kiosk:['configure','options','review','complete'],
  'harugyeol:0':['meal','exercise','weight','history'],
  'harugyeol:1':['home','meal','food','exercise','weight','history']
 });
 // Bump only a relevant scope for an intentional manual recapture.
-export const CAPTURE_REVISIONS={global:1,apps:{kiosk:1,harugyeol:1},versions:{},screens:{}};
+export const CAPTURE_REVISIONS={global:1,apps:{kiosk:2,harugyeol:1},versions:{},screens:{}};
 export function capturePlan(){
  return submissionEntries().flatMap(entry=>{
   const screens=CAPTURE_SCREENS[entry.id+':'+entry.version]||CAPTURE_SCREENS[entry.id];

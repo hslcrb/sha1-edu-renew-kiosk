@@ -6,13 +6,16 @@ import {CAPTURE_SCREENS} from '../src/capture-plan.mjs';
 export async function kioskFixture(submissionFile){
  const root=process.cwd(),logo='data:image/svg+xml;base64,'+fs.readFileSync('site/assets/brand/koraillogo.svg').toString('base64');
  function replace(s,a,b){if(!s.includes(a))throw Error('Kiosk capture fixture anchor missing: '+a.slice(0,80));return s.replace(a,b)}
+ // Stable, hypothetical trip shared by every independently captured screen.
+ // Pin the date only in the private fixture so incremental builds never mix dates.
  const seed=[
-  "const c=model.koreaClock();setToday(c.date);",
+  "const c={date:'2026-12-10',minutes:720};setToday(c.date);",
   "const stage=new URLSearchParams(location.search).get('capture') as Stage;",
   "if(!"+JSON.stringify(CAPTURE_SCREENS.kiosk)+".includes(stage))throw Error('Invalid private capture stage');",
-  "const base=model.createSession(c.date);",
-  "const date=model.addDays(c.date,1),trains=model.buildTrains('seoul',date,c);",
-  "update(stage==='configure'?base:{...base,stage,destination:'seoul',date,trains:stage==='empty'?[]:trains,train:stage==='empty'||stage==='options'?null:trains[0],paymentAttempts:['configure','options','review','empty'].includes(stage)?0:1,scenarioUsed:['empty','payment_failed','payment_unknown','result_pending','print_error'].includes(stage)});"
+  "const date=model.addDays(c.date,1),base=model.updateSelection(model.createSession(c.date),{destination:'dongdaegu',date,passengers:1});",
+  "const trains=model.buildTrains(base.destination,date,c),train=trains[0];",
+  "if(!train)throw Error('Missing example train for Dongdaegu');",
+  "update({...base,stage,trains:stage==='configure'?[]:trains,train:stage==='configure'?null:train,paymentAttempts:stage==='complete'?1:0});"
  ].join('');
  const adapter={name:'private-capture-fixture',setup(b){
   b.onResolve({filter:/^next\/head$/},()=>({path:'head',namespace:'capture'}));
