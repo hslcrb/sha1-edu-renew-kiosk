@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/finalize-next.mjs && npm run build:submission",
+    "build": "next build && node scripts/finalize-next.mjs && npm run build:submission && npm run build:screenshots",
     "typecheck": "tsc --noEmit",
     "build:submission": "npm run test:submission && node scripts/build-submissions.mjs",
-    "test:submission": "node scripts/test-submissions.mjs"
+    "test:submission": "node scripts/test-submissions.mjs",
+    "build:screenshots": "node scripts/capture-screens.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -22,6 +23,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "@sparticuz/chromium": "153.0.0"
   }
 }
