@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/finalize-next.mjs",
-    "typecheck": "tsc --noEmit"
+    "build": "next build && node scripts/finalize-next.mjs && npm run build:submission",
+    "typecheck": "tsc --noEmit",
+    "build:submission": "node scripts/build-submissions.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -19,6 +20,9 @@
     "typescript": "^5.9.3",
     "@types/node": "^22",
     "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@types/react-dom": "^19",
+    "esbuild": "0.25.12",
+    "pretendard-gov": "1.3.9",
+    "pretendard-gov-v138": "npm:pretendard-gov@1.3.8"
   }
 }
