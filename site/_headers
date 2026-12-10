@@ -1,0 +1,7 @@
+# Public static assets may be loaded from downloaded file:// HTML.
+/assets/fonts/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+/assets/brand/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff

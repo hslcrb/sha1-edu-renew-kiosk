@@ -113,3 +113,17 @@ html[data-project=launcher]{scrollbar-gutter:stable both-edges}
 
 /* Narrow desktop scrollbars reserve 30px. Retain the two-card fit at 496px. */
 @media(max-width:640px){.launcher{width:min(calc(100% - 20px),calc(100vw - 36px))}}
+
+/* Submission action is a separate keyboard-accessible pill next to the launch link. */
+.stage-row{display:flex;align-items:stretch;gap:7px;min-width:0}
+.stage-row>.stage-pill{flex:1;min-width:0}
+.html-download-pill{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;min-width:44px;min-height:44px;border-radius:999px;background:#263139;color:#fff;transition:background-color .16s ease}
+.html-download-pill:hover,.html-download-pill:focus-visible{background:#405365}
+.html-download-pill img{display:block;width:19px;height:22px;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+@media(forced-colors:active){.html-download-pill{border:1px solid ButtonText}}
+
+/* Existing app leaf mark is reused in the launcher only. */
+.project-visual-harugyeol{background:#05ad43;color:#fff;user-select:none;-webkit-user-select:none}
+.harugyeol-card-mark{display:block;width:80px;height:80px;max-width:60%;max-height:62%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.proposal-grid .harugyeol-card-mark{width:34px;height:34px}
+.project-visual-harugyeol .project-visual-number{color:#fff}
