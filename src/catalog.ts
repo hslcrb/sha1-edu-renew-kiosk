@@ -21,7 +21,7 @@ const metadata:Record<string,Metadata> = {
   }
 };
 const palette = ["#8b5cf6","#0f766e","#b45309","#be185d","#2563eb","#475569","#087f5b","#b91c1c"];
-const excluded = new Set(["assets","static","public","node_modules","docs","scripts","tests","fonts","images","img","css","js","_next","dist","build"]);
+const excluded = new Set(["assets","static","public","node_modules","docs","scripts","tests","fonts","images","img","css","js","_next","dist","build","showroom"]);
 
 function displayName(value:string) {
   return value.replace(/[-_]+/g," ").trim() || value;

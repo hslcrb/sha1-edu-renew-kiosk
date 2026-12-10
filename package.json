@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build:submission": "npm run test:submission && node scripts/build-submissions.mjs",
     "test:submission": "node scripts/test-submissions.mjs",
-    "build:screenshots": "node scripts/capture-screens.mjs"
+    "build:screenshots": "npm run test:captures && node scripts/capture-screens.mjs",
+    "test:captures": "node scripts/test-capture-fingerprints.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -24,6 +25,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "esbuild": "0.25.12",
-    "@sparticuz/chromium": "153.0.0"
+    "@sparticuz/chromium": "153.0.0",
+    "postcss": "8.4.31"
   }
 }

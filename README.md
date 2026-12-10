@@ -22,13 +22,13 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 저장소 | [hslcrb/edu-renew-kiosk](https://github.com/hslcrb/edu-renew-kiosk), Public |
+| 저장소 | [hslcrb/sha1-edu-renew-kiosk](https://github.com/hslcrb/sha1-edu-renew-kiosk), Public |
 | 기본 브랜치 | `main` |
 | 주제 | 수원역 코레일 승차권 발매 키오스크의 AI 기반 UI 제작·개선 |
 | 관리 책임자 | [@hslcrb](https://github.com/hslcrb) |
 | 시작일 | 2026-12-03, 한국 시간 |
-| 첫안 | `site/kiosk-01.html` |
-| 목록 화면 | `site/index.html`, 각 키오스크 HTML로 이동하는 pill 버튼 |
+| 첫안 | `pages/kiosk-01.tsx` |
+| 목록 화면 | `pages/index.tsx`, 프로젝트·제출용 HTML·쇼룸 연결 |
 | 배포 목표 | `edu.kioskrenew.rhee.life`, Cloudflare의 `main` 기반 자동 배포 |
 | 미확인 | 학교 평가 기준·제출 조건, 실제 기기·화면, 현장 사용성 |
 
@@ -40,11 +40,7 @@
 - [첫 번째 키오스크 소스](site/kiosk-01.html)
 - [실제로 사용한 첫안 제작 프롬프트](docs/prompts/first-design.txt)
 
-정적 HTML을 기본으로 사용합니다. 로컬 확인 시 저장소 루트에서 다음 명령을 실행하고 `http://localhost:8000/site/`에 접속합니다.
-
-```sh
-python3 -m http.server 8000 --directory .
-```
+현재 운영 소스는 Next.js TSX입니다. Node.js 22 이상에서 `npm install` 후 `npm run dev`를 사용합니다. `npm run build`는 정적 export, 제출 HTML, 조건부 PNG 생성까지 실행합니다. 최종 출력은 `out/`입니다.
 
 배포 시에는 공개 출력 디렉터리 안에서 HTML·폰트·로고·색상 자산 경로가 모두 해석되는지 확인합니다. GitHub Actions는 사용하지 않습니다.
 
@@ -76,3 +72,19 @@ python3 -m http.server 8000 --directory .
 ## 이용 조건
 
 직접 작성한 코드·문서·스킬에는 [MIT License](LICENSE)를 적용합니다. 코레일 명칭·로고·서체와 외부 자료는 제외하며 [제3자 자료 고지](THIRD_PARTY_NOTICES.md)를 따릅니다. 이 프로젝트는 학교 과제를 위한 독립 작업으로, 한국철도공사의 공식 서비스나 제휴 프로젝트가 아닙니다.
+
+## 제출용 HTML 및 이미지 쇼룸
+
+- [코레일 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/kiosk): 11개 화면.
+- [하루결 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/harugyeol): v0 4개, v1 6개.
+- [제출 HTML 목록](https://edu.kioskrenew.rhee.life/submission/manifest.json) · [자동 캡처 목록](https://edu.kioskrenew.rhee.life/screenshots/manifest.json).
+
+메인 카드의 HTML5 아이콘은 `학번_앱명_v버전.html` 파일을 다운로드합니다. 쇼룸에서는 원본 PNG와 한글 문서용 최대 336×264px PNG를 선택할 수 있고, 전체 다운로드는 선택된 버전의 PNG를 순차적으로 개별 요청합니다. ZIP은 생성하지 않습니다. 브라우저의 다중 자동 다운로드 허용이 필요할 수 있습니다.
+
+### 화면 단위 자동 갱신
+
+`src/capture-plan.mjs`에 앱·버전·화면 식별자를 정의하고, `scripts/capture-fingerprints.mjs`에서 화면 분기와 의존 코드의 SHA-256을 계산합니다. 공통 로직 또는 CSS가 바뀌면 관련 앱 화면들을 보수적으로 갱신합니다. 화면별 로컬 코드만 변경되면 해당 화면과 이를 사용하는 화면만 대상으로 선택합니다. 문서·README·런처·쇼룸 변경은 기본적으로 캡처를 재생성하지 않습니다. 이전 운영 배포의 manifest에서 동일 지문을 가진 PNG를 가져와 해시와 크기를 검증한 뒤 재사용합니다. 캐시가 없거나 검증 실패 시 해당 화면을 다시 렌더링합니다. 필요할 때 `CAPTURE_FORCE=kiosk:0:review`, `CAPTURE_FORCE=harugyeol:1`, `CAPTURE_FORCE=all`로 재생성할 수 있습니다.
+
+이미지는 GitHub에 신규 커밋하지 않습니다. 기존 문서 속 PNG는 이전 작업의 기록이며 최신 이미지는 Cloudflare Pages 배포 산출물입니다. manifest의 capturedFrom/capturedAt은 실제 최초 생성 커밋과 시간을 보존합니다. 과거 Pages 배포의 보존 기간은 서비스 정책에 따릅니다. GitHub Actions, write-back 토큰, 새 스토리지 없이 Cloudflare main 연동으로 동작합니다.
+
+[자동 캡처 및 쇼룸 개발기](docs/development/2026-12-10-incremental-screen-showroom.md)
