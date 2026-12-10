@@ -107,3 +107,6 @@ html[data-project=launcher]{scrollbar-gutter:stable both-edges}
 .korail-launcher-logo{display:block;width:74%;max-width:232px;height:auto;max-height:68%;object-fit:contain;object-position:center}
 .proposal-grid .korail-launcher-logo{width:79%;max-width:100%;height:auto}
 @media(max-width:640px){.launcher{margin-top:clamp(24px,4vh,50px)}.launcher-section-header{margin-top:28px}}
+
+/* Narrow desktop scrollbars reserve 30px. Retain the two-card fit at 496px. */
+@media(max-width:640px){.launcher{width:min(calc(100% - 20px),calc(100vw - 36px))}}
