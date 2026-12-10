@@ -88,7 +88,29 @@ const stars = [[110, 95, 2.8], [194, 123, 1.5], [370, 124, 2.2], [475, 93, 2.4],
   [597, 105, 1.5], [661, 63, 2.1], [817, 80, 1.8], [917, 99, 2.3],
   [1048, 77, 2.7], [1172, 120, 1.7], [1298, 92, 2.1]];
 
-export function VillageArt() {
+/** Extend the actual snowfield and tree line in the same coordinate system. */
+function VillageExtension({side,length,fir,silhouette,meadow,lamp}:{side:'left'|'right';length:number;fir:string;silhouette:string;meadow:string;lamp:string}){
+ const left=side==='left', n=Math.ceil(length/120)+1;
+ const hill=(base:number,amplitude:number,phase:number)=>{
+  let d='M0 '+base;
+  for(let i=0;i<n;i++)d+=' Q'+(i*120+60)+' '+(base+Math.cos(i*1.3+phase)*amplitude)+' '+((i+1)*120)+' '+(base+Math.sin((i+1)*1.6+phase)*amplitude);
+  return d+' V360 H0Z';
+ };
+ const drift=left?291:286;
+ return <g transform={left?'scale(-1 1)':'translate(1440 0)'} data-village-extension={side}>
+  <path d={hill(left?178:169,13,.3)} fill="#204438"/>
+  {Array.from({length:n*3},(_,i)=><use key={'far'+i} href={'#'+silhouette} fill="#284e42" transform={'translate('+(36+i*43)+' '+(201+Math.sin(i*1.4)*8)+') scale('+(0.26+(i%4)*.075)+') translate(0 -54)'}/>)}
+  <path d={hill(left?209:205,11,1.2)} fill="#395f50"/>
+  <path d={hill(left?236:229,9,2)} fill={'url(#'+meadow+')'}/>
+  {Array.from({length:n*2},(_,i)=><use key={'fir'+i} href={'#'+fir} transform={'translate('+(48+i*78)+' '+(248+Math.sin(i*1.9)*4)+') scale('+(0.48+((i+2)%4)*.16)+')'}/>)}
+  {Array.from({length:Math.ceil(length/360)},(_,i)=><g key={'home'+i}><Cottage x={125+i*360} y={176+(i%2)*10} scale={.78} wall={i%2?'#dfae87':'#c89173'} roof={i%2?'#995b61':'#825d60'}/><use href={'#'+lamp} transform={'translate('+(232+i*360)+' 263) scale(.78)'}/></g>)}
+  <path d={hill(left?271:265,5,1.1)} fill="#cfe0d2"/>
+  <g className="iris-village-drift"><path d={hill(drift,3,.8)} fill="#e0eee5"/><path d={'M0 '+(drift-2)+Array.from({length:n},(_,i)=>' Q'+(i*120+60)+' '+(drift-5+(i%3)*2)+' '+((i+1)*120)+' '+(drift-2)).join('')} fill="none" stroke="#f1f5e9" strokeWidth="3"/></g>
+  {Array.from({length:n},(_,i)=><path key={'star'+i} transform={'translate('+(56+i*128)+' '+(88+(i%3)*18)+') scale('+(1.4+i%3*.35)+')'} d="M0-2.2Q.1-.3 1.5 0 .2.2 0 2.2-.2.3-1.5 0-.2-.2 0-2.2Z" fill="#eec782"/>)}
+ </g>;
+}
+
+export function VillageArt({extent=0}:{extent?:number}) {
   const uid = useId();
   const fir = `${uid}-fir`;
   const silhouette = `${uid}-silhouette`;
@@ -116,6 +138,7 @@ export function VillageArt() {
       </g>
     </defs>
 
+    {extent>0&&<><VillageExtension side="left" length={extent} fir={fir} silhouette={silhouette} meadow={meadow} lamp={lamp}/><VillageExtension side="right" length={extent} fir={fir} silhouette={silhouette} meadow={meadow} lamp={lamp}/></>}
     <g fill="#eec782">
       {stars.map(([x, y, r]) => <path key={x} transform={`translate(${x} ${y}) scale(${r})`}
         d="M0-2.2Q.1-.3 1.5 0 .2.2 0 2.2-.2.3-1.5 0-.2-.2 0-2.2Z" />)}

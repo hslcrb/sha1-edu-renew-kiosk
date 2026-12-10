@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChristmasBear } from './christmas-bear';
 import { VillageArt } from './village-art';
 import { VillageSnow } from './village-snow';
@@ -7,9 +7,17 @@ import { VillageSnow } from './village-snow';
 /** A decorative panorama shared by both directory pages. */
 export function ChristmasVillage({ snowing }: { snowing: boolean }) {
   const sceneRef = useRef<HTMLDivElement>(null);
+  const [worldWidth,setWorldWidth]=useState(1440);
+  useEffect(()=>{
+    const scene=sceneRef.current;if(!scene)return;
+    const measure=()=>{const {width,height}=scene.getBoundingClientRect();if(height>0)setWorldWidth(Math.max(1440,Math.ceil(width*320/height)));};
+    measure();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;observer?.observe(scene);window.addEventListener('resize',measure);
+    return()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
+  },[]);
+  const extra=(worldWidth-1440)/2;
   return <div className="iris-village" ref={sceneRef} aria-hidden="true">
-    <svg className="iris-village-panorama" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" focusable="false">
-      <VillageArt />
+    <svg className="iris-village-panorama" viewBox={`${-extra} 0 ${worldWidth} 320`} preserveAspectRatio="xMidYMax slice" focusable="false">
+      <VillageArt extent={extra>0?extra+16:0} />
       <ChristmasBear />
       <g className="iris-village-drift">
         <path fill="#e0eee5" d="M-12 291 Q82 283 177 289 T370 292 Q427 284 507 290 T673 291 Q727 290 768 285 T858 287 Q901 293 956 286 T1082 289 Q1184 294 1250 285 T1452 286 V355 H-12Z" />
