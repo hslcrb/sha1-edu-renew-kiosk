@@ -100,3 +100,16 @@
   0%,61.111%,100% {opacity:0}
   66.667%,94.444% {opacity:1}
 }
+
+.winter-stage {
+  position:fixed;
+  inset:auto 0 0;
+  height:max(242.88px,33vw);
+}
+:root[data-theme="christmas"] .launcher-footer {
+  width:fit-content;
+  margin-inline:auto;
+  padding:5px 12px;
+  border-radius:14px;
+  background:#10271fea;
+}
