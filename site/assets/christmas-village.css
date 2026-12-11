@@ -59,3 +59,44 @@
 /* Continuous full-width village; no floating ornaments. */
 .iris-village{position:relative;width:100%;max-width:none;margin-top:auto}
 .iris-village-panorama{width:100%;height:100%;max-width:none;display:block}
+
+.winter-scenes {
+  position:relative;
+  margin-top:auto;
+  flex:none;
+  height:max(184px,25vw);
+  isolation:isolate;
+  pointer-events:none;
+  user-select:none;
+}
+.winter-stage {
+  position:absolute;
+  inset:-32% 0 0;
+  mask-image:linear-gradient(transparent,#000 24%);
+}
+.winter-view {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  box-sizing:border-box;
+  padding-top:max(58.88px,8vw);
+  object-fit:cover;
+  background:linear-gradient(#10271f,#18344a 26%,#f49f85 80%);
+  opacity:0;
+}
+.winter-meadow {opacity:1;object-position:63% center}
+.winter-ryokan {object-position:58% center}
+.winter-hanok {object-position:40% center}
+@media (prefers-reduced-motion:no-preference) {
+  .winter-ryokan {animation:winter-inn 36s ease-in-out infinite}
+  .winter-hanok {animation:winter-home 36s ease-in-out infinite}
+}
+@keyframes winter-inn {
+  0%,27.778%,72%,100% {opacity:0}
+  33.333%,67% {opacity:1}
+}
+@keyframes winter-home {
+  0%,61.111%,100% {opacity:0}
+  66.667%,94.444% {opacity:1}
+}
