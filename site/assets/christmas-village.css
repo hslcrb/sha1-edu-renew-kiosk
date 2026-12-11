@@ -69,47 +69,32 @@
   pointer-events:none;
   user-select:none;
 }
-.winter-stage {
-  position:absolute;
-  inset:-32% 0 0;
-  mask-image:linear-gradient(transparent,#000 24%);
-}
-.winter-view {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  box-sizing:border-box;
-  padding-top:max(58.88px,8vw);
-  object-fit:cover;
-  background:linear-gradient(#10271f,#18344a 26%,#f49f85 80%);
-  opacity:0;
-}
-.winter-meadow {opacity:1;object-position:63% center}
-.winter-ryokan {object-position:58% center}
-.winter-hanok {object-position:40% center}
-@media (prefers-reduced-motion:no-preference) {
-  .winter-ryokan {animation:winter-inn 36s ease-in-out infinite}
-  .winter-hanok {animation:winter-home 36s ease-in-out infinite}
-}
-@keyframes winter-inn {
-  0%,27.778%,72%,100% {opacity:0}
-  33.333%,67% {opacity:1}
-}
-@keyframes winter-home {
-  0%,61.111%,100% {opacity:0}
-  66.667%,94.444% {opacity:1}
-}
 
-.winter-stage {
-  position:fixed;
-  inset:auto 0 0;
-  height:max(242.88px,33vw);
+.winter-sky,.winter-stage{position:fixed;inset:0;overflow:hidden}
+.winter-sky{
+ background:radial-gradient(circle at 84% 17%,#fff7d8 0 1.5vmin,#ffe7aa33 1.6vmin,transparent 12vmin),
+ linear-gradient(#081628,#18344a 70%,#b37a74);
 }
-:root[data-theme="christmas"] .launcher-footer {
-  width:fit-content;
-  margin-inline:auto;
-  padding:5px 12px;
-  border-radius:14px;
-  background:#10271fea;
+.winter-sky::after{
+ content:"";position:absolute;inset:0;
+ background:radial-gradient(1px 1px at 25% 35%,#fff,transparent) 0 0/113px 87px,
+ radial-gradient(1.4px 1.4px at 71% 63%,#ffeed3,transparent) 0 0/179px 157px;
 }
+.winter-stage{top:auto;height:max(242.88px,33vw);mask-image:linear-gradient(transparent,#000 24%)}
+.winter-view{position:absolute;inset:0;opacity:0;background:linear-gradient(#18344a,#203d57 32%,#da8c75 75%)}
+.winter-view>canvas,.winter-view>img,.winter-village>.iris-village{
+ position:absolute;inset:auto 0 0;width:100%;height:max(184px,25vw);object-fit:cover;object-position:var(--focus) center
+}
+.winter-view>canvas:not([data-ready]),.winter-view>canvas[data-ready]+img{visibility:hidden}
+.winter-meadow{opacity:1;--focus:63%}
+.winter-ryokan{--focus:58%}
+.winter-hanok{--focus:40%}
+@media(prefers-reduced-motion:no-preference){
+ .winter-ryokan{animation:season-inn 48s ease-in-out infinite}
+ .winter-hanok{animation:season-home 48s ease-in-out infinite}
+ .winter-village{animation:season-village 48s ease-in-out infinite}
+}
+@keyframes season-inn{0%,20.833%,55%,100%{opacity:0}25%,50%{opacity:1}}
+@keyframes season-home{0%,45.833%,80%,100%{opacity:0}50%,75%{opacity:1}}
+@keyframes season-village{0%,70.833%,100%{opacity:0}75%,95.833%{opacity:1}}
+:root[data-theme="christmas"] .launcher-footer{width:fit-content;margin-inline:auto;padding:5px 12px;border-radius:14px;background:#10271fea}

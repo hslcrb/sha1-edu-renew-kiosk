@@ -169,5 +169,12 @@ for name in ['meadow','ryokan','hanok']:
  mesh.polygons.foreach_set('material_index',C)
  obj=b.data.objects.new(name,mesh);s.collection.objects.link(obj)
  s.render.filepath=b.path.abspath('//'+name+'.png')
- b.ops.render.render(write_still=True)
+ if "--render" in __import__("sys").argv:b.ops.render.render(write_still=True)
+ mesh.update();mesh.calc_loop_triangles()
+ import struct,gzip,os
+ with gzip.open(name+".mesh.gz","wb",compresslevel=6) as stream:
+  for tri in mesh.loop_triangles:
+   for vi in tri.vertices:
+    co=mesh.vertices[vi].co;stream.write(struct.pack("<hhh",*[round(a*1000) for a in co]))
+ b.ops.wm.save_as_mainfile(filepath=os.path.abspath(name+".blend"),compress=True)
  for o in [obj]+lights+([sign] if name=='ryokan' else []):b.data.objects.remove(o,do_unlink=True)
