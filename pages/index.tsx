@@ -84,63 +84,132 @@ export default function Launcher(){
 }
 
 function KorailCover(){
- const ref = useRef<HTMLCanvasElement>(null);
- useEffect(()=>{
-  const canvas = ref.current;
-  const ctx = canvas?.getContext('2d');
-  if (!canvas || !ctx) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = false, frame = 0;
-  const draw = (time: number) => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio, 2);
-    if (!w || !h) return;
-    if (canvas.width !== Math.round(w*scale) || canvas.height !== Math.round(h*scale)) {
-      canvas.width = Math.round(w*scale);
-      canvas.height = Math.round(h*scale);
-    }
-    ctx.setTransform(scale,0,0,scale,0,0);
-    ctx.clearRect(0,0,w,h);
-    const step = w < 100 ? 7 : 12;
-    for (let px=(w/2)%step; px<w; px+=step) {
-      for (let py=(h/2)%step; py<h; py+=step) {
-        const phase = px*.033 + py*.022 + Math.sin(py*.047-time*.0007)*1.5;
-        const pulse = (.5+.5*Math.sin(phase-time*.002))**2;
-        const white = .5+.5*Math.cos(phase*.68-time*.0013);
-        const edge = Math.min(1,((px/w-.5)*2)**4 + ((py/h-.5)*2.6)**4);
-        ctx.globalAlpha = (.2+.76*pulse)*(.17+.83*edge);
-        ctx.fillStyle = 'rgb('+Math.round(12+243*white)+','+Math.round(176+79*white)+',255)';
-        ctx.beginPath();
-        ctx.arc(px,py,step*(.056+.16*pulse),0,Math.PI*2);
-        ctx.fill();
-      }
-    }
-    if (visible && !motion.matches) frame = requestAnimationFrame(draw);
-  };
-  const refresh = () => {
-    cancelAnimationFrame(frame);
-    if (visible) draw(motion.matches ? 0 : performance.now());
-  };
-  const resize = new ResizeObserver(refresh);
-  const view = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    refresh();
-  });
-  resize.observe(canvas);
-  view.observe(canvas);
-  motion.addEventListener('change',refresh);
-  return () => {
-    cancelAnimationFrame(frame);
-    resize.disconnect();
-    view.disconnect();
-    motion.removeEventListener('change',refresh);
-  };
- },[]);
  return <>
-   <canvas ref={ref} aria-hidden="true"/>
+   <InteractiveDots/>
    <div className="korail-brand">
      <img src="/assets/brand/koraillogo.svg" alt="KORAIL" draggable={false}/>
      <span className="korail-caption">한국철도 발권키오스크 리뉴얼프로젝트</span>
    </div>
  </>;
+}
+
+// Adapted from UI Layout's InteractiveDots (21st.dev) for a bounded card.
+function InteractiveDots(){
+ const ref = useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+  const canvas = ref.current;
+  const host = canvas?.parentElement;
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx || !host) return;
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  type Point = {x:number; y:number};
+  const dots: (Point & {phase:number; edge:number})[] = [];
+  let ripples: (Point & {time:number; intensity:number})[] = [];
+  let mouse: Point | null = null;
+  let strength = 0, inside = false, visible = false;
+  let frame = 0, width = 0, height = 0, spacing = 0, last = 0;
+
+  function point(e:PointerEvent, element:HTMLElement):Point {
+    const rect = element.getBoundingClientRect();
+    return {x:(e.clientX-rect.left)*width/rect.width,
+            y:(e.clientY-rect.top)*height/rect.height};
+  }
+  const move = (e:PointerEvent) => {
+    if (motion.matches || e.pointerType==='touch') return;
+    mouse = point(e,host);
+    inside = true;
+  };
+  const leave = () => { inside = false; };
+  const press = (e:PointerEvent) => {
+    if (motion.matches || e.button!==0 ||
+        (e.target instanceof Element && e.target.closest('.korail-caption'))) return;
+    ripples = ripples.slice(-7);
+    ripples.push({...point(e,host),time:performance.now(),intensity:2});
+  };
+
+  const draw = (now:number) => {
+    const dt = Math.max(0,now-last);
+    last = now;
+    strength += (Number(inside)-strength)*(1-Math.exp(-dt/95));
+    ripples = ripples.filter(r=>now-r.time<3000);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0,0,width,height);
+    const scale = spacing/30;
+    for (const {x,y,phase,edge} of dots) {
+      const hover = mouse ? strength*Math.max(0,1-Math.hypot(x-mouse.x,y-mouse.y)/Math.min(150,width*.42)) : 0;
+      let wave = 0;
+      for (const r of ripples) {
+        const age = Math.max(0,now-r.time)/3000;
+        const distance = Math.hypot(x-r.x,y-r.y);
+        const band = Math.abs(distance-age*300);
+        wave += Math.max(0,1-band/60)*(1-age)*r.intensity;
+      }
+      const influence = hover+Math.min(2,wave);
+      const t = now*.0003;
+      const sweep = x*.029+y*.021+Math.sin(y*.04-now*.0006)-now*.0019;
+      const pulse = (.5+.5*Math.sin(sweep))**2;
+      const radius = Math.min(spacing*.43,scale*(2+6*influence+.5*Math.sin(t+phase)+2.6*pulse));
+      const white = .5+.5*Math.cos(sweep*.72+now*.00035+influence*.6);
+      ctx.globalAlpha = Math.min(1,.27+.4*influence+.1*Math.abs(Math.sin(t*.5+phase))+.56*pulse)*(.19+.81*edge);
+      ctx.fillStyle = 'rgb('+Math.round(6+249*white)+','+Math.round(174+81*white)+',255)';
+      ctx.beginPath();
+      ctx.arc(x,y,radius,0,Math.PI*2);
+      ctx.fill();
+    }
+    if (visible && !motion.matches) frame=requestAnimationFrame(draw);
+  };
+  const refresh = () => {
+    cancelAnimationFrame(frame);
+    if (!visible || motion.matches) {
+      mouse=null;
+      inside=false;
+      strength=0;
+      ripples=[];
+    }
+    if (visible && dots.length) draw(motion.matches ? 0 : performance.now());
+  };
+  const resize = new ResizeObserver(()=>{
+    width=canvas.clientWidth;
+    height=canvas.clientHeight;
+    const dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(width*dpr);
+    canvas.height=Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    spacing=width<100?7:14;
+    dots.length=0;
+    for(let x=spacing/2;x<width;x+=spacing){
+      for(let y=spacing/2;y<height;y+=spacing){
+        const edge=Math.min(1,((x/width-.5)*2)**4+((y/height-.5)*2.6)**4);
+        dots.push({x,y,edge,phase:Math.random()*Math.PI*2});
+      }
+    }
+    refresh();
+  });
+  const view=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    refresh();
+  });
+  resize.observe(canvas);
+  view.observe(canvas);
+  host.addEventListener('pointermove',move);
+  host.addEventListener('pointerenter',move);
+  host.addEventListener('pointerleave',leave);
+  host.addEventListener('pointercancel',leave);
+  host.addEventListener('pointerdown',press);
+  motion.addEventListener('change',refresh);
+  return ()=>{
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    view.disconnect();
+    host.removeEventListener('pointermove',move);
+    host.removeEventListener('pointerenter',move);
+    host.removeEventListener('pointerleave',leave);
+    host.removeEventListener('pointercancel',leave);
+    host.removeEventListener('pointerdown',press);
+    motion.removeEventListener('change',refresh);
+  };
+ },[]);
+ return <canvas ref={ref} aria-hidden="true"/>;
 }
