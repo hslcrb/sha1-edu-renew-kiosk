@@ -98,3 +98,5 @@
 @keyframes season-home{0%,45.833%,80%,100%{opacity:0}50%,75%{opacity:1}}
 @keyframes season-village{0%,70.833%,100%{opacity:0}75%,95.833%{opacity:1}}
 :root[data-theme="christmas"] .launcher-footer{width:fit-content;margin-inline:auto;padding:5px 12px;border-radius:14px;background:#10271fea}
+
+:root[data-theme="christmas"]{scrollbar-gutter:stable!important}
