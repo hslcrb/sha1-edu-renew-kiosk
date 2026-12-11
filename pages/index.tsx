@@ -73,12 +73,74 @@ export default function Launcher(){
  useEffect(()=>{setPageIndex(i=>Math.min(i,pageCount-1));},[pageCount]);
  const go=(index:number)=>setPageIndex(Math.max(0,Math.min(index,pageCount-1)));
  const selectView=(next:'carousel'|'list')=>{setPageIndex(0);setView(next);};
- return <><Head><title>AX 한봄 | 프로젝트</title><meta name="description" content="AX 한봄 AI UI 제작·개선 프로젝트를 선택합니다."/><meta name="color-scheme" content="light dark"/><link rel="stylesheet" href="/assets/kiosk.css?v=20261209-tsx"/><link rel="stylesheet" href="/assets/project-launcher.css?v=20261210-harugyeol-logo-size"/><link rel="stylesheet" href="/assets/christmas-village.css?v=20261210-panorama"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable-gov-dynamic-subset.css"/></Head>
+ return <><Head><title>AX 한봄 | 프로젝트</title><meta name="description" content="AX 한봄 AI UI 제작·개선 프로젝트를 선택합니다."/><meta name="color-scheme" content="light dark"/><link rel="stylesheet" href="/assets/kiosk.css?v=20261209-tsx"/><link rel="stylesheet" href="/assets/project-launcher.css?v=20261211-dots"/><link rel="stylesheet" href="/assets/christmas-village.css?v=20261210-panorama"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable-gov-dynamic-subset.css"/></Head>
  <div className="launcher-shell"><a className="launcher-skip" href="#projects">프로젝트 바로가기</a>
  <header className="launcher-topbar"><span className="launcher-brand">AX 한봄 <span>AI UI LAB</span></span><div className="launcher-theme-wrap"><span className="launcher-theme-label">화면 테마</span><div className="launcher-theme" role="group" aria-label="화면 테마">{THEMES.map(t=><button key={t.id} type="button" aria-pressed={theme===t.id} onClick={()=>chooseTheme(t.id)}>{t.label}</button>)}</div></div></header>
  <main className="launcher" id="projects"><p className="launcher-context">DESIGN FOR EVERYONE</p><h1>프로젝트</h1><p className="launcher-description">AI와 함께 만든 화면들. 살펴볼 프로젝트를 선택해 주세요.</p><a className="repository-pill" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 (새 탭)"><Mark/><span>GitHub</span><span aria-hidden="true">↗</span></a>
  <div className="launcher-section-header"><div><h2>프로젝트 둘러보기</h2><p className="catalog-status" role="status" aria-live="polite">{status}</p></div><div className="launcher-view" role="group" aria-label="프로젝트 보기"><button type="button" aria-pressed={view==='carousel'} onClick={()=>selectView('carousel')}>캐러셀</button><button type="button" aria-pressed={view==='list'} onClick={()=>selectView('list')}>목록</button></div></div>
  <div className="carousel-controls" hidden={!paged}><button type="button" onClick={()=>go(active-1)} disabled={active===0} aria-label="이전 프로젝트">←</button><span aria-live="polite">{active+1} / {pageCount}</span><button type="button" onClick={()=>go(active+1)} disabled={active===pageCount-1} aria-label="다음 프로젝트">→</button></div>
- <nav ref={track} className={'proposal-list '+(carousel?'proposal-carousel':'proposal-grid')} style={{'--card-width':cardWidth} as CSSProperties} aria-label="프로젝트 선택" onTouchStart={e=>{const t=e.touches[0];touch.current=paged&&t?{x:t.clientX,y:t.clientY}:null;}} onTouchCancel={()=>{touch.current=null;}} onTouchEnd={e=>{const start=touch.current;touch.current=null;const t=e.changedTouches[0];if(!paged||!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)go(active+(dx<0?1:-1));}}>{projects.map((project,index)=><article key={project.key} className="project-group" hidden={carousel&&capacity>0&&(index<first||index>=first+perPage)} data-index={index} style={{'--project-accent':project.accent,'--project-foreground':foregroundFor(project.accent)} as CSSProperties}><div className={'project-visual'+(project.id==='kiosk'?' project-visual-korail':project.id==='harugyeol'?' project-visual-harugyeol':'')} aria-hidden="true">{project.id==='kiosk'?<><img className="korail-launcher-background" src="/assets/brand/korail-card-blue.svg" alt="" draggable={false} onDragStart={e=>e.preventDefault()} decoding="async"/><img className="korail-launcher-logo" src="/assets/brand/korail-card-white-text.svg" alt="" draggable={false} onDragStart={e=>e.preventDefault()} decoding="async"/></>:project.id==='harugyeol'?<img className="harugyeol-card-mark" src="/assets/brand/harugyeol-card-logo.svg" alt="" draggable={false} onDragStart={e=>e.preventDefault()} decoding="async"/>:<span className="project-glyph">{project.title.slice(0,1)}</span>}<span className="project-visual-number">{String(index+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div><div className="project-body"><div className="project-heading"><h3>{project.title}</h3><a className="project-arrow" aria-label={project.title+' 열기'} href={publicPath(project.landingPath||project.stages[0]?.path||'')}>↗</a></div><p className="project-subtitle">{project.description||'AI UI 프로젝트'}</p><div className="project-stages">{project.landingPath&&<StageRow href={publicPath(project.landingPath)} label="프로젝트 열기" submission={submissionFor(project.id,project.landingPath)}/>}{project.stages.map(stage=><StageRow key={stage.path} href={publicPath(stage.path)} label={stage.label} submission={submissionFor(project.id,stage.path)}/>)}{(project.id==='kiosk'||project.id==='harugyeol')&&<a className="stage-pill" href={'/showroom/'+project.id}><svg className="github-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg><span className="pill-label">이미지 쇼룸</span><span className="pill-arrow" aria-hidden="true">→</span></a>}<StageLink external label="GitHub 소스 보기" href={project.isFolder?REPO+'/tree/main/pages/'+encodePath(project.id):REPO+'/blob/main/pages/'+encodePath(project.stages[0]?.path.replace(/\.html$/,'.tsx')||project.id+'.tsx')}/></div></div></article>)}{!projects.length&&<p className="catalog-empty">현재 공개된 프로젝트가 없습니다.</p>}</nav>
+ <nav ref={track} className={'proposal-list '+(carousel?'proposal-carousel':'proposal-grid')} style={{'--card-width':cardWidth} as CSSProperties} aria-label="프로젝트 선택" onTouchStart={e=>{const t=e.touches[0];touch.current=paged&&t?{x:t.clientX,y:t.clientY}:null;}} onTouchCancel={()=>{touch.current=null;}} onTouchEnd={e=>{const start=touch.current;touch.current=null;const t=e.changedTouches[0];if(window.getSelection()?.toString()||!paged||!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)go(active+(dx<0?1:-1));}}>{projects.map((project,index)=><article key={project.key} className="project-group" hidden={carousel&&capacity>0&&(index<first||index>=first+perPage)} data-index={index} style={{'--project-accent':project.accent,'--project-foreground':foregroundFor(project.accent)} as CSSProperties}><div className={'project-visual'+(project.id==='kiosk'?' project-visual-korail':project.id==='harugyeol'?' project-visual-harugyeol':'')} aria-hidden={project.id!=='kiosk'}>{project.id==='kiosk'?<KorailCover/>:project.id==='harugyeol'?<img className="harugyeol-card-mark" src="/assets/brand/harugyeol-card-logo.svg" alt="" draggable={false} onDragStart={e=>e.preventDefault()} decoding="async"/>:<span className="project-glyph">{project.title.slice(0,1)}</span>}<span className="project-visual-number">{String(index+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div><div className="project-body"><div className="project-heading"><h3>{project.title}</h3><a className="project-arrow" aria-label={project.title+' 열기'} href={publicPath(project.landingPath||project.stages[0]?.path||'')}>↗</a></div>{!carousel&&project.id==='kiosk'&&<span className="korail-caption">한국철도 발권키오스크 리뉴얼프로젝트</span>}<p className="project-subtitle">{project.description||'AI UI 프로젝트'}</p><div className="project-stages">{project.landingPath&&<StageRow href={publicPath(project.landingPath)} label="프로젝트 열기" submission={submissionFor(project.id,project.landingPath)}/>}{project.stages.map(stage=><StageRow key={stage.path} href={publicPath(stage.path)} label={stage.label} submission={submissionFor(project.id,stage.path)}/>)}{(project.id==='kiosk'||project.id==='harugyeol')&&<a className="stage-pill" href={'/showroom/'+project.id}><svg className="github-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg><span className="pill-label">이미지 쇼룸</span><span className="pill-arrow" aria-hidden="true">→</span></a>}<StageLink external label="GitHub 소스 보기" href={project.isFolder?REPO+'/tree/main/pages/'+encodePath(project.id):REPO+'/blob/main/pages/'+encodePath(project.stages[0]?.path.replace(/\.html$/,'.tsx')||project.id+'.tsx')}/></div></div></article>)}{!projects.length&&<p className="catalog-empty">현재 공개된 프로젝트가 없습니다.</p>}</nav>
  <p className="launcher-footer">AX 한봄 · AI를 활용한 UI 제작·개선 과제</p></main>{theme==='christmas'&&<ChristmasVillage snowing={true}/>}</div></>;
+}
+
+function KorailCover(){
+ const ref = useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+  const canvas = ref.current;
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false, frame = 0;
+  const draw = (time: number) => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const scale = Math.min(devicePixelRatio, 2);
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w*scale) || canvas.height !== Math.round(h*scale)) {
+      canvas.width = Math.round(w*scale);
+      canvas.height = Math.round(h*scale);
+    }
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,w,h);
+    const step = w < 100 ? 7 : 12;
+    for (let px=(w/2)%step; px<w; px+=step) {
+      for (let py=(h/2)%step; py<h; py+=step) {
+        const phase = px*.033 + py*.022 + Math.sin(py*.047-time*.0007)*1.5;
+        const pulse = (.5+.5*Math.sin(phase-time*.002))**2;
+        const white = .5+.5*Math.cos(phase*.68-time*.0013);
+        const edge = Math.min(1,((px/w-.5)*2)**4 + ((py/h-.5)*2.6)**4);
+        ctx.globalAlpha = (.2+.76*pulse)*(.17+.83*edge);
+        ctx.fillStyle = 'rgb('+Math.round(12+243*white)+','+Math.round(176+79*white)+',255)';
+        ctx.beginPath();
+        ctx.arc(px,py,step*(.056+.16*pulse),0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+    if (visible && !motion.matches) frame = requestAnimationFrame(draw);
+  };
+  const refresh = () => {
+    cancelAnimationFrame(frame);
+    if (visible) draw(motion.matches ? 0 : performance.now());
+  };
+  const resize = new ResizeObserver(refresh);
+  const view = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  });
+  resize.observe(canvas);
+  view.observe(canvas);
+  motion.addEventListener('change',refresh);
+  return () => {
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    view.disconnect();
+    motion.removeEventListener('change',refresh);
+  };
+ },[]);
+ return <>
+   <canvas ref={ref} aria-hidden="true"/>
+   <div className="korail-brand">
+     <img src="/assets/brand/koraillogo.svg" alt="KORAIL" draggable={false}/>
+     <span className="korail-caption">한국철도 발권키오스크 리뉴얼프로젝트</span>
+   </div>
+ </>;
 }
