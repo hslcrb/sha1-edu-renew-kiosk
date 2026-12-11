@@ -19,6 +19,12 @@ for i in meadow ryokan hanok; do convert "$i.png" -resize 1920x -quality 76 "$i.
 
 초기 배포에서는 1920x911 브라우저에서 장면이 첫 화면 아래에 놓였다. 하단에 고정하고 스크롤 후 전체 장면을 볼 수 있는 여백을 유지했다. 첫 버전은 이미지로만 전환되어 공간 요구를 충족하지 못했다.
 
-현재는 [설원](../../art/blender/meadow.blend), [료칸](../../art/blender/ryokan.blend), [한옥](../../art/blender/hanok.blend)의 삼각형 위치를 mm 단위 부호 있는 16비트 정수로 내보낸다. 원본은 장면별 단일 통합 메시와 별도 조명, 카메라로 저장했다. 료칸 글꼴은 외부 Noto Serif CJK Bold를 사용한다. 렌더 재생성은 위 명령 끝에 `-- --render`를 추가한다.
+중간 구현에서는 [설원](../../art/blender/meadow.blend), [료칸](../../art/blender/ryokan.blend), [한옥](../../art/blender/hanok.blend)의 삼각형 위치를 mm 단위 부호 있는 16비트 정수로 내보낸다. 원본은 장면별 단일 통합 메시와 별도 조명, 카메라로 저장했다. 료칸 글꼴은 외부 Noto Serif CJK Bold를 사용한다. 렌더 재생성은 위 명령 끝에 `-- --render`를 추가한다.
 
 WebGL은 고정 정사영과 깊이 테스트로 실제 삼각형을 그린다. Cycles 결과를 같은 시점에서 투영해 재질과 조명에 쓰고 표면 방향과 거리로 가장자리 빛과 안개를 보정한다. 글자는 투영 텍스처에 포함한다. WebGL을 사용할 수 없거나 로드가 실패하면 WebP를 표시한다. 카메라 이동은 없다. 전체 화면에 달과 별, 눈을 두고 기존 SVG 마을을 네 번째 장면으로 복원했다. 현재 주기는 48초이며 12초마다 2초간 전환한다.
+
+## 표준 GLB로 교체
+
+현재 웹 렌더러는 Blender glTF 2.0 내보내기로 만든 GLB를 직접 읽는다. 이전 mesh.gz 경로는 사용하지 않는다. art/blender에서 blender -b -P ../../scripts/blender/export-glb.py 실행 후 GLB를 site/assets/winter로 복사한다. 공통 정점은 0.00001m 이내에서 병합한다. 카메라와 조명, 재질, 료칸의 입체 글자를 포함한다.
+
+브라우저에서는 이 내보내기 형식에 맞춘 전용 로더로 인덱스와 정점, 회전과 이동을 읽고 WebGL 깊이 버퍼에 그린다. 조명은 고정된 카메라에서 구운 WebP를 투영한다. 정점 복원 테스트에서 설원 74,002개, 료칸 87,587개, 한옥 86,726개 삼각형의 모든 좌표가 유한했다. 업로드한 GLB 세 개와 blend 세 개의 Git 객체 해시가 로컬과 일치했다.

@@ -1,14 +1,15 @@
+import {triangles} from './winter-glb';
 import {useEffect,useRef} from 'react';
 import {VillageSnow} from './village-snow';
 import {ChristmasVillage} from './christmas-village';
 
-// Fixed orthographic camera matches the Cycles bake. Coordinates in millimetres.
+// Fixed orthographic camera matches the Cycles bake. World coordinates in metres.
 const vertex = `
 attribute vec3 position;
 varying vec2 uv;
 varying vec3 world;
 void main(){
- world=position*.001;
+ world=position;
  vec3 p=world-vec3(0.,0.,2.8);
  float k=inversesqrt(1.+.24*.24);
  vec2 clip=vec2(p.x/20.,(p.z+.24*p.y)*k/5.);
@@ -36,7 +37,7 @@ function Landscape({name}:{name:string}){
  useEffect(()=>{
   const canvas=ref.current!;
   const gl=canvas.getContext('webgl',{antialias:true,alpha:true,depth:true,preserveDrawingBuffer:true});
-  if(!gl || !gl.getExtension('OES_standard_derivatives') || !('DecompressionStream' in window))return;
+  if(!gl || !gl.getExtension('OES_standard_derivatives'))return;
   const controller=new AbortController();
   const image=new Image();
   image.src='/assets/winter/'+name+'.webp';
@@ -46,15 +47,12 @@ function Landscape({name}:{name:string}){
   const lost=()=>{delete canvas.dataset.ready};
   canvas.addEventListener('webglcontextlost',lost);
   async function load(){
-   const response=await fetch('/assets/winter/'+name+'.mesh.gz',{signal:controller.signal});
+   const response=await fetch('/assets/winter/'+name+'.glb',{signal:controller.signal});
    if(!response.ok)throw Error('Mesh unavailable');
-   const data=await response.blob();
-   const bytes=new Uint8Array(await data.arrayBuffer());
-   const vertices=bytes[0]===31 && bytes[1]===139 ?
-    await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : bytes.buffer;
+   const vertices=triangles(await response.arrayBuffer());
    await image.decode();
    if(controller.signal.aborted||!gl)return;
-   if(!vertices.byteLength||vertices.byteLength%18)throw Error('Invalid triangle buffer');
+   if(!vertices.byteLength||vertices.length%9)throw Error('Invalid triangle buffer');
    for(const type of [gl.VERTEX_SHADER,gl.FRAGMENT_SHADER]){
     const shader=gl.createShader(type)!;
     gl.shaderSource(shader,type===gl.VERTEX_SHADER?vertex:'#extension GL_OES_standard_derivatives : enable\n'+fragment);
@@ -69,15 +67,15 @@ function Landscape({name}:{name:string}){
    gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
    const a=gl.getAttribLocation(program,'position');
    gl.enableVertexAttribArray(a);
-   gl.vertexAttribPointer(a,3,gl.SHORT,false,0,0);
+   gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
    gl.bindTexture(gl.TEXTURE_2D,texture);
    for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
    gl.enable(gl.DEPTH_TEST);
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.drawArrays(gl.TRIANGLES,0,vertices.byteLength/6);
-   if(gl.getError()===gl.NO_ERROR)canvas.dataset.ready='true';
+   gl.drawArrays(gl.TRIANGLES,0,vertices.length/3);
+   if(gl.getError()===gl.NO_ERROR){canvas.dataset.ready='true';canvas.dataset.triangles=String(vertices.length/9)}
   }
   load().catch(()=>lost());
   return ()=>{
