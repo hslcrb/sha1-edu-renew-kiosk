@@ -14,7 +14,8 @@
     "test:docs": "node --test scripts/document*.test.mjs",
     "predev": "npm run prepare:docs",
     "prebuild": "npm run test:docs && npm run prepare:docs -- --complete-history",
-    "postbuild": "node scripts/export-documents.mjs && node scripts/build-journal-pdf.mjs && npm run test:reader",
+    "postbuild": "node scripts/export-documents.mjs && node scripts/build-journal-pdf.mjs && npm run test:reader && npm run test:brand",
+    "test:brand": "node scripts/test-hanbom-mark.mjs",
     "check:docs": "node scripts/check-public-documents.mjs --head",
     "test:reader": "node scripts/test-document-reader.mjs"
   },

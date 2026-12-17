@@ -14,7 +14,7 @@ export function identify(file){
     if(!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)
       throw Error('Invalid publication date '+file);
     const topic=/harugyeol/.test(part)?'하루결':/kiosk|korail|prototype|preparation/.test(part)?'키오스크':
-      /winter|night-train|carousel|christmas|launcher|theme/.test(part)?'전시 디자인':'개발과 배포';
+      /winter|night-train|carousel|christmas|launcher|theme|hanbom-mark/.test(part)?'전시 디자인':'개발과 배포';
     return {kind:'journal',slug:date+'-'+part,topic,date};
   }
   if(/^docs\/development\/[^/]+\.md$/i.test(file))

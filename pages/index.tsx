@@ -124,7 +124,7 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 두 앱, 다음역, 수원과 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217-versions"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217-crest"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
@@ -132,7 +132,7 @@ export default function Launcher(){
    <section className="opening" data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="겨울 풍경과 발표회 소개">
     <WinterScenes index={scene} paused={paused||!inView} day={day} snow={theme==='christmas'}/>
     <header className="mast">
-      <a className="wordmark" href="#top"><Emblem/>한봄 디지털 발표회</a>
+      <a className="wordmark" href="#top"><Emblem/><span>한봄 디지털 발표회</span></a>
       <nav aria-label="발표회 설정">
        <a className="journal-link" href="/journal/" aria-label="작업일지" title="작업일지">
          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Z M12 6v14"/></svg><span>작업일지</span>

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_date": "2026-12-03",
+  "verified_date": "2026-12-17",
   "timezone": "Asia/Seoul",
   "assets": [
     {
@@ -70,6 +70,34 @@
         ],
         "blog_reference": "https://blog.naver.com/rmflt/110147734851",
         "blog_binary_hash_compared": false
+      }
+    },
+    {
+      "path": "assets/brand/hanbom.svg",
+      "original_filename": "hanbom.svg",
+      "mime_type": "image/svg+xml",
+      "bytes": 14228,
+      "sha256": "1f8e0909d3431e4286e08879c9957d65fcb8b94af3fcef2b726cc88d6539803a",
+      "source": "user-provided attachment",
+      "modified": false,
+      "public_repository_upload_requested": true,
+      "rights_notice": "THIRD_PARTY_NOTICES.md",
+      "observed": {
+        "viewBox": "0 0 1248 1248"
+      }
+    },
+    {
+      "path": "assets/brand/hanbom-white.svg",
+      "original_filename": "hanbom-white.svg",
+      "mime_type": "image/svg+xml",
+      "bytes": 133003,
+      "sha256": "6f1c78a71003ec910598d37e6a1a1281b23c21cf6a3333e093480b3da6a62eea",
+      "source": "user-provided attachment",
+      "modified": false,
+      "public_repository_upload_requested": true,
+      "rights_notice": "THIRD_PARTY_NOTICES.md",
+      "observed": {
+        "viewBox": "0 0 1248 1248"
       }
     }
   ]

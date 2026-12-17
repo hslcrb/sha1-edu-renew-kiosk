@@ -1,0 +1,16 @@
+/* The two seals share a baseline. Reserve the school seal's square before either SVG loads. */
+.hanbom-mark,.exhibition-emblem{
+  display:block;
+  flex:none;
+  width:var(--emblem-size,36px);
+  height:var(--emblem-size,36px);
+}
+.hanbom-mark{margin-inline-end:-.16em}
+.hanbom-mark img{width:100%;height:100%;object-fit:contain}
+.hanbom-mark .hanbom-color{display:var(--crest-color,none)}
+.hanbom-mark .hanbom-white{display:var(--crest-white,block)}
+
+:root[data-theme=light] .hanbom-mark{--crest-color:block;--crest-white:none}
+@media(prefers-color-scheme:light){
+  :root[data-theme=system] .hanbom-mark{--crest-color:block;--crest-white:none}
+}

@@ -133,7 +133,7 @@ aside>a{border-top:1px solid var(--line);min-height:47px}
 }
 @media(max-width:700px){
  .wrap{width:90%}
- .home{font-size:16px;gap:6px}.home svg{width:28px}
+ .home{--emblem-size:28px;font-size:16px;gap:6px;line-height:1.2}
  .doc-nav{height:64px}.doc-nav nav{font-size:14px;gap:15px}
  .switch>button{width:33px;height:33px}
  .journal-moon{transform:translate(157px,-32px) scale(.97);transform-origin:974px 137px}
@@ -159,8 +159,20 @@ aside>a{border-top:1px solid var(--line);min-height:47px}
  .path{font-size:14px}.actions{gap:14px}.actions svg{width:16px}
  .adjacent a{font-size:16px}.adjacent{gap:16px}
 }
-@media(max-width:359px){.home span{width:64px;font-size:14px;line-height:1.18}}
+@media(max-width:440px){
+ .doc-nav .home{--emblem-size:26px;gap:5px;font-size:14px}
+ .doc-nav nav{flex-shrink:0}
+}
+@media(max-width:386px){
+ .doc-nav .home{--emblem-size:24px;gap:4px}
+ .doc-nav .home>span:last-child{width:68px}
+}
 @media(max-width:400px){.doc-nav nav{gap:12px}.home{font-size:14px}.topics{font-size:14px;gap:7px}.cover-copy p{font-size:14px}.actions{gap:11px}.doc-end{gap:10px}}
+@media(max-width:344px){
+ .doc-nav .home{--emblem-size:22px;font-size:13px}
+ .doc-nav .home>span:last-child{width:64px}
+ .doc-nav nav{font-size:13px;gap:9px}
+}
 @media print{
  :root{color-scheme:light!important;--sheet:white}
  .doc-nav,.doc-end,.skip-doc,.path,aside,.adjacent,.progress,.compact-toc,.history,.download,.scenery,.tools,.results{display:none!important}

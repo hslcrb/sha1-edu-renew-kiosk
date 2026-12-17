@@ -4,7 +4,11 @@
 
 ## 프로젝트 작성물
 
-프로젝트가 직접 작성한 코드·문서·Agent Skills에는 루트의 [MIT License](LICENSE)를 적용한다. 다음 코레일 자산, 상표와 외부 자료는 해당 범위에서 제외한다.
+프로젝트가 직접 작성한 코드·문서·Agent Skills에는 루트의 [MIT License](LICENSE)를 적용한다. 아래의 교표, 코레일 자산, 상표와 외부 자료는 해당 범위에서 제외한다.
+
+## 한봄고등학교 교표
+
+사용자가 제공한 [컬러 교표](assets/brand/hanbom.svg)와 [흰색 교표](assets/brand/hanbom-white.svg)를 학교 수업 발표회 화면에 사용한다. 원본의 형태와 색상, 내부 메타데이터를 보존한다. [원본 기록](docs/brand/assets.md)에서 두 파일의 크기와 출처를 확인할 수 있다.
 
 ## 코레일 로고와 서체
 

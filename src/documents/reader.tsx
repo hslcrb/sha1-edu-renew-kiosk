@@ -41,7 +41,7 @@ function Header({kind,title,summary,cover=false}:{kind:Section;title:string;summ
     <Head>
       <title>{title+' | 한봄 디지털 발표회'}</title>
       <meta name="description" content={summary}/><meta name="color-scheme" content="light dark"/>
-      <link rel="stylesheet" href="/assets/documents.css?v=20261217a"/>
+      <link rel="stylesheet" href="/assets/documents.css?v=20261217-crest"/>
     </Head>
     <a className="skip-doc" href="#content">본문으로</a>
     <header className={'doc-nav wrap'+(cover?' on-sky':'')} id="top">
