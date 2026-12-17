@@ -5,7 +5,7 @@ export const THEME='ax-hanbom:launcher-theme:v2';
 const REV=THEME+':revision';
 const themes=['light','dark','system','christmas'];
 const channelName='hanbom-local-v1';
-export type Key=typeof THEME|'harugyeol-stage-1'|'harugyeol-stage-2';
+export type Key=typeof THEME|'harugyeol-stage-1'|'harugyeol-stage-2'|'harugyeol-stage-3'|'harugyeol-stage-4';
 export type Status='local'|'pending'|'linked'|'blocked'|'error';
 export type Link={save:(raw:string)=>void;close:()=>void};
 
@@ -46,7 +46,7 @@ export function servePartner(){
     // Some browsers report an IDN in Unicode, others in ASCII.
     try{if(new URL(event.origin).origin!==expected)return}catch{return}
     const key=event.data.key;
-    if(key!==THEME&&key!=='harugyeol-stage-1'&&key!=='harugyeol-stage-2')return;
+    if(key!==THEME&&key!=='harugyeol-stage-1'&&key!=='harugyeol-stage-2'&&key!=='harugyeol-stage-3'&&key!=='harugyeol-stage-4')return;
     const port=event.ports[0];
     port.onmessage=({data})=>{
       if(typeof data!=='string')return;

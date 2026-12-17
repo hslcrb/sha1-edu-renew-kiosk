@@ -19,13 +19,17 @@ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 const slot='harugyeol-stage-2';
 const seed=(id,name)=>JSON.stringify({[today]:{entries:[{kind:'meal',id,meal:'점심',name}]}});
 const fixtures=['검사용식단갑','검사용식단을'];
+const editions=[3,4];
 const errors=[],requests=[];
 let offline=false;
 try {
   const ctx=await browser.newContext({reducedMotion:'reduce',timezoneId:'Asia/Seoul',viewport:{width:390,height:844},storageState:{
-    cookies:[],origins:ORIGINS.map((origin,i)=>({origin,localStorage:[{name:slot,value:seed('legacy-'+i,fixtures[i])}]}))
+    cookies:[],origins:ORIGINS.map((origin,i)=>({origin,localStorage:[
+      {name:slot,value:seed('legacy-'+i,fixtures[i])},
+      ...editions.map(stage=>({name:'harugyeol-stage-'+stage,value:seed('revision-'+stage+'-'+i,fixtures[i]+stage)}))
+    ]}))
   }});
-  ctx.setDefaultTimeout(15000);
+  ctx.setDefaultTimeout(live?55000:15000);
   ctx.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
   await ctx.route('**/*',async route=>{
     const request=route.request(),url=new URL(request.url());
@@ -40,7 +44,7 @@ try {
     // configured while the disposable Chromium installation does not.
     if(live&&useNode){
       try{
-        const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000)});
+        const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(50000)});
         const headers=Object.fromEntries(res.headers);
         // fetch returns the decompressed body. Never replay set-cookie.
         for(const key of ['content-length','content-encoding','transfer-encoding','set-cookie'])delete headers[key];
@@ -101,11 +105,27 @@ try {
   await b.goto(newSite+'/showroom/harugyeol');
   await b.locator('html[data-theme=light]').waitFor({state:'attached'});
   console.log('Offline recovery and theme continuity passed.');
+  for(const stage of editions){
+    const [first,second]=fixtures.map(f=>f+stage);
+    await visit(a,oldSite,stage);await visit(b,newSite,stage);
+    await expectNames(a,first,second);await expectNames(b,first,second);
+    await click(a,first+' 삭제');
+    await b.getByText(first,{exact:true}).waitFor({state:'detached'});
+    await expectNames(b,second);
+    await click(a,'실행 취소');
+    await expectNames(b,first,second);
+    await b.goto(newSite+'/harugyeol/stage-'+stage+'?demo=1&screen=history');
+    await b.locator('[data-demo=true][data-ready=true]').waitFor();
+    assert.equal(await b.locator('iframe').count(),0);
+    assert.equal(await b.getByText(first,{exact:true}).count(),0);
+  }
+  console.log('New editions merge their own records across domains, with undo and demo isolation.');
   await a.close();await b.close();
   const filePage=await ctx.newPage();
-  for(const {filename,id} of submissionEntries()){
+  for(const {filename,id,bundle,initialRoute,title,version} of submissionEntries()){
     const start=requests.length;
-    await filePage.goto(pathToFileURL(path.resolve('out/submission',filename)).href);
+    const target=pathToFileURL(path.resolve('out/submission',filename)).href;
+    await filePage.goto(target);
     await filePage.locator(id==='kiosk'?'#screen-title':'[data-ready=true]').waitFor();
     assert.equal(await filePage.locator('iframe').count(),0);
     assert(await filePage.evaluate(async()=>{
@@ -113,8 +133,47 @@ try {
       return Array.from(document.fonts).some(f=>f.status==='loaded')&&
         Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0);
     }));
+    assert.equal(await filePage.locator('body').getAttribute('data-initial-route'),initialRoute);
+    if(bundle==='experience'){
+      assert((await filePage.title()).includes(title));
+      await filePage.locator('[data-screen=home][data-demo=false]').waitFor();
+      const name='오프라인 식사 '+version;
+      await click(filePage,'식단 기록 추가');
+      await click(filePage,'직접 입력');
+      await click(filePage,'식단 저장');
+      await filePage.getByRole('alert').waitFor();
+      await filePage.getByLabel('음식 이름',{exact:true}).fill(name);
+      await click(filePage,'식단 저장');
+      await expectNames(filePage,name);
+      await filePage.reload();
+      await filePage.locator('[data-screen=history][data-demo=false]').waitFor();
+      await expectNames(filePage,name);
+      if(version===3){
+        await click(filePage,name+' 수정');
+        await filePage.getByLabel('음식 이름',{exact:true}).fill(name+' 수정본');
+        await click(filePage,'수정 내용 저장');
+        await expectNames(filePage,name+' 수정본');
+        await click(filePage,'실행 취소');
+        await expectNames(filePage,name);
+      }
+      // The standalone only has local controls, even in its demonstration.
+      await filePage.goto('about:blank');
+      await filePage.goto(target+'#'+initialRoute+'?demo=1&screen=food');
+      await filePage.locator('[data-ready=true][data-demo=true][data-screen=food]').waitFor();
+      assert.equal(await filePage.locator('iframe').count(),0);
+      assert.equal(await filePage.locator('a[href]:not([href^="#"])').count(),0);
+      await click(filePage,'예시 종료');
+      await filePage.locator('[data-ready=true][data-demo=false][data-screen=home]').waitFor();
+      await expectNames(filePage,name);
+    }else if(bundle==='harugyeol'){
+      await filePage.locator('header a[href="#home"]').click();
+      await filePage.locator('nav.stages').waitFor();
+      assert.deepEqual(await filePage.locator('nav.stages a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#stage-1','#stage-2']);
+      await filePage.locator('a[href="#stage-2"]').click();
+      await filePage.locator('[data-ready=true][data-screen=home]').waitFor();
+    }
     assert.equal(requests.length,start,'Offline file attempted a network request');
   }
   assert.deepEqual(errors,[]);
-  console.log('Three downloaded HTML files use embedded resources only.');
+  console.log(submissionEntries().length+' downloaded HTML files use embedded resources only.');
 }finally{await browser.close()}

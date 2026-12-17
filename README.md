@@ -2,7 +2,13 @@
 
 [바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작업일지](https://한봄바이브코딩앱제작.rhee.life/journal/) · [문서 자료실](https://한봄바이브코딩앱제작.rhee.life/docs/) · [개발기 합본 PDF](https://한봄바이브코딩앱제작.rhee.life/journal/hanbom-journal.pdf) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md) · [두 주소 연결 개발기](docs/development/2026-12-17-domain-compatibility.md)
 
-졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-2?demo=1)를 이용하세요.
+졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-4?demo=1)를 이용하세요.
+
+## 12월 17일 하루결 제출본
+
+[편의 개선본 v2](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-3) · [완성본 v3](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-4) · [제출 HTML 2개와 한글 보고서](docs/report/20261217잠정현상적완성/) · [화면 점검 개발기](docs/development/2026-12-17-harugyeol-ux.md)
+
+두 파일은 각각 내려받아 인터넷 없이 열 수 있습니다. 버전별로 저장 공간이 나뉩니다. 파일을 옮기거나 브라우저를 바꾸면 해당 기록이 보이지 않을 수 있습니다. 작성 중인 초안은 현재 탭에만 남습니다. 빌드 후 `node scripts/test-harugyeol-ux.mjs`로 두 버전의 입력과 복원을 검사합니다. 폴더를 인수로 지정하면 해당 위치의 제출본을 검사합니다.
 
 ## 다음역, 수원
 
@@ -17,9 +23,9 @@
 ## AX 한봄 공통 프로젝트
 
 - [다음역, 수원](https://edu.kioskrenew.rhee.life/kiosk-01.html): 코레일 키오스크
-- [하루결](https://edu.kioskrenew.rhee.life/harugyeol/): 1단계 4화면 및 2단계 6화면의 식단·운동·체중 기록 앱
+- [하루결](https://edu.kioskrenew.rhee.life/harugyeol/): 초기안부터 완성본까지 네 버전의 식단·운동·체중 기록 앱
 - [공통 프로젝트 선택](https://edu.kioskrenew.rhee.life/): GitHub 폴더 기반 동적 런처
-- [하루결 캡처 10장](docs/screens/README.md), [하루결 개발기](docs/development/2026-12-04-harugyeol.md), [동적 런처 개발기](docs/development/2026-12-04-dynamic-project-launcher.md), [통합 개발기](docs/development/2026-12-04-integration.md), [한글 URL 실험 개발기](docs/development/2026-12-04-korean-route.md)
+- [하루결 초기 두 버전 캡처 10장](docs/screens/README.md), [하루결 개발기](docs/development/2026-12-04-harugyeol.md), [동적 런처 개발기](docs/development/2026-12-04-dynamic-project-launcher.md), [통합 개발기](docs/development/2026-12-04-integration.md), [한글 URL 실험 개발기](docs/development/2026-12-04-korean-route.md)
 - 한글 별칭 [한글 도메인에서 하루결 열기](https://한봄바이브코딩앱제작.rhee.life/하루결) · [기존 도메인에서 하루결 열기](https://edu.kioskrenew.rhee.life/하루결). 접속한 도메인을 유지하고 경로만 바꿉니다.
 
 ## 프로젝트 정보
@@ -89,7 +95,7 @@
 ## 제출용 HTML 및 이미지 쇼룸
 
 - [코레일 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/kiosk): 수원 → 동대구 정상 이용 흐름 4개 화면(여정 선택, 열차 선택, 내용 확인, 모의 발권 완료).
-- [하루결 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/harugyeol): v0 4개, v1 6개.
+- [하루결 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/harugyeol): v0 4개, v1·v2·v3 각 6개로 총 22개.
 - [제출 HTML 목록](https://edu.kioskrenew.rhee.life/submission/manifest.json) · [자동 캡처 목록](https://edu.kioskrenew.rhee.life/screenshots/manifest.json).
 
 작품 카드의 HTML 버튼은 `학번_앱명_v버전.html` 파일을 다운로드합니다. 쇼룸에서는 원본 PNG와 한글 문서용 최대 336×264px PNG를 선택할 수 있고, 전체 다운로드는 선택된 버전의 PNG를 순차적으로 개별 요청합니다. ZIP은 생성하지 않습니다. 브라우저의 다중 자동 다운로드 허용이 필요할 수 있습니다.
@@ -98,6 +104,6 @@
 
 `src/capture-plan.mjs`에 앱·버전·화면 식별자를 정의하고, `scripts/capture-fingerprints.mjs`에서 화면 분기와 의존 코드의 SHA-256을 계산합니다. 공통 로직 또는 CSS가 바뀌면 관련 앱 화면들을 보수적으로 갱신합니다. 화면별 로컬 코드만 변경되면 해당 화면과 이를 사용하는 화면만 대상으로 선택합니다. 문서·README·런처·쇼룸 변경은 기본적으로 캡처를 재생성하지 않습니다. 이전 운영 배포의 manifest에서 동일 지문을 가진 PNG를 가져와 해시와 크기를 검증한 뒤 재사용합니다. 캐시가 없거나 검증 실패 시 해당 화면을 다시 렌더링합니다. 필요할 때 `CAPTURE_FORCE=kiosk:0:review`, `CAPTURE_FORCE=harugyeol:1`, `CAPTURE_FORCE=all`로 재생성할 수 있습니다.
 
-이미지는 GitHub에 신규 커밋하지 않습니다. 기존 문서 속 PNG는 이전 작업의 기록이며 최신 이미지는 Cloudflare Pages 배포 산출물입니다. manifest의 capturedFrom/capturedAt은 실제 최초 생성 커밋과 시간을 보존합니다. 과거 Pages 배포의 보존 기간은 서비스 정책에 따릅니다. GitHub Actions, write-back 토큰, 새 스토리지 없이 Cloudflare main 연동으로 동작합니다.
+자동으로 생성한 개별 PNG는 GitHub에 올리지 않습니다. 기존 문서 속 PNG는 이전 작업의 기록이며 최신 이미지는 Cloudflare Pages 배포 산출물입니다. manifest의 capturedFrom/capturedAt은 실제 최초 생성 커밋과 시간을 보존합니다. 과거 Pages 배포의 보존 기간은 서비스 정책에 따릅니다. GitHub Actions, write-back 토큰, 새 스토리지 없이 Cloudflare main 연동으로 동작합니다.
 
 [자동 캡처 및 쇼룸 개발기](docs/development/2026-12-10-incremental-screen-showroom.md)

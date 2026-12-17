@@ -1,4 +1,6 @@
 import Head from 'next/head';
+import {harugyeolLabels} from '../catalog';
+import {submissionEntries} from '../submissions.mjs';
 import {connect,THEME} from '../domain-link';
 import {useEffect, useRef, useState} from 'react';
 
@@ -14,6 +16,7 @@ type Manifest = {
 type Kind = 'submission' | 'original';
 type Progress = {sent: number; total: number; active: boolean; stopped: boolean};
 
+const releases=submissionEntries();
 const titles: Record<string,string> = {
   configure:'여정 선택', options:'열차 선택', review:'내용 확인', payment_pending:'모의 결제 중',
   fulfillment_pending:'발권 처리 중', complete:'발권 완료', empty:'열차 없음', payment_failed:'결제 실패',
@@ -140,17 +143,34 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
         if(!r.ok) throw Error('HTTP '+r.status);
         const m:Manifest=await r.json();
         if(!Array.isArray(m.entries) || !m.entries.every(validEntry) || !m.documentFit) throw Error('Invalid capture manifest');
-        if(!controller.signal.aborted) setManifest(m);
+        if(controller.signal.aborted) return;
+        const available=m.entries.filter(e=>e.id===project).map(e=>e.version);
+        const requested=new URLSearchParams(window.location.search).get('version');
+        const selected=available.find(v=>String(v)===requested);
+        setVersion(korail||requested==='all'||!available.length?'all':selected??Math.max(...available));
+        setManifest(m);
       } catch {
         if(!controller.signal.aborted) setError('이미지 목록을 불러오지 못했습니다. 다시 시도해 주세요.');
       }
     })();
     return ()=>controller.abort();
-  },[attempt]);
+  },[attempt,project,korail]);
   useEffect(()=>()=>{cancel.current=true},[]);
   const all=(manifest?.entries??[]).filter(e=>e.id===project);
-  const versions=[...new Set(all.map(e=>e.version))].sort((a,b)=>a-b);
+  const versions=[...new Set(all.map(e=>e.version))].sort((a,b)=>b-a);
   const items=all.filter(e=>version==='all'||e.version===version);
+
+  const release=releases.find(r=>r.id===project&&r.version===version);
+  const versionLabel=version==='all'?'전체':'v'+version+' '+(harugyeolLabels[version]??'');
+  const appPath=release?'/'+release.stagePath.replace(/\.html$/,''):korail?'/kiosk-01':'/harugyeol/';
+
+  function chooseVersion(next:number|'all') {
+    setVersion(next);
+    setProgress(null);
+    const url=new URL(window.location.href);
+    url.searchParams.set('version',String(next));
+    window.history.replaceState(window.history.state,'',url);
+  }
 
   async function downloadAll() {
     if(running.current || !items.length) return;
@@ -183,8 +203,7 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
       <title>{name} 이미지 쇼룸 | 한봄 디지털 발표회</title>
       <meta name="description" content={name+'의 화면을 순서대로 감상하고 한글 문서용 또는 원본 PNG로 저장하세요.'}/>
       <meta name="color-scheme" content="light dark"/>
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable-gov-dynamic-subset.css"/>
-      <link rel="stylesheet" href="/assets/showroom.css?v=20261217"/>
+      <link rel="stylesheet" href="/assets/showroom.css?v=20261217-versions"/>
     </Head>
     <main className="showroom" data-showroom={project}>
       <header className="showroom-header">
@@ -197,10 +216,10 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
       <section className="showroom-intro">
         <div className="showroom-landscape" aria-hidden="true"/>
         <h1>{name} <span>이미지 쇼룸</span></h1>
-        <p>{korail ? '수원에서 동대구까지, 여정 선택부터 모의 발권까지의 네 장면입니다.' : '식단과 운동, 체중을 기록하는 하루결의 초기안과 개선안을 비교해 보세요.'}</p>
+        <p>{korail ? '수원에서 동대구까지, 여정 선택부터 모의 발권까지의 네 장면입니다.' : '버전별로 기록 과정을 살펴보고, 한글 문서에 넣을 작은 이미지나 원본을 받으세요.'}</p>
         <div className="showroom-links">
           <button aria-haspopup="dialog" disabled={!items.length} onClick={()=>setViewer(0)}><Icon name="play"/>첫 화면부터 보기</button>
-          <a href={korail?'/kiosk-01':'/harugyeol/'}>앱 체험하기<Icon name="open"/></a>
+          <a href={appPath}>{release?'v'+release.version+' ':''}앱 체험하기<Icon name="open"/></a>
         </div>
       </section>
       {error ? <section className="showroom-empty" role="alert">
@@ -208,9 +227,9 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
       </section> : !manifest ? <p className="showroom-empty" role="status">이미지를 불러오는 중입니다.</p> : <>
         <div className="showroom-tools">
           {versions.length>1 ? <div className="showroom-tabs" role="group" aria-label="버전 선택">
-            {(['all',...versions] as const).map(v=>
-              <button key={v} aria-pressed={version===v} disabled={progress?.active} onClick={()=>{setVersion(v);setProgress(null)}}>
-                {v==='all'?'전체':v===0?'초기안 v0':v===1?'개선안 v1':'v'+v}
+            {([...versions,'all'] as const).map(v=>
+              <button key={v} aria-pressed={version===v} disabled={progress?.active} onClick={()=>chooseVersion(v)}>
+                {v==='all'?'전체':<><span>v{v}</span>{harugyeolLabels[v]}</>}
               </button>)}
           </div> : <strong>화면 순서</strong>}
           <div className="showroom-batch">
@@ -226,7 +245,7 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
           </div>
         </div>
         <p className="showroom-meta" role="status">
-          {items.length}개 화면 · 문서용 최대 {manifest.documentFit.width}×{manifest.documentFit.height}px · 개별 PNG 저장
+          {versionLabel} · {items.length}개 화면 · {kind==='submission'?'문서용 최대 '+manifest.documentFit.width+'×'+manifest.documentFit.height+'px':'원본 크기'}
         </p>
         {progress && <div className="showroom-progress" role="status">
           <span>{progress.stopped?'중단됨':progress.active?'파일 요청 중':'파일 다운로드 요청 완료'} · {progress.sent}/{progress.total}</span>

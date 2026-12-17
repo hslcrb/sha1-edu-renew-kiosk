@@ -1,5 +1,6 @@
 type Project = {key:string;id:string;title:string;description:string;accent:string;sourcePath:string;isFolder:boolean;stages:{path:string;label:string}[];landingPath?:string};
 type Metadata = {title:string;description:string;accent:string;landingPath?:string;labels:Record<string,string>};
+export const harugyeolLabels = ['초기안','디자인 개선','편의 개선','완성본'];
 const metadata:Record<string,Metadata> = {
   "kiosk": {
     "title": "다음역, 수원",
@@ -14,10 +15,9 @@ const metadata:Record<string,Metadata> = {
     "description": "식단·운동 기록 앱",
     "accent": "#05ad43",
     "landingPath": "harugyeol/index.html",
-    "labels": {
-      "harugyeol/stage-1.html": "1단계 · 초기안",
-      "harugyeol/stage-2.html": "2단계 · 디자인 개선안"
-    }
+    "labels": Object.fromEntries(harugyeolLabels.map((label,version)=>[
+      'harugyeol/stage-'+(version+1)+'.html', 'v'+version+' · '+label
+    ]))
   }
 };
 const palette = ["#8b5cf6","#0f766e","#b45309","#be185d","#2563eb","#475569","#087f5b","#b91c1c"];
@@ -75,9 +75,9 @@ function catalogFromPaths(paths:string[]):Project[] {
   });
 }
 
-function catalogFromTree(tree:{truncated:boolean;tree:{type:string;path:string}[]}) {
+function catalogFromTree(tree:{truncated:boolean;tree:{type:string;path:string}[]},bundled:string[]=[]) {
   if(!tree||tree.truncated!==false||!Array.isArray(tree.tree)) throw new Error("Incomplete GitHub tree");
-  return catalogFromPaths(tree.tree.filter(entry=>entry.type==="blob" && /^pages\/[^_].*\.tsx$/.test(entry.path)).map(entry=>"site/"+entry.path.slice(6).replace(/\.tsx$/,".html")));
+  return catalogFromPaths(bundled.concat(tree.tree.filter(entry=>entry.type==="blob" && /^pages\/[^_].*\.tsx$/.test(entry.path)).map(entry=>"site/"+entry.path.slice(6).replace(/\.tsx$/,".html"))));
 }
 
 function encodePath(path:string) { return path.split("/").map(encodeURIComponent).join("/"); }

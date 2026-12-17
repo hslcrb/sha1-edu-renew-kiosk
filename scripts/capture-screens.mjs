@@ -98,9 +98,12 @@ async function render(base,e){
   await navigate(base+'/__capture/kiosk.html?capture='+encodeURIComponent(e.screen),kiosk,ready);
   await fonts(['Pretendard GOV','Korail2007']);
   await capture(e,e.screen,e.index,kiosk,ready);
- }else if(e.bundle==='harugyeol'){
+ }else if(e.id==='harugyeol'){
   const ready='!!document.querySelector(".shell[data-ready=true][data-demo=true][data-screen='+e.screen+']")';
-  await navigate(base+e.submissionHref+'#'+e.initialRoute+'?screen='+e.screen+'&demo=1',mobile,ready);
+  // A hash-only navigation can leave the previous editor mounted. Boot every
+  // chosen screen with a fresh document, including the single-version files.
+  if(e.bundle==='experience')await navigate('about:blank',mobile,'true');
+  await navigate(base+e.submissionHref+'#'+e.initialRoute+'?demo=1&screen='+e.screen,mobile,ready);
   await fonts(['Pretendard GOV Variable']);
   await capture(e,e.screen,e.index,mobile,ready);
  }else throw Error('No capture plan: '+e.bundle);

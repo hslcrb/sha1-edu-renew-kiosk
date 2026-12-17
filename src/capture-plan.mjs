@@ -1,9 +1,12 @@
 import {submissionEntries} from './submissions.mjs';
 export const DOCUMENT_FIT=Object.freeze({width:336,height:264});
+const journalScreens=Object.freeze(['home','meal','food','exercise','weight','history']);
 export const CAPTURE_SCREENS=Object.freeze({
  kiosk:['configure','options','review','complete'],
  'harugyeol:0':['meal','exercise','weight','history'],
- 'harugyeol:1':['home','meal','food','exercise','weight','history']
+ 'harugyeol:1':journalScreens,
+ 'harugyeol:2':journalScreens,
+ 'harugyeol:3':journalScreens
 });
 // Bump only a relevant scope for an intentional manual recapture.
 export const CAPTURE_REVISIONS={global:1,apps:{kiosk:2,harugyeol:1},versions:{},screens:{}};

@@ -1,7 +1,7 @@
 import {Emblem} from '../src/launcher/emblem';
 import {InteractiveDots} from '../src/components/ui/interactive-dots';
 import Head from 'next/head';
-import {submissionFor} from '../src/submissions.mjs';
+import {submissionEntries,submissionFor} from '../src/submissions.mjs';
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {catalogFromPaths,catalogFromTree,foregroundFor,encodePath} from '../src/catalog';
 import {connect,THEME as THEME_KEY,type Link} from '../src/domain-link';
@@ -13,13 +13,15 @@ type Project={key:string;id:string;title:string;description:string;accent:string
 type Theme='system'|'light'|'dark'|'christmas';
 const REPO='https://github.com/hslcrb/sha1-edu-renew-kiosk';
 const API='https://api.github.com/repos/hslcrb/sha1-edu-renew-kiosk/git/trees/main?recursive=1';
-const CACHE='ax-hanbom:tsx-project-tree:v3';
+const CACHE='ax-hanbom:tsx-project-tree:v4';
 const DEFAULT_THEME:Theme='christmas';
 const CARD_GAP=24;
 const CARD_MIN=345;
 const MAX_VISIBLE=2;
 const THEMES:{id:Theme;label:string}[]=[{id:'system',label:'시스템'},{id:'light',label:'라이트'},{id:'dark',label:'다크'},{id:'christmas',label:'크리스마스'}];
-const fallback:Project[]=catalogFromPaths(['site/kiosk-01.html','site/harugyeol/index.html','site/harugyeol/stage-1.html','site/harugyeol/stage-2.html']);
+// Always include the releases packaged with this deployment, even with a cached GitHub tree.
+const bundled=['site/harugyeol/index.html',...submissionEntries().map(s=>'site/'+s.stagePath)];
+const fallback:Project[]=catalogFromPaths(bundled);
 const publicPath=(path:string)=>'/'+encodePath(path.replace(/index\.html$/,'').replace(/\.html$/,''));
 const safeTheme=(x:string|null):Theme=>THEMES.some(t=>t.id===x)?x as Theme:DEFAULT_THEME;
 function Mark(){return <svg className="github-mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.969-.281.765 0 1.406.094 1.968.281.563-.453 1.343-.781 1.968-.703.235.453.266 1.547.063 2.062.469.563.75 1.407.75 2.188 0 1.922-1.453 3.406-3.516 3.656.344.297.5.672.5 1.188v2.047A8 8 0 1 0 6.266 14.563v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>}
@@ -54,8 +56,8 @@ export default function Launcher(){
  },[]);
  useEffect(()=>{let live=true;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5500);
   (async()=>{let cached:Project[]|null=null;
-   try{const raw=JSON.parse(sessionStorage.getItem(CACHE)||'null');if(raw){cached=catalogFromTree(raw.tree);if(live)setProjects(cached);if(Date.now()-raw.time<60000){if(live)setStatus(cached.length+'개 프로젝트 · GitHub 목록');return;}}}catch{}
-   try{const response=await fetch(API,{headers:{Accept:'application/vnd.github+json'},signal:controller.signal,cache:'no-cache'});if(!response.ok)throw Error('GitHub '+response.status);const tree=await response.json();const next:Project[]=catalogFromTree(tree);if(live){setProjects(next);setStatus(next.length+'개 프로젝트 · GitHub 목록');}try{sessionStorage.setItem(CACHE,JSON.stringify({time:Date.now(),tree}));}catch{}}
+   try{const raw=JSON.parse(sessionStorage.getItem(CACHE)||'null');if(raw){cached=catalogFromTree(raw.tree,bundled);if(live)setProjects(cached);if(Date.now()-raw.time<60000){if(live)setStatus(cached.length+'개 프로젝트 · GitHub 목록');return;}}}catch{}
+   try{const response=await fetch(API,{headers:{Accept:'application/vnd.github+json'},signal:controller.signal,cache:'no-cache'});if(!response.ok)throw Error('GitHub '+response.status);const tree=await response.json();const next:Project[]=catalogFromTree(tree,bundled);if(live){setProjects(next);setStatus(next.length+'개 프로젝트 · GitHub 목록');}try{sessionStorage.setItem(CACHE,JSON.stringify({time:Date.now(),tree}));}catch{}}
    catch{if(live)setStatus((cached??fallback).length+'개 프로젝트 · 저장된 목록 (GitHub 연결 불가)');}
    finally{clearTimeout(timer);}
   })();return()=>{live=false;clearTimeout(timer);controller.abort();};
@@ -122,7 +124,7 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 두 앱, 다음역, 수원과 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217-journal"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217-versions"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
@@ -180,12 +182,16 @@ export default function Launcher(){
         <button type="button" aria-pressed={!carousel} onClick={()=>selectView('list')}><Icon name="list"/>목록</button>
       </div>
     </div>
-    {paged&&<div className="pager">
+    {paged&&projects.length===2&&<div className="project-picks" role="group" aria-label="출품작 선택">
+      {projects.map((project,index)=><button key={project.key} type="button" aria-pressed={index===active}
+        aria-controls="project-deck" onClick={()=>go(index)}>{project.title}</button>)}
+    </div>}
+    {paged&&projects.length>2&&<div className="pager">
       <button type="button" onClick={()=>go(active-1)} disabled={active===0} aria-label="이전 프로젝트"><Icon name="left"/></button>
       <span aria-live="polite">{active+1} / {pageCount}</span>
       <button type="button" onClick={()=>go(active+1)} disabled={active===pageCount-1} aria-label="다음 프로젝트"><Icon name="right"/></button>
     </div>}
-    <nav ref={track} className={'proposal-list '+view} style={{'--card-width':cardWidth} as CSSProperties} aria-label="프로젝트 선택"
+    <nav ref={track} id="project-deck" className={'proposal-list '+view} style={{'--card-width':cardWidth} as CSSProperties} aria-label="프로젝트 선택"
      onTouchStart={e=>{const t=e.touches[0];touch.current=paged&&t?{x:t.clientX,y:t.clientY}:null}}
      onTouchCancel={()=>{touch.current=null}}
      onTouchEnd={e=>{
@@ -208,6 +214,18 @@ export default function Launcher(){
 function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
  const kiosk=p.id==='kiosk',haru=p.id==='harugyeol';
  const primary=p.landingPath||p.stages[0]?.path||'';
+ const launch=haru?submissionFor(p.id,primary)?.stagePath||primary:primary;
+ const versions=haru?[...p.stages].reverse():p.stages;
+ const previewCount=haru?2:versions.length;
+ const revision=(s:Stage)=>{
+   const link=submissionFor(p.id,s.path);
+   return <div className="revision" key={s.path}>
+     <a href={publicPath(s.path)}>{s.label}<Icon name="diagonal"/></a>
+     {link&&<a href={link.href} download={link.filename} title={link.filename} aria-label={s.label+' HTML 다운로드'}>
+       <img src="/assets/brand/html5white.svg" width="14" height="16" alt=""/>HTML 저장<Icon name="download"/>
+     </a>}
+   </div>;
+ };
  const source=p.isFolder?'/tree/main/pages/'+encodePath(p.id):'/blob/main/pages/'+encodePath(primary.replace(/\.html$/,'.tsx'));
  return <article hidden={hidden} className={'exhibit '+p.id} style={{'--accent':p.accent,'--contrast':foregroundFor(p.accent)} as CSSProperties}>
    <div className="print" aria-hidden="true">
@@ -221,17 +239,15 @@ function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
     </div>
     <p>{kiosk?'수원역에서 열차를 고르고 모의 발권까지 체험하는 키오스크.':haru?'식단과 운동, 체중을 기록하고 일주일의 변화를 살펴보는 앱.':p.description}</p>
     <div className="entry-points">
-      <a className="open-project" href={publicPath(primary)}>작품 열기<Icon name="right"/></a>
+      <a className="open-project" href={publicPath(launch)}>{haru?'완성본 열기':'작품 열기'}<Icon name="right"/></a>
       {(kiosk||haru)&&<a href={'/showroom/'+p.id}><Icon name="gallery"/>이미지 쇼룸</a>}
     </div>
     <div className="versions">
-      {p.stages.map(s=>{
-        const link=submissionFor(p.id,s.path);
-        return <div className="revision" key={s.path}>
-          <a href={publicPath(s.path)}>{s.label}<Icon name="diagonal"/></a>
-          {link&&<a href={link.href} download={link.filename} title={link.filename} aria-label={s.label+' HTML 다운로드'}><img src="/assets/brand/html5white.svg" width="14" height="16" alt=""/>HTML<Icon name="download"/></a>}
-        </div>;
-      })}
+      {versions.slice(0,previewCount).map(revision)}
+      {versions.length>previewCount&&<details>
+        <summary>이전 버전 <span>({versions.length-previewCount})</span></summary>
+        {versions.slice(previewCount).map(revision)}
+      </details>}
     </div>
    </div>
  </article>;

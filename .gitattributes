@@ -11,3 +11,7 @@
 *.woff2 binary
 # Preserve the supplied logo byte-for-byte, including any original line endings.
 assets/brand/koraillogo.svg -text
+
+# Keep self-contained report snapshots byte-identical across platforms.
+docs/report/**/*.html binary
+*.hwpx binary

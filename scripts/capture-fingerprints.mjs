@@ -70,6 +70,14 @@ export function screenFingerprints(read=defaultRead){
  const global=hash([JSON.stringify(DOCUMENT_FIT),String(CAPTURE_REVISIONS.global),text('scripts/build-submissions.mjs'),text('scripts/capture-screens.mjs'),text('scripts/capture-fingerprints.mjs'),JSON.stringify({react:pkg.dependencies.react,reactDom:pkg.dependencies['react-dom'],esbuild:pkg.devDependencies.esbuild,chromium:pkg.devDependencies['@sparticuz/chromium'],typescript:pkg.devDependencies.typescript,postcss:pkg.devDependencies.postcss})]);
  const kioskShared=hash([...kcommon,read('src/kiosk/model.ts'),read('scripts/capture-kiosk-fixture.mjs'),read('site/assets/brand/koraillogo.svg'),read('site/assets/fonts/KORAIL2007.ttf'),read('out/assets/fonts/PretendardGOVVariable-1.3.9.woff2')]);
  const haruShared=hash([read('src/harugyeol/records.ts'),read('src/domain-link.ts'),read('src/domains.mjs'),...hcommon.map(n=>n.getText(haru)),read('out/assets/fonts/PretendardGOVVariable-1.3.8.woff2')]);
+ // The new editions share one interaction model and illustrations, separate
+ // from the archived stages. A change here should not invalidate v0 or v1.
+ const experienceShared=hash([
+  read('src/harugyeol/experience.tsx'),read('src/harugyeol/experience-art.tsx'),
+  read('src/harugyeol/records.ts'),read('src/domain-link.ts'),read('src/domains.mjs'),
+  read('site/assets/harugyeol-experience.css'),read('out/assets/fonts/PretendardGOVVariable-1.3.8.woff2')
+ ]);
+ const bundles=new Map();
  return capturePlan().map(p=>{
   let specific,shared,scope;
   if(p.id==='kiosk'){
@@ -77,6 +85,10 @@ export function screenFingerprints(read=defaultRead){
    const a=kobj.properties.find(a=>a.name?.getText(kiosk).replace(/['"]/g,'')===p.screen);
    if(!c||!a)throw Error('Missing kiosk screen '+p.screen);
    specific=[c.getText(kiosk),a.getText(kiosk)];shared=kioskShared;scope=cssFor(text('site/assets/kiosk.css'),p.screen,p.version,true,[...kcommon,...specific].join('\n'));
+  }else if(p.bundle==='experience'){
+   // Include the actual per-edition bundle to catch indirect helper changes.
+   if(!bundles.has(p.submissionFilename))bundles.set(p.submissionFilename,hash([read('out/submission/'+p.submissionFilename)]));
+   shared=experienceShared;specific=[p.initialRoute,bundles.get(p.submissionFilename)];scope=[];
   }else{
    const selected=select(expr,p.screen,p.version!==0);
    specific=[selected.getText(haru),...localClosure([...hcommon,selected]),read('pages/'+p.stagePath.replace(/\.html$/,'.tsx'))];shared=haruShared;scope=cssFor(text('site/assets/harugyeol-stage.css'),p.screen,p.version,false,[...hcommon.map(n=>n.getText(haru)),...specific].join('\n'));

@@ -50,6 +50,7 @@ const [font138,font139]=await Promise.all([
 // All font faces are installed together before the app mounts.
 const kioskCSS=read('site/assets/kiosk.css').replace(/@font-face\s*\{[^{}]*url\("fonts\/KORAIL2007\.ttf"\)[^{}]*\}/,'');
 const landingCSS=read('site/assets/harugyeol-landing.css');
+const experienceCSS=read('site/assets/harugyeol-experience.css').replace(/@font-face\s*\{[^{}]*\}/gi,'');
 const stageCSS=read('site/assets/harugyeol-stage.css').replace(/@import\s+url\([^)]*\)\s*;/g,'');
 const reactLicense=read('node_modules/react/LICENSE');
 const domLicense=read('node_modules/react-dom/LICENSE');
@@ -65,12 +66,6 @@ function transformSource(file,s){
   s=requireReplace(s,'src="/assets/brand/koraillogo.svg"','src={/^https?:$/.test(location.protocol)?"/assets/brand/koraillogo.svg":'+localIcon+'} onError={event=>{if(!event.currentTarget.src.startsWith("data:"))event.currentTarget.src='+localIcon+'}}','Korail logo');
   s=requireReplace(s,' <a href="/">시안 목록으로 돌아가기</a>','','Offline kiosk noscript');
  }
- if(file==='pages/harugyeol/index.tsx'){
-  s=requireReplace(s,'<a className="back" href="/#projects">← 한봄 디지털 발표회</a>','<span className="back">한봄 디지털 발표회 · 제출용</span>','Standalone landing label');
-  s=requireReplace(s,'이 브라우저에서 두 주소가 연결되면 같은 단계의 기록을 이어서 볼 수 있어요.','제출 파일의 기록은 이 브라우저에 단계별로 따로 저장돼요.','Standalone storage note');
-  s=requireReplace(s,'href="/harugyeol/stage-1"','href="#stage-1"','Stage 1 link');
-  s=requireReplace(s,'href="/harugyeol/stage-2"','href="#stage-2"','Stage 2 link');
- }
  if(file==='src/harugyeol/app.tsx'){
   s=requireReplace(s,'new URLSearchParams(window.location.search)',"new URLSearchParams(window.location.hash.split('?')[1]||'')",'Offline screen query');
   s=requireReplace(s,"const u=new URL(window.location.href);u.searchParams.set('screen',v);window.history.replaceState(null,'',u)","try{const q=new URLSearchParams(window.location.hash.split('?')[1]||'');q.set('screen',v);window.history.replaceState(null,'','#stage-'+stage+'?'+q.toString())}catch{}",'Offline URL updates');
@@ -84,7 +79,7 @@ const adapter={name:'standalone-next-adapter',setup(b){
  b.onLoad({filter:/.*/,namespace:'submission'},()=>({contents:'export default function Head(){return null}',loader:'js'}));
  b.onLoad({filter:/\.tsx$/},args=>{
   const file=path.relative(root,args.path).split(path.sep).join('/');
-  if(!['pages/kiosk-01.tsx','pages/harugyeol/index.tsx','src/harugyeol/app.tsx'].includes(file))return;
+  if(!['pages/kiosk-01.tsx','src/harugyeol/app.tsx'].includes(file))return;
   return {contents:transformSource(file,fs.readFileSync(args.path,'utf8')),loader:'tsx',resolveDir:path.dirname(args.path)};
  });
 }};
@@ -97,8 +92,20 @@ const kioskEntry=[
 const haruEntry=[
  "import React,{useState,useEffect,useLayoutEffect} from 'react';",
  "import {createRoot} from 'react-dom/client';",
- "import Landing from './pages/harugyeol/index';",
- "import HarugyeolApp from './src/harugyeol/app';",
+ "import HarugyeolApp,{Meadow} from './src/harugyeol/app';",
+ // These two archived stages share an offline selector. The web landing also
+ // links to later submissions that cannot be opened in this standalone file.
+ `function Landing(){
+   return <main>
+    <header><span className="back">한봄 디지털 발표회 · 제출용</span><span>응용프로그래밍개발</span></header>
+    <section className="cover"><Meadow/><div className="title"><p>가볍게 기록하는 오늘</p><h1>하루결</h1></div></section>
+    <nav className="stages" aria-label="하루결 시안">
+      <a className="stage" href="#stage-1"><span><small>1단계 · 초기안</small><strong>직접 입력하기</strong><span>식단과 운동, 체중을 직접 적어 보세요.</span></span><b aria-hidden="true">↗</b></a>
+      <a className="stage" href="#stage-2"><span><small>2단계 · 개선안</small><strong>빠르게 기록하기</strong><span>한 번에 기록하고 일주일의 변화를 살펴보세요.</span></span><b aria-hidden="true">↗</b></a>
+    </nav>
+    <p className="foot">제출 파일의 기록은 이 브라우저에 단계별로 따로 저장돼요.</p>
+   </main>
+ }`,
  "const getRoute=()=>{const hash=location.hash.slice(1);return hash==='home'?'home':/^(stage-[12])(?:\\?|$)/.test(hash)?hash:(document.body.dataset.initialRoute||'home');};",
  "function App(){",
  "const [route,setRoute]=useState(getRoute);const stage=route.startsWith('stage-1')?1:route.startsWith('stage-2')?2:0;",
@@ -163,6 +170,16 @@ ${credits}
 }
 const kiosk=html({name:'korail',title:'한눈에 고르는 승차권 | 다음역, 수원',css:kioskCSS,js:await bundle('korail',kioskEntry),bodyClass:'kiosk-page',icon:logo,faces:[font139,korailFont],notes:'코레일 로고 및 서체: 기존 사용자 제공 원본 자산. 권리자는 한국철도공사 및 원본 표시 권리자이며 MIT/OFL 적용 대상이 아니다. 독립적인 학교 과제용 모의 체험이다. 재배포 조건은 원본 권리자의 안내를 따른다.'});
 const haru=html({name:'harugyeol',title:'하루결 | AX 한봄',css:[landingCSS,stageCSS],js:await bundle('harugyeol',haruEntry),faces:[font138],landing:true});
+// Bundle each new revision as a separate entry point. Its version is fixed by
+// the submitted file, independently of URL fragments or neighbouring files.
+async function experienceFile(entry){
+ const js=await bundle('harugyeol-v'+entry.version,`
+   import {createRoot} from 'react-dom/client';
+   import Experience from './src/harugyeol/experience';
+   createRoot(document.getElementById('root')).render(<Experience version={${entry.version}} offline/>);
+ `);
+ return html({name:'harugyeol',title:'하루결 | '+entry.title,css:experienceCSS,js,faces:[font138],initialRoute:entry.initialRoute});
+}
 function verify(name,content){
  if(!content.startsWith('<!doctype html>')||!content.includes('Content-Security-Policy'))throw Error('Invalid HTML '+name);
  if(/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel=["']stylesheet["']|@import\s+url\(/i.test(content))throw Error('External script or stylesheet found: '+name);
@@ -179,6 +196,10 @@ fs.mkdirSync(out,{recursive:true});
 const outputs = new Map([['harugyeol.html',haru]]);
 const bundles={korail:kiosk,harugyeol:haru};
 for(const entry of submissionEntries()){
+ if(entry.bundle==='experience'){
+  outputs.set(entry.filename,await experienceFile(entry));
+  continue;
+ }
  const source=bundles[entry.bundle];
  if(!source)throw Error('Missing submission bundle: '+entry.bundle);
  const content=entry.initialRoute==='home'?source:requireReplace(source,'data-initial-route="home"','data-initial-route="'+entry.initialRoute+'"',entry.filename);

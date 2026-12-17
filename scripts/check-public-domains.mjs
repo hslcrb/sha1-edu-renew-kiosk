@@ -1,14 +1,16 @@
-// Manual post-deploy check. Add --downloads to compare the three standalone apps.
+// Manual post-deploy check. Add --downloads to compare all standalone apps.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {ORIGINS} from '../src/domains.mjs';
-import {capturePlan} from '../src/capture-plan.mjs';
+import {capturePlan,DOCUMENT_FIT} from '../src/capture-plan.mjs';
 import {submissionEntries} from '../src/submissions.mjs';
 
-const pages=['/','/kiosk-01','/harugyeol/','/harugyeol/stage-1','/harugyeol/stage-2','/showroom/kiosk','/showroom/harugyeol'];
+const pages=['/','/kiosk-01','/harugyeol/','/harugyeol/stage-1','/harugyeol/stage-2','/harugyeol/stage-3','/harugyeol/stage-4','/showroom/kiosk','/showroom/harugyeol'];
 const aliases=[
   ['/하루결','/harugyeol/'],
   ['/하루결/stage-2?screen=meal','/harugyeol/stage-2?screen=meal'],
+  ['/하루결/stage-3?screen=food','/harugyeol/stage-3?screen=food'],
+  ['/하루결/stage-4?screen=history','/harugyeol/stage-4?screen=history'],
   ['/kiosk-01.html','/kiosk-01'],
   ['/harugyeol/stage-1.html?screen=weight','/harugyeol/stage-1?screen=weight']
 ];
@@ -78,9 +80,23 @@ assert.equal(train.readUInt32LE(8),train.length);
 assert.equal(sha(await pair(entries[0].href)),entries[0].sha256);
 console.log('Both domains verified', {commit,pages:pages.length,aliases:aliases.length,screens:entries.length,apps:apps.length,trainBytes:train.length});
 if(process.argv.includes('--downloads')){
-  for(const {href,id,version} of apps){
+  // Verify the two report grids against their public manifest as well as
+  // comparing both hosts. Each thumbnail must fit without cropping.
+  const report=entries.filter(e=>e.id==='harugyeol'&&[2,3].includes(e.version));
+  for(let i=0;i<report.length;i+=3){
+    await Promise.all(report.slice(i,i+3).map(async e=>{
+      const png=await pair(e.href);
+      assert.equal(sha(png),e.sha256);
+      assert.equal(png.readUInt32BE(16),e.width);
+      assert.equal(png.readUInt32BE(20),e.height);
+      assert(e.width<=DOCUMENT_FIT.width&&e.height<=DOCUMENT_FIT.height);
+    }));
+  }
+  console.log('Verified '+report.length+' report screenshots on both domains.');
+  for(const {href,id,version,initialRoute} of apps){
     const file=await pair(href,href.replace(/\.html$/,''));
     assert(file.includes('data:font/woff2;base64,') && file.includes('<script>'));
+    assert(file.includes('data-initial-route="'+initialRoute+'"'));
     console.log(id,'v'+version,file.length,'bytes on both domains');
   }
 }

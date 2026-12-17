@@ -9,10 +9,12 @@ export const SUBMISSION_PROJECTS = {
   harugyeol: {
     appName: '식단운동기록앱',
     landingPath: 'harugyeol/index.html',
-    defaultVersion: 1,
+    defaultVersion: 3,
     variants: [
       { version: 0, stagePath: 'harugyeol/stage-1.html', legacy: 'harugyeol-v0.html', initialRoute: 'stage-1', bundle: 'harugyeol' },
-      { version: 1, stagePath: 'harugyeol/stage-2.html', legacy: 'harugyeol-v1.html', initialRoute: 'stage-2', bundle: 'harugyeol' }
+      { version: 1, stagePath: 'harugyeol/stage-2.html', legacy: 'harugyeol-v1.html', initialRoute: 'stage-2', bundle: 'harugyeol' },
+      { version: 2, stagePath: 'harugyeol/stage-3.html', initialRoute: 'stage-3', bundle: 'experience', title:'사용자 편의 개선' },
+      { version: 3, stagePath: 'harugyeol/stage-4.html', initialRoute: 'stage-4', bundle: 'experience', title:'완성본' }
     ]
   }
 };
