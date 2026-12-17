@@ -36,3 +36,7 @@
 ## Paperlogy (페이퍼로지)
 
 프로젝트 런처 제목에 이주임 × 김도균의 Paperlogy ExtraBold 800을 사용한다. [눈누 배포 안내](https://noonnu.cc/font_page/1456)의 SIL Open Font License 조건을 따른다. [버전 고정 웹폰트](https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2)를 CDN에서 로드하며 원본 파일을 변경하거나 저장소에 동봉하지 않는다. 글꼴 단독 판매와 라이선스 변경은 하지 않는다.
+
+## 나눔명조
+
+발표회와 쇼룸 제목에는 @fontsource/nanum-myeongjo 5.3.1의 700 굵기를 사용한다. NHN Corporation, FONTRIX의 저작권과 [SIL Open Font License 1.1](site/assets/fonts/NanumMyeongjo-OFL.txt)을 유지한다. 출력 파일에도 같은 라이선스를 포함한다.

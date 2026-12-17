@@ -1,60 +1,259 @@
 import Head from 'next/head';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
-type Entry={key:string;id:string;version:number;screen:string;filename:string;href:string;width:number;height:number;originalHref:string;originalWidth:number;originalHeight:number;capturedAt?:string;capturedFrom?:string;reused?:boolean};
-type Manifest={schema:number;commit?:string;generatedAt:string;documentFit:{width:number;height:number};summary?:{rendered:number;reused:number};entries:Entry[]};
-type Kind='submission'|'original';
-const titles:Record<string,string>={configure:'여정 선택',options:'열차 선택',review:'내용 확인',payment_pending:'모의 결제 중',fulfillment_pending:'발권 처리 중',complete:'발권 완료',empty:'열차 없음',payment_failed:'결제 실패',payment_unknown:'결제 결과 미확인',result_pending:'결제 결과 확인 중',print_error:'발권 오류',home:'오늘 대시보드',meal:'식단 기록',food:'음식 직접 입력',exercise:'운동 기록',weight:'체중 기록',history:'기록 조회'};
-function fileName(e:Entry,kind:Kind){return kind==='original'?e.filename.replace(/\.png$/,'-original.png'):e.filename}
-function fileHref(e:Entry,kind:Kind){return kind==='original'?e.originalHref:e.href}
-function validEntry(e:Entry){return !!e&&typeof e.filename==='string'&&typeof e.screen==='string'&&typeof e.href==='string'&&typeof e.originalHref==='string'&&e.href.startsWith('/screenshots/')&&e.originalHref.startsWith('/screenshots/')&&Number.isInteger(e.version)}
-const wait=(ms:number)=>new Promise<void>(r=>setTimeout(r,ms));
-function SaveIcon(){return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>}
-export default function Showroom({project}:{project:'kiosk'|'harugyeol'}){
- const korail=project==='kiosk',name=korail?'다음역, 수원':'하루결';
- const [manifest,setManifest]=useState<Manifest|null>(null);
- const [error,setError]=useState('');
- const [version,setVersion]=useState<number|'all'>('all');
- const [kind,setKind]=useState<Kind>('submission');
- const [progress,setProgress]=useState<{sent:number;total:number;active:boolean;stopped:boolean}|null>(null);
- const [attempt,setAttempt]=useState(0);
- const cancel=useRef(false),running=useRef(false);
- useEffect(()=>{const apply=()=>{let theme='christmas';try{const t=localStorage.getItem('ax-hanbom:launcher-theme:v2');if(t&&['system','light','dark','christmas'].includes(t))theme=t}catch{}document.documentElement.dataset.theme=theme};apply();window.addEventListener('storage',apply);return()=>window.removeEventListener('storage',apply)},[]);
- useEffect(()=>{const controller=new AbortController();setError('');setManifest(null);
-  (async()=>{try{const r=await fetch('/screenshots/manifest.json',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const m:Manifest=await r.json();if(!Array.isArray(m.entries)||!m.entries.every(validEntry)||!m.documentFit)throw Error('Invalid capture manifest');if(!controller.signal.aborted)setManifest(m)}catch(e){if(!controller.signal.aborted)setError('이미지 목록을 불러오지 못했습니다. 다시 시도해 주세요.')}})();
-  return()=>controller.abort();
- },[attempt]);
- useEffect(()=>()=>{cancel.current=true},[]);
- const all=(manifest?.entries??[]).filter(e=>e.id===project);
- const versions=[...new Set(all.map(e=>e.version))].sort((a,b)=>a-b);
- const items=all.filter(e=>version==='all'||e.version===version);
- async function downloadAll(){
-  if(running.current||!items.length)return;
-  const queue=items.map(e=>({href:fileHref(e,kind),filename:fileName(e,kind)}));
-  cancel.current=false;running.current=true;let sent=0;
-  setProgress({sent,total:queue.length,active:true,stopped:false});
-  try{
-   for(const item of queue){if(cancel.current)break;
-    const a=document.createElement('a');a.href=item.href;a.download=item.filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
-    sent++;setProgress({sent,total:queue.length,active:true,stopped:false});
-    if(sent<queue.length)await wait(450);
-   }
-  }finally{running.current=false;setProgress({sent,total:queue.length,active:false,stopped:cancel.current})}
- }
- return <><Head><title>{name} 이미지 쇼룸 | AX 한봄</title><meta name="description" content={name+'의 빌드 자동 생성 화면 이미지와 제출용 PNG 다운로드'}/><meta name="color-scheme" content="light dark"/><link rel="stylesheet" href="/assets/showroom.css?v=20261210"/></Head>
- <main className="showroom" data-showroom={project}>
- <header className="showroom-header"><a className="showroom-back" href="/">← 프로젝트</a><nav aria-label="이미지 쇼룸"><a href="/showroom/kiosk" aria-current={korail?'page':undefined}>코레일</a><a href="/showroom/harugyeol" aria-current={!korail?'page':undefined}>하루결</a></nav></header>
- <section className="showroom-intro"><p>AX 한봄 · SCREEN GALLERY</p><h1>{name} 이미지 쇼룸</h1><p>{korail?'수원역에서 동대구역까지, 예시 승차권을 선택하고 모의 발권을 완료하는 네 단계입니다.':'빌드에서 실제 렌더링한 화면입니다.'} 한글 문서 제출용 또는 고해상도 원본을 개별 파일로 내려받을 수 있습니다.</p></section>
- {error?<section className="showroom-empty" role="alert"><p>{error}</p><button type="button" onClick={()=>setAttempt(x=>x+1)}>다시 시도</button></section>:!manifest?<p className="showroom-empty" role="status">이미지를 불러오는 중입니다.</p>:<>
- <div className="showroom-tools">
- <div className="showroom-filters" role="group" aria-label="버전 선택"><button type="button" aria-pressed={version==='all'} disabled={progress?.active} onClick={()=>setVersion('all')}>전체</button>{versions.map(v=><button type="button" key={v} aria-pressed={version===v} disabled={progress?.active} onClick={()=>setVersion(v)}>v{v}{project==='harugyeol'?(v===0?' · 초기안':v===1?' · 개선안':''):''}</button>)}</div>
- <div className="showroom-filters" role="group" aria-label="다운로드 규격"><button type="button" aria-pressed={kind==='submission'} disabled={progress?.active} onClick={()=>setKind('submission')}>문서용 PNG</button><button type="button" aria-pressed={kind==='original'} disabled={progress?.active} onClick={()=>setKind('original')}>원본 PNG</button></div>
- <button className="showroom-all" type="button" onClick={downloadAll} disabled={progress?.active||!items.length}><SaveIcon/>{progress?.active?'다운로드 요청 중':'전체 다운로드 ('+items.length+')'}</button>
- </div>
- <p className="showroom-meta">{items.length}개 화면 · 문서용 최대 {manifest.documentFit.width}×{manifest.documentFit.height}px · ZIP 없이 개별 PNG 저장</p>
- {progress&&<div className="showroom-progress" role="status" aria-live="polite"><span>{progress.stopped?'중단됨':progress.active?'파일 요청 중':'파일 다운로드 요청 완료'} · {progress.sent}/{progress.total}</span><progress max={progress.total} value={progress.sent}/>{progress.active&&<button type="button" onClick={()=>{cancel.current=true}}>중단</button>}<small>브라우저에서 여러 파일 다운로드를 허용해야 할 수 있습니다. 실제 저장 여부는 브라우저 다운로드 목록에서 확인하세요.</small></div>}
- <section className="showroom-grid" aria-label="화면 이미지 목록">{items.map((e,i)=><article key={e.key||e.filename} className="showroom-card"><a className="showroom-preview" href={e.originalHref} target="_blank" rel="noopener noreferrer" aria-label={(titles[e.screen]||e.screen)+' 원본 이미지 새 탭에서 열기'}><img src={e.originalHref} alt={(titles[e.screen]||e.screen)+' 화면'} width={e.originalWidth} height={e.originalHeight} loading={i<3?'eager':'lazy'} decoding="async"/></a><div className="showroom-card-info"><p>v{e.version} · {String(i+1).padStart(2,'0')}</p><h2>{titles[e.screen]||e.screen}</h2><small>{e.width}×{e.height}px · 문서용</small><div className="showroom-actions"><a href={e.href} download={e.filename}><SaveIcon/>문서용</a><a href={e.originalHref} download={fileName(e,'original')}><SaveIcon/>원본</a></div></div></article>)}</section>
- {!items.length&&<p className="showroom-empty">이 버전의 이미지가 아직 없습니다.</p>}
- <footer className="showroom-footer">빌드 {manifest.commit?.slice(0,8)||'로컬'} · {new Date(manifest.generatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</footer></>}
- </main></>;
+type Entry = {
+  key: string; id: string; version: number; screen: string; filename: string;
+  href: string; width: number; height: number;
+  originalHref: string; originalWidth: number; originalHeight: number;
+};
+type Manifest = {
+  commit?: string; generatedAt: string;
+  documentFit: {width: number; height: number}; entries: Entry[];
+};
+type Kind = 'submission' | 'original';
+type Progress = {sent: number; total: number; active: boolean; stopped: boolean};
+
+const titles: Record<string,string> = {
+  configure:'여정 선택', options:'열차 선택', review:'내용 확인', payment_pending:'모의 결제 중',
+  fulfillment_pending:'발권 처리 중', complete:'발권 완료', empty:'열차 없음', payment_failed:'결제 실패',
+  payment_unknown:'결제 결과 미확인', result_pending:'결제 결과 확인 중', print_error:'발권 오류',
+  home:'오늘 대시보드', meal:'식단 기록', food:'음식 직접 입력', exercise:'운동 기록', weight:'체중 기록', history:'기록 조회'
+};
+const paths = {
+  save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  back:'M20 12H4m7-7-7 7 7 7', prev:'M15 5l-7 7 7 7', next:'M9 5l7 7-7 7',
+  close:'M5 5l14 14M5 19 19 5', expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+  open:'M5 19 19 5m-11 0h11v11', play:'M6 4l13 8-13 8Z'
+};
+function Icon({name}: {name: keyof typeof paths}) {
+  return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
+}
+function fileName(e: Entry, kind: Kind) {
+  return kind==='original' ? e.filename.replace(/\.png$/, '-original.png') : e.filename;
+}
+function fileHref(e: Entry, kind: Kind) {return kind==='original' ? e.originalHref : e.href}
+function validEntry(e: Entry) {
+  return !!e && typeof e.filename==='string' && typeof e.screen==='string' && Number.isInteger(e.version)
+    && [e.href,e.originalHref].every(url => typeof url==='string' && url.startsWith('/screenshots/'))
+    && [e.width,e.height,e.originalWidth,e.originalHeight].every(n => Number.isInteger(n) && n>0);
+}
+const number = (n:number) => String(n).padStart(2,'0');
+const nameOf = (e:Entry) => titles[e.screen] || e.screen;
+
+function Downloads({entry}: {entry:Entry}) {
+  return <div className="showroom-actions">
+    {(['submission','original'] as const).map(kind => {
+      const label = kind==='submission' ? '문서용' : '원본';
+      const size = kind==='submission' ? entry.width+'×'+entry.height : entry.originalWidth+'×'+entry.originalHeight;
+      return <a key={kind} href={fileHref(entry,kind)} download={fileName(entry,kind)}
+        aria-label={'v'+entry.version+' '+nameOf(entry)+' '+label+' PNG 다운로드'} title={label+' '+size+'px'}>
+        <Icon name="save"/>{label}
+      </a>;
+    })}
+  </div>;
+}
+
+// The native modal owns focus containment, focus return and Escape dismissal.
+function Viewer({items, index, change}: {items:Entry[]; index:number|null; change:(index:number|null)=>void}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const start = useRef<{x:number;y:number}|null>(null);
+  const entry = index===null ? null : items[index];
+  useEffect(() => {
+    if (entry && !dialog.current.open) dialog.current.showModal();
+  }, [entry]);
+  const step = (n:number) => change((index+n+items.length)%items.length);
+  return <dialog ref={dialog} className="showroom-viewer" aria-labelledby="viewer-title" onClose={()=>change(null)}
+    onKeyDown={ev => {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key==='ArrowRight' || ev.key==='ArrowLeft') {
+        ev.preventDefault();
+        step(ev.key==='ArrowRight' ? 1 : -1);
+      }
+    }}>
+    {entry && <>
+      <div className="viewer-title">
+        <h2 id="viewer-title" aria-live="polite" aria-atomic="true">
+          <span>{number(index+1)} / {number(items.length)}</span> {nameOf(entry)} <small>v{entry.version}</small>
+        </h2>
+        <button onClick={()=>dialog.current.close()} aria-label="크게 보기 닫기"><Icon name="close"/></button>
+      </div>
+      <div className="viewer-image"
+        onTouchStart={e => {
+          const t = e.touches[0];
+          start.current = e.touches.length===1 ? {x:t.clientX, y:t.clientY} : null;
+        }}
+        onTouchCancel={()=>{start.current=null}}
+        onTouchEnd={e => {
+          const from=start.current, t=e.changedTouches[0];
+          start.current=null;
+          if (!from || !t || e.touches.length || (window.visualViewport?.scale ?? 1)>1) return;
+          const dx=t.clientX-from.x, dy=t.clientY-from.y;
+          if (Math.abs(dx)>44 && Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0 ? 1 : -1);
+        }}>
+        <img key={entry.filename} src={entry.originalHref} alt={nameOf(entry)+' 화면'} draggable={false}/>
+      </div>
+      {items.length>1 && <div className="viewer-arrows">
+        <button aria-label="이전 화면" onClick={()=>step(-1)}><Icon name="prev"/></button>
+        <button aria-label="다음 화면" onClick={()=>step(1)}><Icon name="next"/></button>
+      </div>}
+      <div className="viewer-footer">
+        <a href={entry.originalHref} target="_blank" rel="noopener noreferrer" aria-label="원본 이미지 새 탭에서 열기">
+          <span>{entry.originalWidth}×{entry.originalHeight}px</span> 원본 열기 <Icon name="open"/>
+        </a>
+        <Downloads entry={entry}/>
+      </div>
+    </>}
+  </dialog>;
+}
+
+export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
+  const korail=project==='kiosk', name=korail?'다음역, 수원':'하루결';
+  const [manifest,setManifest]=useState<Manifest|null>(null);
+  const [error,setError]=useState('');
+  const [version,setVersion]=useState<number|'all'>('all');
+  const [kind,setKind]=useState<Kind>('submission');
+  const [viewer,setViewer]=useState<number|null>(null);
+  const [progress,setProgress]=useState<Progress|null>(null);
+  const [attempt,setAttempt]=useState(0);
+  const cancel=useRef(false), running=useRef(false);
+  useEffect(()=>{
+    const apply=()=>{
+      let theme='christmas';
+      try {
+        const t=localStorage.getItem('ax-hanbom:launcher-theme:v2');
+        if (t && ['system','light','dark','christmas'].includes(t)) theme=t;
+      } catch {}
+      document.documentElement.dataset.theme=theme;
+    };
+    apply();
+    window.addEventListener('storage',apply);
+    return ()=>window.removeEventListener('storage',apply);
+  },[]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setError('');
+    setManifest(null);
+    (async()=>{
+      try {
+        const r=await fetch('/screenshots/manifest.json',{cache:'no-store',signal:controller.signal});
+        if(!r.ok) throw Error('HTTP '+r.status);
+        const m:Manifest=await r.json();
+        if(!Array.isArray(m.entries) || !m.entries.every(validEntry) || !m.documentFit) throw Error('Invalid capture manifest');
+        if(!controller.signal.aborted) setManifest(m);
+      } catch {
+        if(!controller.signal.aborted) setError('이미지 목록을 불러오지 못했습니다. 다시 시도해 주세요.');
+      }
+    })();
+    return ()=>controller.abort();
+  },[attempt]);
+  useEffect(()=>()=>{cancel.current=true},[]);
+  const all=(manifest?.entries??[]).filter(e=>e.id===project);
+  const versions=[...new Set(all.map(e=>e.version))].sort((a,b)=>a-b);
+  const items=all.filter(e=>version==='all'||e.version===version);
+
+  async function downloadAll() {
+    if(running.current || !items.length) return;
+    cancel.current=false;
+    running.current=true;
+    let sent=0;
+    const total=items.length;
+    setProgress({sent,total,active:true,stopped:false});
+    try {
+      for (const entry of items) {
+        if(cancel.current) break;
+        const a=document.createElement('a');
+        a.href=fileHref(entry,kind);
+        a.download=fileName(entry,kind);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        sent++;
+        setProgress({sent,total,active:true,stopped:false});
+        if(sent<total) await new Promise(resolve=>setTimeout(resolve,450));
+      }
+    } finally {
+      running.current=false;
+      setProgress({sent,total,active:false,stopped:cancel.current});
+    }
+  }
+
+  return <>
+    <Head>
+      <title>{name} 이미지 쇼룸 | 한봄 디지털 발표회</title>
+      <meta name="description" content={name+'의 화면을 순서대로 감상하고 한글 문서용 또는 원본 PNG로 저장하세요.'}/>
+      <meta name="color-scheme" content="light dark"/>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable-gov-dynamic-subset.css"/>
+      <link rel="stylesheet" href="/assets/showroom.css?v=20261217"/>
+    </Head>
+    <main className="showroom" data-showroom={project}>
+      <header className="showroom-header">
+        <a className="showroom-back" href="/#projects"><Icon name="back"/>한봄 디지털 발표회</a>
+        <nav aria-label="이미지 쇼룸">
+          <a href="/showroom/kiosk" aria-current={korail?'page':undefined}>다음역, 수원</a>
+          <a href="/showroom/harugyeol" aria-current={!korail?'page':undefined}>하루결</a>
+        </nav>
+      </header>
+      <section className="showroom-intro">
+        <div className="showroom-landscape" aria-hidden="true"/>
+        <h1>{name} <span>이미지 쇼룸</span></h1>
+        <p>{korail ? '수원에서 동대구까지, 여정 선택부터 모의 발권까지의 네 장면입니다.' : '식단과 운동, 체중을 기록하는 하루결의 초기안과 개선안을 비교해 보세요.'}</p>
+        <div className="showroom-links">
+          <button aria-haspopup="dialog" disabled={!items.length} onClick={()=>setViewer(0)}><Icon name="play"/>첫 화면부터 보기</button>
+          <a href={korail?'/kiosk-01':'/harugyeol/'}>앱 체험하기<Icon name="open"/></a>
+        </div>
+      </section>
+      {error ? <section className="showroom-empty" role="alert">
+        <p>{error}</p><button onClick={()=>setAttempt(x=>x+1)}>다시 시도</button>
+      </section> : !manifest ? <p className="showroom-empty" role="status">이미지를 불러오는 중입니다.</p> : <>
+        <div className="showroom-tools">
+          {versions.length>1 ? <div className="showroom-tabs" role="group" aria-label="버전 선택">
+            {(['all',...versions] as const).map(v=>
+              <button key={v} aria-pressed={version===v} disabled={progress?.active} onClick={()=>{setVersion(v);setProgress(null)}}>
+                {v==='all'?'전체':v===0?'초기안 v0':v===1?'개선안 v1':'v'+v}
+              </button>)}
+          </div> : <strong>화면 순서</strong>}
+          <div className="showroom-batch">
+            <div className="showroom-filters" role="group" aria-label="다운로드 규격">
+              {(['submission','original'] as const).map(k=>
+                <button key={k} aria-pressed={kind===k} disabled={progress?.active} onClick={()=>{setKind(k);setProgress(null)}}>
+                  {k==='submission'?'문서용 PNG':'원본 PNG'}
+                </button>)}
+            </div>
+            <button className="showroom-all" onClick={downloadAll} disabled={progress?.active||!items.length}>
+              <Icon name="save"/>{progress?.active?'요청 중':'전체 다운로드 ('+items.length+')'}
+            </button>
+          </div>
+        </div>
+        <p className="showroom-meta" role="status">
+          {items.length}개 화면 · 문서용 최대 {manifest.documentFit.width}×{manifest.documentFit.height}px · 개별 PNG 저장
+        </p>
+        {progress && <div className="showroom-progress" role="status">
+          <span>{progress.stopped?'중단됨':progress.active?'파일 요청 중':'파일 다운로드 요청 완료'} · {progress.sent}/{progress.total}</span>
+          <progress max={progress.total} value={progress.sent}/>
+          {progress.active && <button onClick={()=>{cancel.current=true}}>중단</button>}
+          <small>브라우저에서 여러 파일 다운로드를 허용해야 할 수 있습니다. 실제 저장 여부는 다운로드 목록에서 확인하세요.</small>
+        </div>}
+        <section className="showroom-grid" aria-label="화면 이미지 목록">
+          {items.map((e,i)=><article key={e.key||e.filename} className="showroom-card">
+            <button className="showroom-preview" aria-haspopup="dialog"
+              aria-label={'v'+e.version+' '+nameOf(e)+' 크게 보기'} onClick={()=>setViewer(i)}>
+              <img src={e.originalHref} alt={nameOf(e)+' 화면'} width={e.originalWidth} height={e.originalHeight} loading={i<4?'eager':'lazy'} decoding="async"/>
+              <span><Icon name="expand"/></span>
+            </button>
+            <div className="showroom-caption">
+              <h2><span>{number(i+1)}</span>{nameOf(e)}</h2>
+              <small>v{e.version} · 문서용 {e.width}×{e.height}px</small>
+              <Downloads entry={e}/>
+            </div>
+          </article>)}
+        </section>
+        {!items.length && <p className="showroom-empty">이 버전의 이미지가 아직 없습니다.</p>}
+        <Viewer items={items} index={viewer} change={setViewer}/>
+        <footer className="showroom-footer">
+          <a href="/"><Icon name="back"/>발표회로 돌아가기</a>
+          <span>빌드 {manifest.commit?.slice(0,8)||'로컬'} · {new Date(manifest.generatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</span>
+        </footer>
+      </>}
+    </main>
+  </>;
 }

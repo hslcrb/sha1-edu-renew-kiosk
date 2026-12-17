@@ -1,4 +1,8 @@
-# edu-renew-kiosk
+# 한봄 디지털 발표회
+
+[바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md)
+
+졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 두 도메인에서 하루결의 기록은 브라우저에 각각 따로 저장됩니다.
 
 ## 다음역, 수원
 
@@ -79,7 +83,7 @@
 - [하루결 이미지 쇼룸](https://edu.kioskrenew.rhee.life/showroom/harugyeol): v0 4개, v1 6개.
 - [제출 HTML 목록](https://edu.kioskrenew.rhee.life/submission/manifest.json) · [자동 캡처 목록](https://edu.kioskrenew.rhee.life/screenshots/manifest.json).
 
-메인 카드의 HTML5 아이콘은 `학번_앱명_v버전.html` 파일을 다운로드합니다. 쇼룸에서는 원본 PNG와 한글 문서용 최대 336×264px PNG를 선택할 수 있고, 전체 다운로드는 선택된 버전의 PNG를 순차적으로 개별 요청합니다. ZIP은 생성하지 않습니다. 브라우저의 다중 자동 다운로드 허용이 필요할 수 있습니다.
+작품 카드의 HTML 버튼은 `학번_앱명_v버전.html` 파일을 다운로드합니다. 쇼룸에서는 원본 PNG와 한글 문서용 최대 336×264px PNG를 선택할 수 있고, 전체 다운로드는 선택된 버전의 PNG를 순차적으로 개별 요청합니다. ZIP은 생성하지 않습니다. 브라우저의 다중 자동 다운로드 허용이 필요할 수 있습니다.
 
 ### 화면 단위 자동 갱신
 

@@ -24,3 +24,9 @@ tmp/
 *.tmp
 *.log
 *.crdownload
+
+# Static export and local typecheck products
+out/
+next-env.d.ts
+*.tsbuildinfo
+*.blend1

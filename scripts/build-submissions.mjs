@@ -60,7 +60,7 @@ function transformSource(file,s){
   s=requireReplace(s,' <a href="/">시안 목록으로 돌아가기</a>','','Offline kiosk noscript');
  }
  if(file==='pages/harugyeol/index.tsx'){
-  s=requireReplace(s,'<a className="back" href="/">← AX 한봄 프로젝트</a>','<span className="back">AX 한봄 프로젝트 · 제출용</span>','Standalone landing label');
+  s=requireReplace(s,'<a className="back" href="/#projects">← 한봄 디지털 발표회</a>','<span className="back">한봄 디지털 발표회 · 제출용</span>','Standalone landing label');
   s=requireReplace(s,'href="/harugyeol/stage-1"','href="#stage-1"','Stage 1 link');
   s=requireReplace(s,'href="/harugyeol/stage-2"','href="#stage-2"','Stage 2 link');
  }

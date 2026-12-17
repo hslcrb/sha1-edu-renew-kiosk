@@ -1,102 +1,54 @@
-.iris-village {
-  --snow-depth: 0;
-  position: sticky;
-  bottom: 0;
-  z-index: 0;
-  flex: none;
-  width: 100%;
-  height: clamp(184px, 20vw, 340px);
-  pointer-events: none;
-  user-select: none;
+.winter-scenes,.heavens,.landscape,.scene-depth,.star-field,.vignette,.iris-village-snow{
+ position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;overflow:hidden
 }
-
-.iris-village-panorama {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+.winter-scenes{user-select:none;--snow-depth:0;color:#fff}
+.heavens{
+ background:radial-gradient(ellipse at 79% 48%,#dea2b55c,transparent 39%),
+ radial-gradient(ellipse at 8% 63%,#3c9cba77,transparent 44%),
+ linear-gradient(180deg,#070f23 0%,#142c51 24%,#355489 43%,#987991 53%,#ffc99a 64%,#263d59 88%)
 }
-
-.iris-village .iris-roof-snow {
-  opacity: var(--snow-depth);
-  stroke-width: calc(0.1px + 8px * var(--snow-depth));
+.star-field{opacity:.88;background:
+ radial-gradient(1.2px 1.2px at 23% 83%,#fff,transparent) 0 0/173px 121px,
+ radial-gradient(1px 1px at 71% 63%,#ffeed3,transparent) 0 0/97px 159px,
+ radial-gradient(1.4px 1.4px at 45% 31%,#ffefd4,transparent) 0 0/137px 191px,
+ radial-gradient(1px 1px at 56% 17%,#ccdcff,transparent) 0 0/53px 61px;
+ mask-image:linear-gradient(#fff, #ffffff85 45%,transparent 64%)}
+.heavens i{position:absolute;aspect-ratio:1;background:#fff3c9;clip-path:polygon(50% 0,58% 39%,95% 50%,58% 59%,50% 100%,41% 59%,5% 50%,41% 39%);animation:flicker 4s ease-in-out infinite alternate}
+.luna{position:absolute;right:17%;top:19%;width:clamp(48px,8.6vmin,130px);aspect-ratio:1;border-radius:50%;
+ background:linear-gradient(150deg,#fff2cb,#fffbdf 55%,#ffdda3);box-shadow:0 0 24px #fff3c68c,0 0 65px #fed5a066,0 0 135px 42px #ffb57430}
+.meteor{position:absolute;top:8%;left:28%;transform-origin:right;width:126px;height:1px;background:linear-gradient(90deg,transparent,#ffeede);animation:night-flight 14s linear infinite both;opacity:0}
+@keyframes night-flight{0%{opacity:0;transform:rotate(-28deg) translateX(0)}3%{opacity:1}10%,100%{opacity:0;transform:rotate(-28deg) translateX(-38vw)}}
+@keyframes flicker{from{opacity:.22;transform:scale(.65)}to{opacity:1;transform:scale(1.12)}}
+.landscape{--focus:63%}
+.landscape.hanok{--focus:40%}
+.landscape.ryokan{--focus:58%}
+.landscape.present{z-index:1;animation:reveal 1.1s ease both}
+.landscape.leaving{animation:curtain 1.1s ease forwards}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@keyframes curtain{0%,45%{opacity:1}100%{opacity:0}}
+.scene-poster,.iris-village{position:absolute;left:0;bottom:0;width:100%;height:max(40%,25vw);object-fit:cover;object-position:var(--focus) center}
+.scene-depth:not([data-ready]),.scene-depth[data-ready]+.scene-poster{visibility:hidden}
+.iris-village{height:max(38%,22vw);background:linear-gradient(transparent,#173547)}
+.iris-village-panorama{display:block;width:100%;height:100%;overflow:hidden}
+.iris-village .iris-roof-snow{opacity:var(--snow-depth);stroke-width:calc(.1px + 8px * var(--snow-depth))}
+.iris-village-drift{transform:translateY(calc(8px - 24px * var(--snow-depth)))}
+.iris-village-moon{display:none}
+.iris-village-snow{z-index:3;color:#fffcf4}
+.vignette{z-index:2;background:linear-gradient(0deg,#060f24ec,transparent 19%,transparent 90%,#03081935),radial-gradient(ellipse at center,transparent 50%,#000b251a)}
+.opening[data-paused=true] .heavens *{animation-play-state:paused}
+:root[data-theme=dark] .heavens{background:linear-gradient(#050911,#182945 40%,#6b7ca4 61%,#17294a 80%)}
+:root[data-theme=light] .heavens{background:linear-gradient(#8ab8dc,#bfdcf0 32%,#ffe7ce 59%,#d6edf3)}
+:root[data-theme=light] .star-field,:root[data-theme=light] .meteor{display:none}
+@media(prefers-color-scheme:light){
+ :root[data-theme=system] .heavens{background:linear-gradient(#8ab8dc,#bfdcf0 32%,#ffe7ce 59%,#d6edf3)}
 }
-
-.iris-village-drift {
-  transform: translateY(calc(8px - 24px * var(--snow-depth)));
-}
-
-.iris-village-moon { transform: translate(460px, 10px); }
-
-.iris-village-snow {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  color: var(--intro-ink);
-}
-
-:root[data-theme="christmas"] .launcher-shell { isolation: isolate; }
-:root[data-theme="christmas"] :is(.launcher-topbar, .launcher, .launcher-footer) { position: relative; z-index: 1; }
-:root[data-theme="christmas"] .launcher-footer button { background: var(--iris-page); }
-:root[data-theme="christmas"] .launcher-footer button:hover { background: var(--iris-surface); }
-
-
-@media (max-height: 560px) {
-  .iris-village { position: relative; }
-}
-
-@media (max-width: 640px) {
-  .iris-village-moon { transform: translate(-158px, 16px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .iris-village-snow { visibility: hidden; }
-}
-
-
-/* Continuous full-width village; no floating ornaments. */
-.iris-village{position:relative;width:100%;max-width:none;margin-top:auto}
-.iris-village-panorama{width:100%;height:100%;max-width:none;display:block}
-
-.winter-scenes {
-  position:relative;
-  margin-top:auto;
-  flex:none;
-  height:max(184px,25vw);
-  isolation:isolate;
-  pointer-events:none;
-  user-select:none;
-}
-
-.winter-sky,.winter-stage{position:fixed;inset:0;overflow:hidden}
-.winter-sky{
- background:radial-gradient(circle at 84% 17%,#fff7d8 0 1.5vmin,#ffe7aa33 1.6vmin,transparent 12vmin),
- linear-gradient(#081628,#18344a 70%,#b37a74);
-}
-.winter-sky::after{
- content:"";position:absolute;inset:0;
- background:radial-gradient(1px 1px at 25% 35%,#fff,transparent) 0 0/113px 87px,
- radial-gradient(1.4px 1.4px at 71% 63%,#ffeed3,transparent) 0 0/179px 157px;
-}
-.winter-stage{top:auto;height:max(242.88px,33vw);mask-image:linear-gradient(transparent,#000 24%)}
-.winter-view{position:absolute;inset:0;opacity:0;background:linear-gradient(#18344a,#203d57 32%,#da8c75 75%)}
-.winter-view>canvas,.winter-view>img,.winter-village>.iris-village{
- position:absolute;inset:auto 0 0;width:100%;height:max(184px,25vw);object-fit:cover;object-position:var(--focus) center
-}
-.winter-view>canvas:not([data-ready]),.winter-view>canvas[data-ready]+img{visibility:hidden}
-.winter-meadow{opacity:1;--focus:63%}
-.winter-ryokan{--focus:58%}
-.winter-hanok{--focus:40%}
-@media(prefers-reduced-motion:no-preference){
- .winter-ryokan{animation:season-inn 48s ease-in-out infinite}
- .winter-hanok{animation:season-home 48s ease-in-out infinite}
- .winter-village{animation:season-village 48s ease-in-out infinite}
-}
-@keyframes season-inn{0%,20.833%,55%,100%{opacity:0}25%,50%{opacity:1}}
-@keyframes season-home{0%,45.833%,80%,100%{opacity:0}50%,75%{opacity:1}}
-@keyframes season-village{0%,70.833%,100%{opacity:0}75%,95.833%{opacity:1}}
-:root[data-theme="christmas"] .launcher-footer{width:fit-content;margin-inline:auto;padding:5px 12px;border-radius:14px;background:#10271fea}
-
-:root[data-theme="christmas"]{scrollbar-gutter:stable!important}
+@media(max-aspect-ratio:1/1){.luna{right:11%;top:14%;width:10vw}.heavens{background:linear-gradient(#080e26,#192f55 30%,#435e91 51%,#eca988 65%,#273c5a 85%)}}
+@media(prefers-reduced-motion:reduce){.opening .landscape,.heavens *{animation:none!important}.landscape.leaving{visibility:hidden}.iris-village-snow{visibility:hidden}}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){.luna{right:12%;top:17%}}
+@media(max-aspect-ratio:1/1) and (min-width:621px){.luna{right:12%;top:12%;width:8vw}}
+@media(max-width:620px) and (min-aspect-ratio:3/4){.luna{top:13%;right:8%;width:7vw}}
+.star-field{transform:rotate(-11deg) scale(1.4);opacity:.78}
+@media(max-width:620px){.heavens i{display:none}.heavens i:is(:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(13)){display:block;max-width:8px}}
+.vignette{background:linear-gradient(0deg,#050f23f2,transparent 22%,transparent 90%,#03081935),radial-gradient(ellipse at center,transparent 45%,#000b2530)}
+.spark{position:absolute;z-index:4;width:11px;height:11px;background:#ffedb6;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:scatter 1s cubic-bezier(.15,.57,.24,.97) both}
+@keyframes scatter{0%{opacity:1;transform:translate(-5px,-5px) scale(.4)}45%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(96deg) scale(1.2)}}

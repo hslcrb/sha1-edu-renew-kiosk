@@ -25,7 +25,7 @@ function makeFlake() {
   };
 }
 
-export function VillageSnow({ sceneRef }: { sceneRef: RefObject<HTMLElement | null> }) {
+export function VillageSnow({ sceneRef, paused=false }: { paused?:boolean; sceneRef: RefObject<HTMLElement | null> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export function VillageSnow({ sceneRef }: { sceneRef: RefObject<HTMLElement | nu
       cancelAnimationFrame(frame);
       elapsed = Math.max(elapsed, savedSeconds(), reduced.matches ? stillSeconds : 0);
       updateDrifts();
-      if (document.hidden || reduced.matches) {
+      if (paused || document.hidden || reduced.matches) {
         pause();
         return;
       }
@@ -135,7 +135,7 @@ export function VillageSnow({ sceneRef }: { sceneRef: RefObject<HTMLElement | nu
       window.removeEventListener('pageshow', syncPlayback);
       scene.style.removeProperty('--snow-depth');
     };
-  }, [sceneRef]);
+  }, [sceneRef,paused]);
 
   return <canvas ref={canvasRef} className="iris-village-snow" aria-hidden="true" />;
 }
