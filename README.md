@@ -1,8 +1,8 @@
 # 한봄 디지털 발표회
 
-[바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md)
+[바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md) · [두 주소 연결 개발기](docs/development/2026-12-17-domain-compatibility.md)
 
-졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 두 도메인에서 하루결의 기록은 브라우저에 각각 따로 저장됩니다.
+졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-2?demo=1)를 이용하세요.
 
 ## 다음역, 수원
 
@@ -20,7 +20,7 @@
 - [하루결](https://edu.kioskrenew.rhee.life/harugyeol/): 1단계 4화면 및 2단계 6화면의 식단·운동·체중 기록 앱
 - [공통 프로젝트 선택](https://edu.kioskrenew.rhee.life/): GitHub 폴더 기반 동적 런처
 - [하루결 캡처 10장](docs/screens/README.md), [하루결 개발기](docs/development/2026-12-04-harugyeol.md), [동적 런처 개발기](docs/development/2026-12-04-dynamic-project-launcher.md), [통합 개발기](docs/development/2026-12-04-integration.md), [한글 URL 실험 개발기](docs/development/2026-12-04-korean-route.md)
-- 한글 별칭: [하루결](https://edu.kioskrenew.rhee.life/하루결) (정식 영문 주소로 자동 이동)
+- 한글 별칭 [한글 도메인에서 하루결 열기](https://한봄바이브코딩앱제작.rhee.life/하루결) · [기존 도메인에서 하루결 열기](https://edu.kioskrenew.rhee.life/하루결). 접속한 도메인을 유지하고 경로만 바꿉니다.
 
 ## 프로젝트 정보
 
@@ -33,10 +33,10 @@
 | 시작일 | 2026-12-03, 한국 시간 |
 | 첫안 | `pages/kiosk-01.tsx` |
 | 목록 화면 | `pages/index.tsx`, 프로젝트·제출용 HTML·쇼룸 연결 |
-| 배포 목표 | `edu.kioskrenew.rhee.life`, Cloudflare의 `main` 기반 자동 배포 |
+| 운영 주소 | `edu.kioskrenew.rhee.life`와 `한봄바이브코딩앱제작.rhee.life`, Cloudflare Pages의 `main` 기반 자동 배포 |
 | 미확인 | 학교 평가 기준·제출 조건, 실제 기기·화면, 현장 사용성 |
 
-현재 작업과 검증·배포 상태는 [첫안 개발기](docs/development/2026-12-03-first-prototype.md)에 기록합니다. 저장소 존재, 원격 커밋, 자동 배포, 사용자 도메인 연결은 각각 확인합니다.
+초기 프로토타입부터 운영 주소 연결까지의 변경과 검증 방법은 [개발기 목록](docs/development/)에서 확인할 수 있습니다.
 
 ## 화면과 실행
 

@@ -20,3 +20,24 @@ const item = {
 };
 fs.mkdirSync('out/r', {recursive:true});
 fs.writeFileSync('out/r/interactive-dots.json', JSON.stringify(item));
+
+// Serve a script-only document. No Next runtime, trackers or user data in URLs.
+const {build}=await import('esbuild');
+const {ORIGINS}=await import('../src/domains.mjs');
+fs.mkdirSync('out/hanbom-local',{recursive:true});
+const {outputFiles:[bridge]}=await build({
+  stdin:{contents:"import {servePartner} from './src/domain-link'; servePartner()",resolveDir:process.cwd()},
+  bundle:true,platform:'browser',format:'iife',target:'es2022',minify:true,write:false
+});
+const {createHash}=await import('node:crypto');
+const script='connect-'+createHash('sha256').update(bridge.contents).digest('hex').slice(0,12)+'.js';
+fs.writeFileSync('out/hanbom-local/'+script,bridge.contents);
+fs.writeFileSync('out/hanbom-local/index.html',
+  '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><title>한봄 주소 연결</title><script defer src="/hanbom-local/'+script+'"></script></html>');
+fs.appendFileSync('out/_headers',`
+/hanbom-local/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; script-src 'self'; frame-ancestors ${ORIGINS.join(' ')}
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+`);

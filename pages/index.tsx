@@ -3,6 +3,7 @@ import Head from 'next/head';
 import {submissionFor} from '../src/submissions.mjs';
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {catalogFromPaths,catalogFromTree,foregroundFor,encodePath} from '../src/catalog';
+import {connect,THEME as THEME_KEY,type Link} from '../src/domain-link';
 import {useMusicBox} from '../src/launcher/use-music-box';
 import {WinterScenes, scenes} from '../src/launcher/winter-scenes';
 
@@ -12,7 +13,6 @@ type Theme='system'|'light'|'dark'|'christmas';
 const REPO='https://github.com/hslcrb/sha1-edu-renew-kiosk';
 const API='https://api.github.com/repos/hslcrb/sha1-edu-renew-kiosk/git/trees/main?recursive=1';
 const CACHE='ax-hanbom:tsx-project-tree:v3';
-const THEME_KEY='ax-hanbom:launcher-theme:v2';
 const DEFAULT_THEME:Theme='christmas';
 const CARD_GAP=24;
 const CARD_MIN=345;
@@ -39,15 +39,17 @@ export default function Launcher(){
  const first=carousel?active*perPage:0;
  const visibleCount=carousel?Math.min(perPage,Math.max(0,projects.length-first)):projects.length;
  const cardWidth=carousel?`calc((100% - ${CARD_GAP*Math.max(0,Math.min(MAX_VISIBLE,visibleCount)-1)}px) / ${Math.max(1,Math.min(MAX_VISIBLE,visibleCount))})`:undefined;
+ const themeLink=useRef<Link|null>(null);
  const chooseTheme=useCallback((next:Theme)=>{
   setTheme(next);
   document.documentElement.dataset.theme=next;
-  try{localStorage.setItem(THEME_KEY,next);}catch{}
+  themeLink.current?.save(next);
  },[]);
  useEffect(()=>{
   const restore=()=>{let value:Theme=DEFAULT_THEME;try{value=safeTheme(localStorage.getItem(THEME_KEY));}catch{}setTheme(value);document.documentElement.dataset.theme=value;};
-  const sync=(event:StorageEvent)=>{if(event.key===THEME_KEY||event.key===null)restore();};
-  restore();window.addEventListener('storage',sync);window.addEventListener('pageshow',restore);return()=>{window.removeEventListener('storage',sync);window.removeEventListener('pageshow',restore);};
+  themeLink.current=connect(THEME_KEY,restore,()=>{});
+  const sync=(event:StorageEvent)=>{if(event.key===null||event.key===THEME_KEY&&event.newValue===null)restore()};
+  restore();window.addEventListener('storage',sync);window.addEventListener('pageshow',restore);return()=>{themeLink.current?.close();themeLink.current=null;window.removeEventListener('storage',sync);window.removeEventListener('pageshow',restore);};
  },[]);
  useEffect(()=>{let live=true;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5500);
   (async()=>{let cached:Project[]|null=null;

@@ -6,6 +6,7 @@ import {once} from 'node:events';
 import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import {DOCUMENT_FIT as fit} from '../src/capture-plan.mjs';
+import {ORIGINS} from '../src/domains.mjs';
 import {screenFingerprints} from './capture-fingerprints.mjs';
 import {kioskFixture} from './capture-kiosk-fixture.mjs';
 
@@ -16,7 +17,6 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hanbom-render-'));
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let browser,ws,server,session,id=0,logs='';
 const pending=new Map(),results=[];
-const previousOrigin='https://edu.kioskrenew.rhee.life';
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const commit=process.env.CF_PAGES_COMMIT_SHA||null;
 let fixtureHTML=null;
@@ -104,26 +104,33 @@ async function render(base,e){
   await capture(e,e.screen,e.index,mobile,ready);
  }else throw Error('No capture plan: '+e.bundle);
 }
-async function fetchBytes(href,limit){
- const url=new URL(href,previousOrigin);
- if(url.origin!==previousOrigin||!url.pathname.startsWith('/screenshots/'))throw Error('Invalid reuse path');
+async function fetchBytes(origin,href,limit){
+ const url=new URL(href,origin);
+ if(!ORIGINS.includes(origin)||url.protocol!=='https:'||url.origin!==origin||!url.pathname.startsWith('/screenshots/')||url.pathname!==href)throw Error('Invalid reuse path');
  const r=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('HTTP '+r.status+' '+href);
+ if(Number(r.headers.get('content-length'))>limit)throw Error('Asset too large '+href);
  const b=Buffer.from(await r.arrayBuffer());
  if(b.length>limit)throw Error('Asset too large '+href);
  return b;
 }
 async function previous(){
- try{
-  const p=JSON.parse((await fetchBytes('/screenshots/manifest.json',1024*1024)).toString('utf8'));
-  if(p.schema!==2||!Array.isArray(p.entries))return new Map();
-  return new Map(p.entries.map(x=>[x.key,x]));
- }catch(e){console.log('Previous capture cache unavailable: '+e.message);return new Map()}
+ if(force.has('all'))return null;
+ // Pin all PNG requests to the host that provided the validated manifest.
+ for(const origin of ORIGINS){
+  try{
+   const p=JSON.parse((await fetchBytes(origin,'/screenshots/manifest.json',1024*1024)).toString('utf8'));
+   if(p.schema!==2||!Array.isArray(p.entries))throw Error('Invalid manifest');
+   return {origin,entries:new Map(p.entries.map(x=>[x.key,x]))};
+  }catch(e){console.log('Previous capture cache unavailable at '+origin+': '+e.message)}
+ }
+ return null;
 }
-async function reuse(e,old){
+async function reuse(e,cache){
+ const old=cache?.entries.get(e.key);
  if(!old||old.fingerprint!==e.fingerprint||old.filename!==e.filename||old.href!==e.href||old.originalHref!==e.originalHref||force.has('all')||force.has(e.id)||force.has(e.id+':'+e.version)||force.has(e.key))return false;
  try{
-  const [small,raw]=await Promise.all([fetchBytes(e.href,4*1024*1024),fetchBytes(e.originalHref,20*1024*1024)]);
+  const [small,raw]=await Promise.all([fetchBytes(cache.origin,e.href,4*1024*1024),fetchBytes(cache.origin,e.originalHref,20*1024*1024)]);
   const a=pngCheck(small),b=pngCheck(raw);
   if(digest(small)!==old.sha256||digest(raw)!==old.originalSha256||a.width!==old.width||a.height!==old.height||b.width!==old.originalWidth||b.height!==old.originalHeight||a.width>fit.width||a.height>fit.height)throw Error('Cached capture failed integrity checks');
   fs.writeFileSync(path.join(dest,e.filename),small);fs.writeFileSync(path.join(dest,e.originalFilename),raw);
@@ -132,10 +139,10 @@ async function reuse(e,old){
 }
 try{
  fs.mkdirSync(dest,{recursive:true});
- const plan=screenFingerprints(),old=await previous(),changed=[];
+ const plan=screenFingerprints(),cache=await previous(),changed=[];
  // Bound concurrency: asset pairs are small, but avoid hammering the production host.
  for(let i=0;i<plan.length;i+=4){
-  const group=plan.slice(i,i+4),states=await Promise.all(group.map(e=>reuse(e,old.get(e.key))));
+  const group=plan.slice(i,i+4),states=await Promise.all(group.map(e=>reuse(e,cache)));
   for(const [j,e] of group.entries())if(!states[j])changed.push(e);
  }
  console.log('Capture plan: '+changed.length+' render, '+(plan.length-changed.length)+' reuse');

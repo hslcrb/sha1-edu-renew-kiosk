@@ -1,13 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
-type Entry =
-  | {id:string;kind:'meal';name:string;meal:string}
-  | {id:string;kind:'exercise';name:string;minutes:number}
-  | {id:string;kind:'weight';value:number};
-type Days = Record<string,{entries:Entry[]}>;
+import {MEALS,mergeDays,parseDays,type Entry,type Days} from './records';
+import {connect,type Link,type Status} from '../domain-link';
 type Props = {stage:1|2; otherHref?:string};
 const h = React.createElement;
-const MEALS=['아침','점심','저녁','간식'];
+
 const FOODS=['현미밥','샐러드','달걀','요거트','바나나'];
 const ACTIVITIES=['걷기 20분','스트레칭 10분','러닝 15분'];
 const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
@@ -124,21 +121,18 @@ function weightOnOrBefore(days:Days,date:string){
     if(last)return last.value;
   }
 }
-function validEntry(e:Entry){
-  if(!e||typeof e.id!=='string')return false;
-  if(e.kind==='weight')return Number.isFinite(e.value);
-  if(typeof e.name!=='string')return false;
-  return e.kind==='meal'?MEALS.includes(e.meal):e.kind==='exercise'&&Number.isFinite(e.minutes);
-}
 export default function HarugyeolApp({stage=2,otherHref}: Props){
-  const modern=stage===2,key='harugyeol-stage-'+stage;
+  const modern=stage===2,key=`harugyeol-stage-${stage}` as const;
   const [view,setView]=useState(modern?'home':'meal'),[demo,setDemo]=useState(false);
   const [days,setDays]=useState<Days>({}),[offset,setOffset]=useState(0);
   const [ready,setReady]=useState(false),[panel,setPanel]=useState('');
   const [meal,setMeal]=useState('아침'),[name,setName]=useState('');
   const [exercise,setExercise]=useState(''),[mins,setMins]=useState('20'),[weight,setWeight]=useState('');
-  const [message,setMessage]=useState(''),[undo,setUndo]=useState<{date:string;previous:Entry[]}|null>(null);
+  const [message,setMessage]=useState(''),[undo,setUndo]=useState<{date:string;added:string[];removed:Entry[]}|null>(null);
   const [saveError,setSaveError]=useState(false);
+  const [connection,setConnection]=useState<Status>('local');
+  const [retry,reconnect]=useState(0);
+  const link=useRef<Link|null>(null);
   useEffect(()=>{
     const q=new URLSearchParams(window.location.search);
     const screen=q.get('screen'),preview=q.get('demo')==='1';
@@ -154,9 +148,7 @@ export default function HarugyeolApp({stage=2,otherHref}: Props){
       if(screen==='meal'||screen==='food')setMeal('점심');
     }else{
       try{
-        const parsed=JSON.parse(localStorage.getItem(key)||'{}');
-        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||
-          !Object.values(parsed as Days).every(day=>Array.isArray(day?.entries)&&day.entries.every(validEntry)))throw Error();
+        const parsed=parseDays(localStorage.getItem(key)??'{}');
         setDays(parsed);
         if(screen==='weight'&&modern)setWeight(String(weightOnOrBefore(parsed,dateKey())??''));
       }catch{setSaveError(true)}
@@ -165,7 +157,25 @@ export default function HarugyeolApp({stage=2,otherHref}: Props){
   },[key,modern]);
   useEffect(()=>{
     if(!ready||demo||saveError)return;
-    try{localStorage.setItem(key,JSON.stringify(days))}catch{setSaveError(true)}
+    if(!otherHref?.startsWith('/'))return;
+    const store=connect(key,raw=>{
+      const received=parseDays(raw);
+      setDays(current=>{
+        const merged=mergeDays(current,received);
+        return JSON.stringify(current)===JSON.stringify(merged)?current:merged;
+      });
+    },state=>{
+      if(state==='error')setSaveError(true);
+      setConnection(state);
+    });
+    link.current=store;
+    return ()=>{store.close();link.current=null};
+  },[ready,demo,saveError,key,otherHref,retry]);
+  useEffect(()=>{
+    if(!ready||demo||saveError)return;
+    const value=JSON.stringify(days);
+    if(link.current)link.current.save(value);
+    else try{localStorage.setItem(key,value)}catch{setSaveError(true)}
   },[days,ready,key,demo,saveError]);
 
   const date=dateKey(offset),entries=entriesAt(days,date);
@@ -181,8 +191,10 @@ export default function HarugyeolApp({stage=2,otherHref}: Props){
   }
   function commit(next:Entry[],msg:string){
     if(!ready)return;
-    setUndo({date,previous:entries});
-    setDays(old=>({...old,[date]:{entries:next}}));
+    const added=next.filter(e=>!entries.some(x=>x.id===e.id));
+    const removed=entries.filter(e=>!next.some(x=>x.id===e.id));
+    setUndo({date,added:added.map(e=>e.id),removed});
+    setDays(old=>mergeDays(old,{[date]:{entries:added,removed:removed.map(e=>e.id)}}));
     setMessage(msg);
   }
   function addMeal(n:string){
@@ -221,7 +233,9 @@ export default function HarugyeolApp({stage=2,otherHref}: Props){
   }
   function revert(){
     if(!undo)return;
-    setDays(old=>({...old,[undo.date]:{entries:undo.previous}}));
+    // Invert only this operation, preserving later entries from the other address.
+    const restored=undo.removed.map(e=>({...e,id:uid()}));
+    setDays(old=>mergeDays(old,{[undo.date]:{entries:restored,removed:undo.added}}));
     setUndo(null);setMessage('기록을 되돌렸어요');
   }
   function go(v:string,keepUndo=false){
@@ -391,6 +405,11 @@ export default function HarugyeolApp({stage=2,otherHref}: Props){
     {nav}{dateNav}
     {saveError&&<p role="alert">기기 저장을 사용할 수 없어요. 새로고침하면 새 기록이 사라져요.</p>}
     <div className="contents" key={view}>{contents}</div>{foot}
+    {!demo&&!saveError&&connection!=='local'&&<p className="domain-state" role="status" data-connection={connection}>
+      {connection==='linked'?'이 브라우저에서 한글·영문 주소의 기록이 연결됐어요.':
+       connection==='pending'?'이 브라우저의 다른 한봄 주소와 연결 중이에요.':
+       <>현재 주소에만 저장 중이에요. <button type="button" onClick={()=>reconnect(n=>n+1)}>다시 연결</button></>}
+    </p>}
     <div className={message?'status':'sr'} role="status" aria-live="polite">{message}
       {undo&&<button onClick={revert}>실행 취소</button>}
       {message&&<button onClick={dismiss} aria-label="알림 닫기"><Icon name="close" size={18}/></button>}

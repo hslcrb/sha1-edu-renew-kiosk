@@ -69,7 +69,7 @@ export function screenFingerprints(read=defaultRead){
  // Actual bundled runtime and renderer settings affect every capture, not README or launcher.
  const global=hash([JSON.stringify(DOCUMENT_FIT),String(CAPTURE_REVISIONS.global),text('scripts/build-submissions.mjs'),text('scripts/capture-screens.mjs'),text('scripts/capture-fingerprints.mjs'),JSON.stringify({react:pkg.dependencies.react,reactDom:pkg.dependencies['react-dom'],esbuild:pkg.devDependencies.esbuild,chromium:pkg.devDependencies['@sparticuz/chromium'],typescript:pkg.devDependencies.typescript,postcss:pkg.devDependencies.postcss})]);
  const kioskShared=hash([...kcommon,read('src/kiosk/model.ts'),read('scripts/capture-kiosk-fixture.mjs'),read('site/assets/brand/koraillogo.svg'),read('site/assets/fonts/KORAIL2007.ttf'),read('out/assets/fonts/PretendardGOVVariable-1.3.9.woff2')]);
- const haruShared=hash([...hcommon.map(n=>n.getText(haru)),read('out/assets/fonts/PretendardGOVVariable-1.3.8.woff2')]);
+ const haruShared=hash([read('src/harugyeol/records.ts'),read('src/domain-link.ts'),read('src/domains.mjs'),...hcommon.map(n=>n.getText(haru)),read('out/assets/fonts/PretendardGOVVariable-1.3.8.woff2')]);
  return capturePlan().map(p=>{
   let specific,shared,scope;
   if(p.id==='kiosk'){

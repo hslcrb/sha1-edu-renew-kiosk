@@ -7,7 +7,7 @@ export default function HarugyeolLanding(){
       <title>하루결 | 한봄 바이브 코딩 앱 제작</title>
       <meta name="color-scheme" content="light dark"/>
       <meta name="theme-color" content="#0a6348"/>
-      <link rel="canonical" href="https://edu.kioskrenew.rhee.life/harugyeol/"/>
+      <link rel="canonical" href="/harugyeol/"/>
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable-gov-dynamic-subset.css"/>
       <link rel="stylesheet" href="/assets/harugyeol-landing.css?v=20261217-meadow"/>
     </Head>
@@ -32,7 +32,7 @@ export default function HarugyeolLanding(){
           <b aria-hidden="true">↗</b>
         </a>
       </nav>
-      <p className="foot">기록은 이 브라우저에 단계별로 따로 저장돼요.</p>
+      <p className="foot">이 브라우저에서 두 주소가 연결되면 같은 단계의 기록을 이어서 볼 수 있어요.</p>
     </main>
   </>;
 }

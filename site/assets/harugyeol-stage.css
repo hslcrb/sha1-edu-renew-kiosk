@@ -189,3 +189,6 @@ input::placeholder{color:var(--muted)}
   .status{border:1px solid #598c7b}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.domain-state{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.6}
+.domain-state button{font-weight:650;text-decoration:underline;text-underline-offset:4px;color:var(--active);padding-inline:8px}
+@media(max-width:580px){.domain-state{text-align:center}}

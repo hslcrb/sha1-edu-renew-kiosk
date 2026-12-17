@@ -2,7 +2,7 @@
 
 ## 현재 승인 범위
 
-2026-12-17 [겨울 디지털 발표회 결정](docs/decisions/0005-winter-exhibition.md)에 따라 Next.js 런처와 코레일, 하루결 두 단계, 쇼룸, Blender 배경 및 추가 주소 한봄바이브코딩앱제작.rhee.life를 포함한다. 정적 HTML은 초기 기록이며 현재 운영 화면은 pages/와 src/에서 수정한다.
+2026-12-17 [겨울 디지털 발표회 결정](docs/decisions/0005-winter-exhibition.md)에 따라 Next.js 런처와 코레일, 하루결 두 단계, 쇼룸, Blender 배경 및 추가 주소 한봄바이브코딩앱제작.rhee.life를 포함한다. [두 주소 연결 결정](docs/decisions/0006-domain-compatibility.md)에 따라 같은 브라우저에서 두 운영 주소의 테마와 같은 단계의 하루결 기록을 연결한다. 정적 HTML은 초기 기록이며 현재 운영 화면은 pages/와 src/에서 수정한다.
 
 현재 작업 저장소는 **`hslcrb/sha1-edu-renew-kiosk`, Public, `main`**이다. 2026-12-09 사용자 지시에 따라 이전 SHA-256 저장소 `hslcrb/edu-renew-kiosk`에는 후속 변경을 하지 않는다. 준비 단계 이후 사용자가 첫 정적 키오스크 구현과 Cloudflare 자동 배포를 명시했다. 현재 승인 범위는 다음과 같다.
 

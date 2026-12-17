@@ -10,11 +10,13 @@ const bytes=(file)=>fs.readFileSync(path.join(root,file));
 const data=(mime,buffer)=>'data:'+mime+';base64,'+buffer.toString('base64');
 const sha=(buffer)=>createHash('sha256').update(buffer).digest('hex');
 const out=path.join(root,'out','submission');
-const cdn='https://edu.kioskrenew.rhee.life';
-const cdnFontDir=path.join(root,'out','assets','fonts');
-fs.mkdirSync(cdnFontDir,{recursive:true});
+const fontDir=path.join(root,'out','assets','fonts');
+fs.mkdirSync(fontDir,{recursive:true});
 const logo=data('image/svg+xml',bytes('site/assets/brand/koraillogo.svg'));
-const korailFont=data('font/ttf',bytes('site/assets/fonts/KORAIL2007.ttf'));
+const korailFont={
+ family:'Korail2007',filename:'KORAIL2007.ttf',weight:'400',format:'truetype',
+ embedded:data('font/ttf',bytes('site/assets/fonts/KORAIL2007.ttf'))
+};
 function requireReplace(s,from,to,label){if(!s.includes(from))throw Error('Source changed: '+label);return s.replace(from,to)}
 // Download just the two version-pinned original WOFF2 assets at build time.
 const fontLicense=read('assets/fonts/Pretendard-OFL.txt');
@@ -35,8 +37,8 @@ async function font(version,expected,family){
    if(source.subarray(0,4).toString()!=='wOF2'||actual!==expected)throw Error('Font hash mismatch: '+actual);
    console.log('Verified Pretendard GOV '+version+' '+source.length+' bytes');
    const filename='PretendardGOVVariable-'+version+'.woff2';
-   fs.writeFileSync(path.join(cdnFontDir,filename),source);
-   return {css:'@font-face{font-family:"'+family+'";font-weight:45 920;font-style:normal;font-display:swap;src:url("'+cdn+'/assets/fonts/'+filename+'") format("woff2"),url("'+data('font/woff2',source)+'") format("woff2")}',license:fontLicense,hash:sha(source)};
+   fs.writeFileSync(path.join(fontDir,filename),source);
+   return {family,filename,weight:'45 920',format:'woff2',embedded:data('font/woff2',source)};
   }catch(error){failures.push(url+': '+String(error));}
  }
  throw Error('Unable to retrieve pinned font '+version+': '+failures.join('; '));
@@ -45,7 +47,8 @@ const [font138,font139]=await Promise.all([
  font('1.3.8','1a4cabd1b060bfd47e0ee1085101f109df4788e7','Pretendard GOV Variable'),
  font('1.3.9','39432c2b9c752fc342653742627026ad44904cae','Pretendard GOV')
 ]);
-const kioskCSS=requireReplace(read('site/assets/kiosk.css'),'url("fonts/KORAIL2007.ttf")','url("'+cdn+'/assets/fonts/KORAIL2007.ttf") format("truetype"),url("'+korailFont+'")','Korail TTF');
+// All font faces are installed together before the app mounts.
+const kioskCSS=read('site/assets/kiosk.css').replace(/@font-face\s*\{[^{}]*url\("fonts\/KORAIL2007\.ttf"\)[^{}]*\}/,'');
 const landingCSS=read('site/assets/harugyeol-landing.css');
 const stageCSS=read('site/assets/harugyeol-stage.css').replace(/@import\s+url\([^)]*\)\s*;/g,'');
 const reactLicense=read('node_modules/react/LICENSE');
@@ -55,12 +58,16 @@ function safeComment(text){return text.replace(/--/g,'- -')}
 const appLicense=read('LICENSE');
 
 function transformSource(file,s){
+ // Standalone metadata is generated below. Do not bundle the site's stylesheet links.
+ s=s.replace(/<Head>[\s\S]*?<\/Head>/g,'');
  if(file==='pages/kiosk-01.tsx'){
-  s=requireReplace(s,'src="/assets/brand/koraillogo.svg"','src={'+JSON.stringify(cdn+'/assets/brand/koraillogo.svg')+'} onError={event=>{if(!event.currentTarget.src.startsWith("data:"))event.currentTarget.src='+JSON.stringify(logo)+'}}','Korail logo');
+  const localIcon='document.querySelector(\'link[rel="icon"]\').href';
+  s=requireReplace(s,'src="/assets/brand/koraillogo.svg"','src={/^https?:$/.test(location.protocol)?"/assets/brand/koraillogo.svg":'+localIcon+'} onError={event=>{if(!event.currentTarget.src.startsWith("data:"))event.currentTarget.src='+localIcon+'}}','Korail logo');
   s=requireReplace(s,' <a href="/">시안 목록으로 돌아가기</a>','','Offline kiosk noscript');
  }
  if(file==='pages/harugyeol/index.tsx'){
   s=requireReplace(s,'<a className="back" href="/#projects">← 한봄 디지털 발표회</a>','<span className="back">한봄 디지털 발표회 · 제출용</span>','Standalone landing label');
+  s=requireReplace(s,'이 브라우저에서 두 주소가 연결되면 같은 단계의 기록을 이어서 볼 수 있어요.','제출 파일의 기록은 이 브라우저에 단계별로 따로 저장돼요.','Standalone storage note');
   s=requireReplace(s,'href="/harugyeol/stage-1"','href="#stage-1"','Stage 1 link');
   s=requireReplace(s,'href="/harugyeol/stage-2"','href="#stage-2"','Stage 2 link');
  }
@@ -107,21 +114,64 @@ async function bundle(name,contents){
  return result.outputFiles[0].text;
 }
 function escapeScript(code){return code.replace(/<\/script/gi,'<\\/script')}
-function html({name,title,css,js,bodyClass='',icon='',fontInfo,notes='',landing=false,initialRoute='home'}){
- const credits=safeComment([appLicense,reactLicense,domLicense,schedulerLicense,fontInfo.license,notes].join('\n\n'));
+// This pure function runs in both the build check and the standalone file.
+// A file URL must never resolve /assets/ against the user's filesystem root.
+function fontCSS(protocol,faces){
+ const web=protocol==='https:'||protocol==='http:';
+ return faces.map(({family,weight,filename,format,embedded})=>{
+  const relative=web?'url("/assets/fonts/'+filename+'") format("'+format+'"),':'';
+  return '@font-face{font-family:"'+family+'";font-weight:'+weight+';font-style:normal;font-display:swap;src:'+relative+'url("'+embedded+'") format("'+format+'")}';
+ }).join('\n');
+}
+function fontScript(faces){
+ for(const protocol of ['file:','https:','http:']){
+  const css=fontCSS(protocol,faces);
+  for(const face of faces){
+   const local='url("/assets/fonts/'+face.filename+'")';
+   if(!css.includes(face.embedded)||css.includes(local)!==(protocol!=='file:'))throw Error('Invalid font sources: '+protocol+' '+face.filename);
+  }
+ }
+ const code='document.getElementById("fonts").textContent=('+fontCSS.toString()+')(location.protocol,'+JSON.stringify(faces)+');';
+ return '<style id="fonts"></style><script>'+escapeScript(code)+'</script>';
+}
+const policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+function html({name,title,css,js,bodyClass='',icon='',faces,notes='',landing=false,initialRoute='home'}){
+ const credits=safeComment([appLicense,reactLicense,domLicense,schedulerLicense,fontLicense,notes].join('\n\n'));
  const stylesheet=landing?'<style id="landing-css">'+css[0]+'</style><style id="stage-css" media="not all">'+css[1]+'</style>':'<style>'+css+'</style>';
  const favicon=icon?'<link rel="icon" type="image/svg+xml" href="'+icon+'">':'<link rel="icon" href="data:,">';
- return '<!doctype html>\n<html lang="ko" data-project="'+name+'">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="color-scheme" content="light dark">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: https://edu.kioskrenew.rhee.life; font-src data: https://edu.kioskrenew.rhee.life; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">\n<title>'+title+'</title>\n'+favicon+'\n<style>'+fontInfo.css+'\n#root{display:contents}</style>\n'+stylesheet+'\n<!--\n'+credits+'\n-->\n</head>\n<body class="'+bodyClass+'" data-initial-route="'+initialRoute+'"><div id="root"></div><noscript>이 체험을 이용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>\n<script>'+escapeScript(js)+'</script>\n</body>\n</html>\n';
+ return `<!doctype html>
+<html lang="ko" data-project="${name}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<title>${title}</title>
+${favicon}
+${fontScript(faces)}
+<style>#root{display:contents}</style>
+${stylesheet}
+<!--
+${credits}
+-->
+</head>
+<body class="${bodyClass}" data-initial-route="${initialRoute}"><div id="root"></div><noscript>이 체험을 이용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+<script>${escapeScript(js)}</script>
+</body>
+</html>
+`;
 }
-const kiosk=html({name:'korail',title:'한눈에 고르는 승차권 | 다음역, 수원',css:kioskCSS,js:await bundle('korail',kioskEntry),bodyClass:'kiosk-page',icon:logo,fontInfo:font139,notes:'코레일 로고 및 서체: 기존 사용자 제공 원본 자산. 권리자는 한국철도공사 및 원본 표시 권리자이며 MIT/OFL 적용 대상이 아니다. 독립적인 학교 과제용 모의 체험이다. 재배포 조건은 원본 권리자의 안내를 따른다.'});
-const haru=html({name:'harugyeol',title:'하루결 | AX 한봄',css:[landingCSS,stageCSS],js:await bundle('harugyeol',haruEntry),fontInfo:font138,landing:true});
+const kiosk=html({name:'korail',title:'한눈에 고르는 승차권 | 다음역, 수원',css:kioskCSS,js:await bundle('korail',kioskEntry),bodyClass:'kiosk-page',icon:logo,faces:[font139,korailFont],notes:'코레일 로고 및 서체: 기존 사용자 제공 원본 자산. 권리자는 한국철도공사 및 원본 표시 권리자이며 MIT/OFL 적용 대상이 아니다. 독립적인 학교 과제용 모의 체험이다. 재배포 조건은 원본 권리자의 안내를 따른다.'});
+const haru=html({name:'harugyeol',title:'하루결 | AX 한봄',css:[landingCSS,stageCSS],js:await bundle('harugyeol',haruEntry),faces:[font138],landing:true});
 function verify(name,content){
  if(!content.startsWith('<!doctype html>')||!content.includes('Content-Security-Policy'))throw Error('Invalid HTML '+name);
  if(/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel=["']stylesheet["']|@import\s+url\(/i.test(content))throw Error('External script or stylesheet found: '+name);
- for(const match of content.matchAll(/url\(["']?(https?:\/\/[^"')\s]+|\/assets\/[^"')\s]+|\.\.?\/[^"')\s]+)/gi)){
-  if(!match[1].startsWith(cdn+'/assets/'))throw Error('Unexpected remote resource: '+match[1]);
+ // Fonts come from fontScript. A stray static CSS URL would also run on file:.
+ for(const [,css] of content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)){
+  if(/url\(\s*["']?(?!["']?data:)/i.test(css))throw Error('Unexpected standalone CSS resource: '+name);
  }
- if(!content.includes('data:font/woff2;base64,')||!content.includes('connect-src \'none\''))throw Error('Offline resources missing: '+name);
+ if(!content.includes('data:font/woff2;base64,')||!content.includes(policy))throw Error('Offline resources missing: '+name);
+ if(content.includes('data-project="korail"')&&(!content.includes('data:font/ttf;base64,')||!content.includes('data:image/svg+xml;base64,')))throw Error('Offline Korail assets missing: '+name);
  const n=Buffer.byteLength(content);if(n>24*1024*1024)throw Error('Pages asset too large: '+name);
  return {file:name,bytes:n,sha256:sha(Buffer.from(content))};
 }
@@ -137,4 +187,4 @@ for(const entry of submissionEntries()){
 }
 const report=[...outputs].map(([file,content])=>{const result=verify(file,content);fs.writeFileSync(path.join(out,file),content,'utf8');return result});
 fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(submissionEntries().map(({id,version,filename,href})=>({id,version,filename,href})),null,2)+'\n');
-console.log('Verified standalone submission HTML (inline JS/CSS, own-CDN fonts with offline fallback): '+JSON.stringify(report));
+console.log('Verified standalone submission HTML (inline JS/CSS, same-origin web and fully embedded file assets): '+JSON.stringify(report));

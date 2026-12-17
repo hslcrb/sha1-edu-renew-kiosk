@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import {connect,THEME} from '../domain-link';
 import {useEffect, useRef, useState} from 'react';
 
 type Entry = {
@@ -120,14 +121,14 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
     const apply=()=>{
       let theme='christmas';
       try {
-        const t=localStorage.getItem('ax-hanbom:launcher-theme:v2');
+        const t=localStorage.getItem(THEME);
         if (t && ['system','light','dark','christmas'].includes(t)) theme=t;
       } catch {}
       document.documentElement.dataset.theme=theme;
     };
     apply();
-    window.addEventListener('storage',apply);
-    return ()=>window.removeEventListener('storage',apply);
+    const link=connect(THEME,apply,()=>{});
+    return ()=>link.close();
   },[]);
   useEffect(()=>{
     const controller=new AbortController();
