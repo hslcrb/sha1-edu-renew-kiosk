@@ -10,6 +10,7 @@ import {ORIGINS} from '../src/domains.mjs';
 import {submissionEntries} from '../src/submissions.mjs';
 
 const live=process.argv.includes('--live');
+const useNode=process.argv.includes('--node-fetch');
 const executablePath=process.env.CHROME_BIN||await binary.executablePath();
 const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
 const csp=fs.readFileSync('out/_headers','utf8').match(/Content-Security-Policy: (.+)/)[1];
@@ -35,6 +36,17 @@ try {
     }
     if(!ORIGINS.includes(url.origin))return route.abort();
     if(offline&&url.pathname.startsWith('/hanbom-local/'))return route.abort();
+    // On managed networks Node may have the HTTPS proxy and trusted CA
+    // configured while the disposable Chromium installation does not.
+    if(live&&useNode){
+      try{
+        const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000)});
+        const headers=Object.fromEntries(res.headers);
+        // fetch returns the decompressed body. Never replay set-cookie.
+        for(const key of ['content-length','content-encoding','transfer-encoding','set-cookie'])delete headers[key];
+        return route.fulfill({status:res.status,headers,body:Buffer.from(await res.arrayBuffer())});
+      }catch(e){errors.push(url.pathname+' '+e.message);return route.abort()}
+    }
     if(live)return route.continue();
     const pathname=decodeURIComponent(url.pathname);
     const rel=pathname.endsWith('/')?pathname+'index.html':path.extname(pathname)?pathname:pathname+'.html';

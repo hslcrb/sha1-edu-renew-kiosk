@@ -15,7 +15,7 @@ import {kioskFixture} from './capture-kiosk-fixture.mjs';
 const out=path.resolve('out'),dest=path.join(out,'screenshots');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hanbom-render-'));
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-let browser,ws,server,session,id=0,logs='';
+let browser,browserClosed,ws,server,session,id=0,logs='';
 const pending=new Map(),results=[];
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const commit=process.env.CF_PAGES_COMMIT_SHA||null;
@@ -38,6 +38,7 @@ async function launch(){
  let bin=[process.env.CHROME_BIN,'chromium','chromium-browser','google-chrome','google-chrome-stable'].filter(Boolean).find(x=>spawnSync(x,['--version'],{stdio:'ignore',timeout:3000}).status===0),extra=[];
  if(!bin){const mod=await import('@sparticuz/chromium');const chromium=mod.default||mod;bin=await chromium.executablePath();extra=(chromium.args||[]).filter(a=>!/^--(?:single-process|headless|remote-debugging-port|user-data-dir)(?:=|$)/.test(a))}
  browser=spawn(bin,[...extra,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+path.join(tmp,'profile'),'about:blank'],{stdio:['ignore','pipe','pipe']});
+ browserClosed=once(browser,'close').catch(()=>{});
  for(const s of [browser.stdout,browser.stderr])s.on('data',x=>{logs=(logs+x.toString()).slice(-24000)});
  const url=await until(()=>logs.match(/DevTools listening on (ws:\/\/[^\s]+)/)?.[1],'Chromium startup',30000);
  ws=new WebSocket(url);await once(ws,'open');
@@ -160,8 +161,17 @@ try{
  console.log('Verified '+entries.length+' original + document-fit PNG pairs. '+JSON.stringify(summary));
 }catch(e){console.error(e,logs.slice(-4000));process.exitCode=1}
 finally{
+ // Let Chromium flush its profile and close inherited streams before removal.
+ if(browser){
+  if(ws?.readyState===WebSocket.OPEN)void cdp('Browser.close',{},false).catch(()=>{});
+  else browser.kill();
+  await Promise.race([browserClosed,pause(3000)]);
+  if(browser.exitCode===null&&browser.signalCode===null){
+   browser.kill('SIGKILL');
+   await Promise.race([browserClosed,pause(2000)]);
+  }
+ }
  if(ws)ws.close();for(const p of pending.values())clearTimeout(p.timer);
- if(browser){browser.kill();await Promise.race([once(browser,'exit'),pause(1500)]).catch(()=>{});if(browser.exitCode===null)browser.kill('SIGKILL')}
  if(server)await new Promise(resolve=>server.close(resolve));
- fs.rmSync(tmp,{recursive:true,force:true});
+ fs.rmSync(tmp,{recursive:true,force:true,maxRetries:6,retryDelay:150});
 }
