@@ -1,6 +1,6 @@
 # 한봄 디지털 발표회
 
-[바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md) · [두 주소 연결 개발기](docs/development/2026-12-17-domain-compatibility.md)
+[바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작업일지](https://한봄바이브코딩앱제작.rhee.life/journal/) · [문서 자료실](https://한봄바이브코딩앱제작.rhee.life/docs/) · [개발기 합본 PDF](https://한봄바이브코딩앱제작.rhee.life/journal/hanbom-journal.pdf) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md) · [두 주소 연결 개발기](docs/development/2026-12-17-domain-compatibility.md)
 
 졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-2?demo=1)를 이용하세요.
 
@@ -47,6 +47,15 @@
 현재 운영 소스는 Next.js TSX입니다. Node.js 22 이상에서 `npm install` 후 `npm run dev`를 사용합니다. `npm run build`는 정적 export, 제출 HTML, 조건부 PNG 생성까지 실행합니다. 최종 출력은 `out/`입니다.
 
 배포 시에는 공개 출력 디렉터리 안에서 HTML·폰트·로고·색상 자산 경로가 모두 해석되는지 확인합니다. GitHub Actions는 사용하지 않습니다.
+
+## 작업일지와 문서 자동 출판
+
+- [작업일지](https://edu.kioskrenew.rhee.life/journal/)는 날짜와 주제별로 개발기를 모읍니다. 제목과 본문 검색, 글별 목차와 Git 변경 이력, 글자 크기 조절, 인쇄와 [합본 PDF](https://edu.kioskrenew.rhee.life/journal/hanbom-journal.pdf)를 지원합니다.
+- [문서 자료실](https://edu.kioskrenew.rhee.life/docs/)은 기획, 설계 결정, 브랜드, 검증, 운영 문서를 모읍니다. 두 주소에서 `/작업일지`, `/개발기`, `/문서`로도 들어갈 수 있습니다.
+- 새 원고는 `docs/development/YYYY-MM-DD-slug.md`에 추가합니다. 첫 줄의 `#`은 제목, `##`와 `###`는 목차가 됩니다. 공개할 그림은 `docs/images/`에 두고 상대 경로로 연결합니다. 직접 소개글을 쓸 때만 `src/documents/summaries.json`에 파일명에서 확장자를 뺀 키를 추가합니다.
+- `npm ci` 후 `npm run build`를 실행하면 원고 검증, 이력·검색 색인 생성, Next.js 정적 페이지와 기존 앱 제출물 빌드, 링크·해시 대조, PDF 출력을 진행합니다. 중간 파일은 `.tmp/documents/`, 최종 결과는 `out/`에 생깁니다. 문서만 수정했을 때도 앱 캡처는 검증 후 재사용할 수 있습니다.
+- `npm run test:docs`는 문서 형식·공개 범위·Git 이력을, 빌드 뒤 `node scripts/test-document-reader.mjs --all`은 Chromium에서 검색·탐색·모바일 폭을 확인합니다. `main` 반영 후 Cloudflare Pages가 빌드와 배포를 담당합니다. 배포한 커밋에서 `npm run check:docs`를 실행하면 두 도메인의 문서와 PDF를 비교합니다.
+- [출판 자동화 개발기](docs/development/2026-12-17-automatic-journal.md) · [공개 범위와 결정](docs/decisions/0007-document-publishing.md)
 
 ## 문서
 

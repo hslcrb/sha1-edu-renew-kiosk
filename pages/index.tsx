@@ -1,3 +1,4 @@
+import {Emblem} from '../src/launcher/emblem';
 import {InteractiveDots} from '../src/components/ui/interactive-dots';
 import Head from 'next/head';
 import {submissionFor} from '../src/submissions.mjs';
@@ -121,7 +122,7 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 두 앱, 다음역, 수원과 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217-journal"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
@@ -131,6 +132,9 @@ export default function Launcher(){
     <header className="mast">
       <a className="wordmark" href="#top"><Emblem/>한봄 디지털 발표회</a>
       <nav aria-label="발표회 설정">
+       <a className="journal-link" href="/journal/" aria-label="작업일지" title="작업일지">
+         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Z M12 6v14"/></svg><span>작업일지</span>
+       </a>
        <button className="tool" type="button" onClick={music.toggle} aria-pressed={music.playing} aria-label={soundLabel} title={soundLabel} disabled={music.unavailable}>
         <Icon name={music.playing?'sound':'mute'}/>
        </button>
@@ -194,7 +198,7 @@ export default function Launcher(){
       {!projects.length&&<p>현재 공개된 프로젝트가 없습니다.</p>}
     </nav>
     <footer className="colophon">
-      <span role="status">{status}</span><a href="#top">풍경으로 돌아가기 <Icon name="up"/></a>
+      <span role="status">{status}</span><div className="paper-links"><a href="/journal/">작업일지</a><a href="/docs/">문서 자료실</a></div><a href="#top">풍경으로 돌아가기 <Icon name="up"/></a>
     </footer>
    </main>
   </div>
@@ -231,13 +235,6 @@ function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
     </div>
    </div>
  </article>;
-}
-
-function Emblem(){
- return <svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-  <circle cx="20" cy="20" r="18" strokeDasharray="1.7 2"/>
-  <path d="M6 26l9-11 6 8 4-5 9 10M10 29h20M12 19h6M24 8q0 6-5 6 5 0 5 5 0-5 5-5-5 0-5-6Z" strokeLinejoin="round"/>
- </svg>;
 }
 
 const paths={

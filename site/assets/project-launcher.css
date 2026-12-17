@@ -142,3 +142,12 @@
  .print img{transition:scale .55s cubic-bezier(.2,.8,.2,1)}
  .print:hover img{scale:1.05}
 }
+
+.journal-link,.paper-links{display:inline-flex;gap:9px;align-items:center}
+.journal-link{justify-content:center;font-weight:620;font-size:15px;margin-right:14px;min-height:42px}
+.journal-link:hover{color:#ffe2ae}
+.opening[data-watch=true] .journal-link{visibility:hidden}
+.paper-links{gap:22px}
+@media(max-width:760px){.journal-link{margin-right:0;width:38px}.journal-link span{display:none}}
+@media(max-width:480px){.colophon .paper-links{order:-1;width:100%}.colophon{row-gap:2px}}
+@media(max-width:370px){.mast .wordmark{font-size:13px;gap:4px}.mast .wordmark svg{width:22px}.mast .tool,.mast .github,.mast .journal-link{width:32px}}
