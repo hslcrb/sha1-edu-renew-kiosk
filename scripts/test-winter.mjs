@@ -34,3 +34,42 @@ for(const {frames,path,style,color} of show.shots){
   assert(frames.at(-1)[3]>frames[0][3]);
 }
 console.log('new-year',gate.length/12,'triangles, 32 animated shells');
+
+function checkModel(file, required, triangles){
+  const raw=fs.readFileSync('site/assets/'+file+'.glb');
+  assert.equal(raw.subarray(0,4).toString(),'glTF');
+  assert.equal(raw.readUInt32LE(8),raw.length);
+  const gltf=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
+  for(const name of required) assert(gltf.nodes.some(node=>node.name===name),name);
+  const count=gltf.meshes.flatMap(mesh=>mesh.primitives)
+    .reduce((sum,p)=>sum+gltf.accessors[p.indices].count/3,0);
+  assert.equal(count,triangles);
+  assert(gltf.buffers.every(buffer=>!buffer.uri));
+  console.log(file,count,'triangles');
+}
+checkModel('winter/hanbom',['CampusRoof','MetalworkRoof','CrestGold','Sign'],284558);
+checkModel('brand/clinic',['Barobom'],41652);
+const {outputFiles:[cameraBundle]}=await build({
+  stdin:{contents:`export {rooftopPose} from './src/launcher/rooftop-camera';
+     export {PerspectiveCamera,Vector3} from 'three';`,resolveDir:process.cwd()},
+  bundle:true,format:'esm',write:false,minify:true,
+});
+const {rooftopPose,PerspectiveCamera,Vector3}=await import('data:text/javascript;base64,'+Buffer.from(cameraBundle.contents).toString('base64'));
+for(const aspect of [390/844,768/1024,1,16/9,2.4]){
+  const camera=new PerspectiveCamera(54,aspect,.12,980);
+  const prev=new Vector3();
+  for(let i=0;i<=200;i++){
+    const t=i/10;
+    rooftopPose(camera,t);
+    assert(camera.projectionMatrix.elements.every(Number.isFinite));
+    if(i)assert(prev.distanceTo(camera.position)<1.1,'camera jump at '+t);
+    if(t<=2.5)for(const x of [27.17,35.87]){
+      const sign=new Vector3(x,20.75,.54).project(camera);
+      assert(Math.max(Math.abs(sign.x),Math.abs(sign.y))<1,'missing sign at '+[aspect,t]);
+    }
+    if(camera.position.z<.24)assert(camera.position.y>22.06,'crossed railing');
+    if(t>=16)assert(camera.getWorldDirection(new Vector3()).z>.92);
+    prev.copy(camera.position);
+  }
+}
+console.log('Five camera aspect ratios, initial sign, rail clearance and field direction passed.');
