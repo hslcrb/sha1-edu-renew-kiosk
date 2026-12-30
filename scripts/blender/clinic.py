@@ -1,27 +1,12 @@
-"""blender -b -P scripts/blender/clinic.py. Render the original hospital maquette."""
+"""blender -b -P scripts/blender/clinic.py. Export the original hospital as one vertex-lit GLB."""
 from pathlib import Path
-from math import pi
+from math import pi, sqrt, sin, cos
 import bpy as b
+import bmesh
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 b.ops.wm.read_factory_settings(use_empty=True)
-s = b.context.scene
-s.render.engine = 'CYCLES'
-s.cycles.use_denoising = False
-s.cycles.samples = 22
-s.cycles.max_bounces = 4
-s.render.resolution_x = 1200
-s.render.resolution_y = 1000
-s.render.resolution_percentage = 100
-s.render.film_transparent = True
-s.render.image_settings.file_format = 'WEBP'
-s.render.image_settings.color_mode = 'RGBA'
-s.render.image_settings.quality = 94
-s.render.filepath = str(Path.cwd()/'site/assets/brand/clinic.webp')
-s.world = b.data.worlds.new('Skylight')
-s.world.color = (.73,.86,1)
-s.view_settings.view_transform = 'AgX'
-s.view_settings.look = 'AgX - Medium High Contrast'
 mats = {}
 for name,color in dict(white=(.96,1,1),ice=(.53,.81,.95),teal=(.009,.45,.46),
                        deep=(.02,.115,.235),glass=(.06,.47,.69),mint=(.025,.68,.48),
@@ -37,7 +22,7 @@ for name,color in dict(white=(.96,1,1),ice=(.53,.81,.95),teal=(.009,.45,.46),
 
 def block(m,x,y,z,w,d,h,r=.045,ball=False):
     if ball:
-        b.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=(x,y,z))
+        b.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, location=(x,y,z))
     else:
         b.ops.mesh.primitive_cube_add(location=(x,y,z))
     o = b.context.object
@@ -47,9 +32,17 @@ def block(m,x,y,z,w,d,h,r=.045,ball=False):
     if ball:
         b.ops.object.shade_smooth()
     else:
+        # Give large surfaces enough vertices to catch shadows from the trees and canopy.
+        if sorted((w,d,h))[-2] > .6 and max(w,d,h) > 1.2:
+            bm=bmesh.new()
+            bm.from_mesh(o.data)
+            cuts=15 if m=='road' else min(7, int(max(w,d,h)*1.75))
+            bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=cuts, use_grid_fill=True)
+            bm.to_mesh(o.data)
+            bm.free()
         bevel = o.modifiers.new('Round','BEVEL')
         bevel.width = r
-        bevel.segments = 6
+        bevel.segments = 3 if r > .045 else 2
         o.modifiers.new('Flat','WEIGHTED_NORMAL')
     return o
 
@@ -105,16 +98,50 @@ for x in (.85,2.28):
         block('ice',x,y-.108,.446,.276,.071,.276,.04,True)
 for y in (-2.29,-1.71):
     block('warm',1.53,y,1.507,.25,.33,.19,.08)
-for p,size,power in [((-5,-6,10),7,1050),((4,3,9),5,890)]:
-    b.ops.object.light_add(type='AREA',location=p)
-    o=b.context.object
-    o.rotation_euler=(Vector((0,0,1))-o.location).to_track_quat('-Z','Y').to_euler()
-    o.data.energy=power
-    o.data.shape='DISK'
-    o.data.size=size
-b.ops.object.camera_add(location=(8,-15,10.1))
-s.camera=b.context.object
-s.camera.data.type='ORTHO'
-s.camera.data.ortho_scale=11.55
-s.camera.rotation_euler=(Vector((0,0,1.69))-s.camera.location).to_track_quat('-Z','Y').to_euler()
-b.ops.render.render(write_still=True)
+# Bake soft directional light and local occlusion in Blender. One vertex-colour
+# primitive fits in the offline HTML and also needs just one draw call online.
+b.ops.object.select_all(action='SELECT')
+b.ops.object.convert(target='MESH')
+b.ops.object.join()
+obj=b.context.object
+obj.name='Barobom'
+b.ops.object.transform_apply(location=True, rotation=True, scale=True)
+mesh=obj.data
+tree=BVHTree.FromObject(obj,b.context.evaluated_depsgraph_get())
+positions=[v.co.copy() for v in mesh.vertices]
+normals=[Vector() for _ in positions]
+pigments=[None for _ in positions]
+for face in mesh.polygons:
+    base=mesh.materials[face.material_index].node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value
+    for idx in face.vertices:
+        normals[idx]+=face.normal * face.area ** .5
+        pigments[idx]=base[:3]
+rays=[]
+for i in range(48):
+    z=(i+.5)/24-1
+    x,y=cos(i*2.39996323)*sqrt(1-z*z),sin(i*2.39996323)*sqrt(1-z*z)
+    rays.append(Vector((x,y,z)))
+key=Vector((-.5,-.75,1.12)).normalized()
+rim=Vector((.55,.65,.95)).normalized()
+color=mesh.color_attributes.new(name='Daylight', type='BYTE_COLOR', domain='POINT')
+for i,point in enumerate(positions):
+    n=normals[i].normalized()
+    ray_start=point+n*.006
+    occluded=0
+    for ray in rays:
+        incidence=n.dot(ray)
+        if incidence<=0: continue
+        distance=tree.ray_cast(ray_start,ray,1.15)[3]
+        if distance is not None:
+            occluded+=incidence*(1-distance/1.15)
+    ambient=1-.65*min(1,occluded/12)
+    sun=.52*max(0,key.dot(n))+.28*max(0,rim.dot(n))
+    light=[.44+.06*n.z+sun, .565+.075*n.z+sun, .675+.09*n.z+sun*.94]
+    color.data[i].color=(*[min(1,ambient*c*l) for c,l in zip(pigments[i],light)],1)
+mesh.materials.clear()
+mesh.color_attributes.active_color=color
+b.ops.export_scene.gltf(
+    filepath=str(Path.cwd()/'site/assets/brand/clinic.glb'),
+    export_format='GLB', export_materials='NONE', export_texcoords=False,
+    export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True,
+    export_normals=False, export_animations=False, use_selection=True)
