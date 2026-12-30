@@ -41,6 +41,8 @@ export function available(v: Visit, now: number, saved?: Visit) {
     if (index < 0 || startTime(v) <= now || v.day >= plus(today(now), 28)) return false;
     if (parts.weekday === '일' || (parts.weekday === '토' && index > 4)) return false;
     if (saved && saved.day === v.day && saved.time === v.time && saved.doctor === v.doctor) return false;
+    // A shared clinic block (e.g. rounds) can occupy both doctors at once.
+    if ((index + parts.day + v.dept * 2) % 7 < 3) return false;
     return (index + parts.day + v.dept * 3 + v.doctor * 2) % 4 !== 0;
 }
 

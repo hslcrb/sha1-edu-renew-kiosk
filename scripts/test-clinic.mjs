@@ -5,6 +5,8 @@ const {outputFiles:[bundle]} = await build({
     entryPoints:['src/clinic/schedule.ts'], format:'esm', write:false
 });
 const {today,plus,earliest,available,valid} = await import('data:text/javascript;base64,'+Buffer.from(bundle.contents).toString('base64'));
+const example=Date.parse('2026-12-30T09:04:00+09:00');
+assert.deepEqual([0,1,2,3].map(dept=>earliest(example,dept).time),['09:30','09:30','11:30','10:30']);
 const late = Date.parse('2026-12-31T16:59:00+09:00');
 assert.equal(today(Date.parse('2026-12-31T15:00Z')), '2027-01-01');
 assert.equal(plus('2028-02-28',1),'2028-02-29');
