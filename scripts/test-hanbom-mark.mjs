@@ -15,6 +15,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||awai
 try{
   const page=await browser.newPage({reducedMotion:'reduce'});
   page.setDefaultTimeout(7000);
+  // Loading the entire 3D hero may take longer than a single UI action.
+  page.setDefaultNavigationTimeout(30000);
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
     const key=decodeURIComponent(url.pathname);
