@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -46,8 +47,15 @@ function checkModel(file, required, triangles){
   assert.equal(count,triangles);
   assert(gltf.buffers.every(buffer=>!buffer.uri));
   console.log(file,count,'triangles');
+  return gltf;
 }
-checkModel('winter/hanbom',['CampusRoof','MetalworkRoof','CrestGold','Sign'],284558);
+const school=checkModel('winter/hanbom',['CampusRoof','MetalworkRoof','HanbomInk','HanbomIvory','HanbomEdge'],285948);
+assert.equal(school.asset.extras.logo_sha256,createHash('sha256').update(fs.readFileSync('assets/brand/hanbomgo.svg')).digest('hex'));
+const ink=school.nodes.find(n=>n.name==='HanbomInk');
+const extents=school.accessors[school.meshes[ink.mesh].primitives[0].attributes.POSITION];
+for(const [corner,xyz] of [['min',[25.05,19.88,.527]],['max',[35.87588,21.48,.534]]]){
+  for(let i=0;i<3;i++)assert(Math.abs(extents[corner][i]-xyz[i])<.0001,'plaque moved');
+}
 checkModel('brand/clinic',['Barobom'],41652);
 const {outputFiles:[cameraBundle]}=await build({
   stdin:{contents:`export {rooftopPose} from './src/launcher/rooftop-camera';

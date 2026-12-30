@@ -2,8 +2,9 @@
 
 Fetch the *binary* public/campus.glb from the revision below, then run
     python3 scripts/blender/hanbom.py path/to/public/campus.glb
-from the repository root. Requires NumPy. Reuse the Blender export directly to
-retain the original placement, extruded Korean type, crest, railing and UVs.
+from the repository root. Dependencies are listed in hanbom_sign.py.
+Reuse the Blender export directly, replacing the front sign with the school
+artwork while preserving its original placement, dimensions and extrusion.
 Coordinates are metres in glTF convention (+Y up, school field towards +Z).
 """
 import argparse
@@ -14,11 +15,20 @@ from pathlib import Path
 import struct
 
 import numpy as np
+from hanbom_sign import triangles as logo_triangles
 
 COMMIT = "353b7679811dfee6699b493932501705386cb3a6"
 SOURCE = f"https://github.com/hslcrb/thehanbom/blob/{COMMIT}/public/campus.glb"
 DIGEST = "0377d31f86d4c3b084ee1f393ee7acf8180435a011fc9eef5a4c5f7da140106d"
 TARGET = Path("site/assets/winter/hanbom.glb")
+LOGO = Path("assets/brand/hanbomgo.svg")
+# Linear values of the supplied #a62052 ink, porcelain and red lacquer sides.
+LOGO_COLORS = {
+    "HanbomInk": [.381326, .014444, .084376],
+    "HanbomIvory": [.98, .97, .94],
+    "HanbomEdge": [.21, .008, .042],
+}
+
 
 # Original small cladding textures are copied verbatim. Approximate the surface
 # colour of the large road, pavement and brick photos well below the dolly path.
@@ -30,8 +40,8 @@ METALS = {"Stainless", "Frame", "Zinc", "Satin", "Metal", "Copper", "GateSteel",
 # Linear emission for MeshStandardMaterial. Keep the midnight sky's reflection
 # cool in unlit panes, reserving warm light for a handful of occupied rooms.
 LIGHTS = {
-    "Sign": [.96, .049, .094], "CrestIvory": [.91, .8, .67],
-    "CrestGold": [.8, .43, .12], "Clock": [.42, .33, .21],
+    "HanbomInk": [.81, .031, .147], "HanbomIvory": [.68, .61, .57],
+    "NorthLettering": [.91, .8, .67], "Clock": [.42, .33, .21],
     "Amber": [.88, .47, .17], "Honey": [.33, .14, .047],
     "Ice": [.14, .26, .45], "NightGlass": [.009, .021, .047],
 }
@@ -51,19 +61,8 @@ def groups(obj, material, corners):
             if mask.any():
                 yield label, mask
         return
-    if obj == "Sign":
-        # Back and extrusion walls remain red lacquer. Only the forward face
-        # glows, so the thick 3D lettering reads clearly as we pass overhead.
-        front = corners[:, :, 2].min(axis=1) > .50
-        yield "Sign", front
-        yield "Campus", ~front
-        return
-    if obj.startswith("Cylinder") and material == "Red":
-        name = "Sign"
-    elif obj == "North lettering" or (obj.startswith("Cylinder") and material == "White"):
-        name = "CrestIvory"
-    elif obj.startswith("Cylinder") and material == "Gold":
-        name = "CrestGold"
+    if obj == "North lettering":
+        name = "NorthLettering"
     elif obj.startswith("Cylinder") and material == "Ivory":
         name = "Clock"
     elif material == "ThresholdDiffuser":
@@ -104,7 +103,13 @@ def extract(raw):
         return np.frombuffer(view(record["bufferView"]), dtype).reshape(record["count"], -1)
 
     batches, images = defaultdict(list), {}
+    # The source plaque consists of 14 cylinder parts and an integrated
+    # shield on the Hanbom mesh. The neighbouring clock is Cylinder.014+.
+    omit = {"Sign", "Cylinder", *(f"Cylinder.{i:03d}" for i in range(1, 14))}
+    removed = 0
     for node in source["nodes"]:
+        if node["name"] in omit:
+            continue
         for part in source["meshes"][node["mesh"]]["primitives"]:
             attr = part["attributes"]
             material = source["materials"][part["material"]]
@@ -112,6 +117,12 @@ def extract(raw):
             pbr = material.get("pbrMetallicRoughness", {})
             position = transform(read(attr["POSITION"]), node)
             triangles = read(part["indices"]).reshape(-1, 3)
+            if node["name"] == "Hanbom" and name in {"Metal", "Red", "White", "Pole"}:
+                pts = position[triangles]
+                on_plaque = ((pts.min(axis=1) > [25.049, 19.879, .349]).all(axis=1) &
+                             (pts.max(axis=1) < [26.291, 21.481, .535]).all(axis=1))
+                removed += int(on_plaque.sum())
+                triangles = triangles[~on_plaque]
             tint = TINT.get(name, pbr.get("baseColorFactor", [1, 1, 1])[:3])
             rgb = np.broadcast_to(np.array(tint, dtype="<f4"), position.shape)
             if "COLOR_0" in attr:
@@ -125,6 +136,12 @@ def extract(raw):
             vertices = np.column_stack(columns)
             for label, mask in groups(node["name"], name, position[triangles]):
                 batches[label].append(vertices[triangles[mask].ravel()])
+    if removed != 140:
+        raise ValueError("Unexpected front shield geometry")
+    for name, faces in logo_triangles(LOGO).items():
+        xyz = np.asarray(faces, dtype="<f4").reshape(-1, 3)
+        rgb = np.broadcast_to(np.asarray(LOGO_COLORS[name], dtype="<f4"), xyz.shape)
+        batches[name].append(np.column_stack((xyz, rgb)))
     return batches, images
 
 
@@ -146,7 +163,8 @@ def sections(name, rows):
 
 def package(batches, images):
     asset = {"version": "2.0", "generator": "scripts/blender/hanbom.py",
-             "extras": {"source": SOURCE, "sha256": DIGEST}}
+             "extras": {"source": SOURCE, "sha256": DIGEST, "logo": LOGO.as_posix(),
+                        "logo_sha256": hashlib.sha256(LOGO.read_bytes()).hexdigest()}}
     doc = dict(asset=asset, scene=0, nodes=[], meshes=[], accessors=[], bufferViews=[],
                materials=[], textures=[], images=[])
     data = bytearray()
