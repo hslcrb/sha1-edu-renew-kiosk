@@ -7,7 +7,8 @@ const changed=(file,from,to)=>{
  const next=screenFingerprints(p=>p===file?Buffer.from(source.replace(from,to)):fs.readFileSync(p));
  return next.filter((p,i)=>p.fingerprint!==base[i].fingerprint).map(p=>p.key);
 };
-assert.equal(base.length,26);
+assert.equal(base.length,36);
+assert.equal(base.filter(p=>p.id==='clinic').length,10);
 const experience=base.filter(p=>p.bundle==='experience');
 assert.equal(experience.length,12);
 for(const version of [2,3]){

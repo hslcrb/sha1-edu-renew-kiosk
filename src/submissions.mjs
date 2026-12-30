@@ -1,6 +1,14 @@
 // Single source of truth for submission identity, revision and initial route.
 export const STUDENT_NUMBER = '30213';
 export const SUBMISSION_PROJECTS = {
+  clinic: {
+    appName: '병원진료예약앱',
+    defaultVersion: 1,
+    variants: [
+      { version: 0, stagePath: 'clinic/first.html', initialRoute: 'welcome', bundle: 'clinic', title:'초기안' },
+      { version: 1, stagePath: 'clinic/index.html', initialRoute: 'welcome', bundle: 'clinic', title:'디자인 개선' }
+    ]
+  },
   kiosk: {
     appName: '키오스크기차발매기',
     defaultVersion: 0,

@@ -6,7 +6,8 @@ assert.throws(()=>submissionFilename('bad','앱',0));
 assert.throws(()=>submissionFilename('30213','../앱',0));
 assert.throws(()=>submissionFilename('30213','앱',-1));
 const entries=submissionEntries();
-assert.equal(entries.length,5);
+assert.equal(entries.length,7);
+assert.equal(submissionFor('clinic','clinic/index.html').version,1);
 assert.deepEqual(entries.filter(e=>e.id==='harugyeol').map(e=>e.version),[0,1,2,3]);
 for(const v of [2,3]){
  const entry=submissionFor('harugyeol','harugyeol/stage-'+(v+1)+'.html');

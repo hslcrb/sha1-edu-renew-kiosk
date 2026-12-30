@@ -2,6 +2,8 @@ import {submissionEntries} from './submissions.mjs';
 export const DOCUMENT_FIT=Object.freeze({width:336,height:264});
 const journalScreens=Object.freeze(['home','meal','food','exercise','weight','history']);
 export const CAPTURE_SCREENS=Object.freeze({
+ 'clinic:0':['welcome','slots','review','booked'],
+ 'clinic:1':['welcome','slots','review','booked','change','cancel'],
  kiosk:['configure','options','review','complete'],
  'harugyeol:0':['meal','exercise','weight','history'],
  'harugyeol:1':journalScreens,

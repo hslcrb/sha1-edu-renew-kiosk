@@ -196,6 +196,18 @@ fs.mkdirSync(out,{recursive:true});
 const outputs = new Map([['harugyeol.html',haru]]);
 const bundles={korail:kiosk,harugyeol:haru};
 for(const entry of submissionEntries()){
+ if(entry.bundle==='clinic'){
+  const art=data('image/webp',bytes('site/assets/brand/clinic.webp'));
+  const css=read('site/assets/clinic.css').replace(/@font-face\s*\{[^{}]*\}/gi,'');
+  const js=await bundle('clinic-v'+entry.version,`
+    import {createRoot} from 'react-dom/client';
+    import Clinic from './src/clinic/app';
+    createRoot(document.getElementById('root')).render(<Clinic version={${entry.version}} artwork={${JSON.stringify(art)}} offline/>);
+  `);
+  const notes=read('node_modules/lucide-react/LICENSE')+'\nGSAP Standard License https://gsap.com/standard-license/';
+  outputs.set(entry.filename,html({name:'clinic',title:'바로봄 | '+entry.title,css,js,faces:[font139],initialRoute:entry.initialRoute,notes}));
+  continue;
+ }
  if(entry.bundle==='experience'){
   outputs.set(entry.filename,await experienceFile(entry));
   continue;

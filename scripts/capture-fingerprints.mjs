@@ -85,10 +85,10 @@ export function screenFingerprints(read=defaultRead){
    const a=kobj.properties.find(a=>a.name?.getText(kiosk).replace(/['"]/g,'')===p.screen);
    if(!c||!a)throw Error('Missing kiosk screen '+p.screen);
    specific=[c.getText(kiosk),a.getText(kiosk)];shared=kioskShared;scope=cssFor(text('site/assets/kiosk.css'),p.screen,p.version,true,[...kcommon,...specific].join('\n'));
-  }else if(p.bundle==='experience'){
+  }else if(p.bundle==='experience'||p.bundle==='clinic'){
    // Include the actual per-edition bundle to catch indirect helper changes.
    if(!bundles.has(p.submissionFilename))bundles.set(p.submissionFilename,hash([read('out/submission/'+p.submissionFilename)]));
-   shared=experienceShared;specific=[p.initialRoute,bundles.get(p.submissionFilename)];scope=[];
+   shared=p.bundle==='clinic'?'clinic':experienceShared;specific=[p.initialRoute,bundles.get(p.submissionFilename)];scope=[];
   }else{
    const selected=select(expr,p.screen,p.version!==0);
    specific=[selected.getText(haru),...localClosure([...hcommon,selected]),read('pages/'+p.stagePath.replace(/\.html$/,'.tsx'))];shared=haruShared;scope=cssFor(text('site/assets/harugyeol-stage.css'),p.screen,p.version,false,[...hcommon.map(n=>n.getText(haru)),...specific].join('\n'));

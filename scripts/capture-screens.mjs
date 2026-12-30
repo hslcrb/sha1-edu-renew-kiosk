@@ -98,6 +98,13 @@ async function render(base,e){
   await navigate(base+'/__capture/kiosk.html?capture='+encodeURIComponent(e.screen),kiosk,ready);
   await fonts(['Pretendard GOV','Korail2007']);
   await capture(e,e.screen,e.index,kiosk,ready);
+ }else if(e.id==='clinic'){
+  const viewport={width:1120,height:834};
+  const ready='!!document.querySelector(".clinic-app[data-ready=true][data-demo=true][data-screen='+e.screen+']")';
+  await navigate('about:blank',viewport,'true');
+  await navigate(base+e.submissionHref+'#demo=1&screen='+e.screen,viewport,ready);
+  await fonts(['Pretendard GOV']);
+  await capture(e,e.screen,e.index,viewport,ready);
  }else if(e.id==='harugyeol'){
   const ready='!!document.querySelector(".shell[data-ready=true][data-demo=true][data-screen='+e.screen+']")';
   // A hash-only navigation can leave the previous editor mounted. Boot every
