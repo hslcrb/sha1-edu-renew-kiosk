@@ -44,3 +44,9 @@
 ## 나눔명조
 
 발표회와 쇼룸 제목에는 @fontsource/nanum-myeongjo 5.3.1의 700 굵기를 사용한다. NHN Corporation, FONTRIX의 저작권과 [SIL Open Font License 1.1](site/assets/fonts/NanumMyeongjo-OFL.txt)을 유지한다. 출력 파일에도 같은 라이선스를 포함한다.
+
+## 바로봄과 새해 특별전
+
+- 바로봄의 화면 전환에 [GSAP 3.15.1](https://gsap.com/standard-license/)을 사용한다. 진료 선택과 달력, 위치 아이콘은 [Lucide React 1.96.0](https://lucide.dev/license)을 사용하며 제출 HTML 안에 패키지의 라이선스를 보존한다.
+- 전시회 작품 카드의 점 무늬는 기존 [InteractiveDots](src/components/ui/interactive-dots.tsx)를 사용한다. 출처는 [21st.dev의 Dots Pattern](https://21st.dev/@uilayout.contact/components/dots-pattern)이다.
+- [RHWP 0.9.3](https://github.com/edwardkim/rhwp)은 보고서 편집과 검수에 사용한 도구다. 병원과 구급차, 수문과 불꽃 궤적은 이 저장소의 Blender 제작 코드로 만들었다.

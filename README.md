@@ -2,7 +2,22 @@
 
 [바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작업일지](https://한봄바이브코딩앱제작.rhee.life/journal/) · [문서 자료실](https://한봄바이브코딩앱제작.rhee.life/docs/) · [개발기 합본 PDF](https://한봄바이브코딩앱제작.rhee.life/journal/hanbom-journal.pdf) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md) · [두 주소 연결 개발기](docs/development/2026-12-17-domain-compatibility.md)
 
-졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 앱 두 개를 소개합니다. 야간열차를 따라 겨울 풍경을 둘러보고 승차권 키오스크와 하루결을 직접 체험할 수 있습니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-4?demo=1)를 이용하세요.
+졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 세 작품을 소개합니다. 일곱 수문 위에 펼쳐지는 2027 새해 불꽃을 보고 바로봄, 승차권 키오스크, 하루결을 직접 체험할 수 있습니다. 다음 풍경을 누르면 설원 열차를 만납니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-4?demo=1)를 이용하세요.
+
+## 12월 30일 새해 특별전과 바로봄
+
+[병원 예약 체험](https://edu.kioskrenew.rhee.life/clinic/) · [초기안](https://edu.kioskrenew.rhee.life/clinic/first) · [이미지 쇼룸 10장](https://edu.kioskrenew.rhee.life/showroom/clinic?version=all) · [한글 보고서와 인쇄본, 제출용 HTML 두 개](docs/report/20261230병원진료예약/) · [바로봄 개발기](docs/development/2026-12-30-clinic.md) · [새해 불꽃 개발기](docs/development/2026-12-30-winter-fireworks.md) · [Blender 원본](art/blender/new-year.blend)
+
+바로봄은 가상의 한봄병원에서 진료 일정을 잡고 바꾸는 모의 예약 앱입니다. 한국 시각으로 가장 빠른 시간부터 찾습니다. 예약은 현재 브라우저의 해당 주소와 버전에 한 건씩 저장됩니다. 실제 병원에 예약을 보내지 않습니다. 내려받은 달력 파일은 일정 변경 시 직접 수정해야 합니다.
+
+```sh
+npm ci
+npm run build
+node scripts/test-winter.mjs
+node scripts/test-fireworks.mjs
+node scripts/test-clinic.mjs
+node scripts/test-clinic-ux.mjs docs/report/20261230병원진료예약
+```
 
 ## 12월 17일 하루결 제출본
 
@@ -22,6 +37,7 @@
 
 ## AX 한봄 공통 프로젝트
 
+- [바로봄](https://edu.kioskrenew.rhee.life/clinic/)에서 모의 병원 예약과 변경을 체험합니다.
 - [다음역, 수원](https://edu.kioskrenew.rhee.life/kiosk-01.html): 코레일 키오스크
 - [하루결](https://edu.kioskrenew.rhee.life/harugyeol/): 초기안부터 완성본까지 네 버전의 식단·운동·체중 기록 앱
 - [공통 프로젝트 선택](https://edu.kioskrenew.rhee.life/): GitHub 폴더 기반 동적 런처
