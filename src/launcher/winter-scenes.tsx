@@ -100,10 +100,11 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
     },{signal});
     canvas.addEventListener('webglcontextrestored',()=>restore(v=>v+1),{signal});
     redraw.current=start;
-    (name==='new-year'?prepareNewYear(canvas,signal,show=>{
-      backup=simpleShow(simple.current,show);
+    if(name==='new-year'){
+      backup=simpleShow(simple.current,signal);
       resize();
-    }):prepareScene(canvas,name,signal)).then(draw=>{
+    }
+    (name==='new-year'?prepareNewYear(canvas,signal):prepareScene(canvas,name,signal)).then(draw=>{
       if(!signal.aborted){render=draw;resize()}
     }).catch(err=>{if(!signal.aborted)console.warn('Winter scene fallback',err)});
     return ()=>{

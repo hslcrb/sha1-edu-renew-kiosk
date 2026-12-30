@@ -125,7 +125,7 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 바로봄, 다음역, 수원, 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="preload" href="/assets/winter/new-year.json" as="fetch" crossOrigin="anonymous"/>
+   <link rel="preload" href="/assets/winter/new-year-base.webp" as="image"/>
    <link rel="preload" href="/assets/winter/new-year.glb" as="fetch" crossOrigin="anonymous"/>
    <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-model"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>

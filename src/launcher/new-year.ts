@@ -1,5 +1,6 @@
 import type {Shot} from './diorama';
 import {landscapeData} from './winter-glb';
+import trajectories from '../../site/assets/winter/new-year.json';
 
 type Path = number[][];
 type Shell = {start:number; style:string; color:number; path:Path; frames:Path};
@@ -8,6 +9,9 @@ type Show = {
     colors:Path; vectors:Record<string,Path>; arc:Path;
 };
 
+// Package the Blender keyframes with the player. The only optional download
+// for motion is the detailed landscape, and its failure cannot stop the clock.
+const show:Show = trajectories;
 const projection = `
 uniform vec3 eye;
 uniform vec2 lens, tilt;
@@ -138,21 +142,36 @@ void main(){
 
 // Project the Blender trajectories with a fixed camera while the GLB loads,
 // or when the machine cannot maintain real-time WebGL rendering.
-export function simpleShow(canvas:HTMLCanvasElement, show:Show) {
+export function simpleShow(canvas:HTMLCanvasElement, signal:AbortSignal) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const taps:{shell:Shell; start:number; x:number; y:number}[]=[];
+    let clock=0;
+    const hero=canvas.closest('section');
+    hero.addEventListener('click',event=>{
+        if(hero.dataset.paused==='true'||(event.target as Element).closest('a,button'))return;
+        const b=canvas.getBoundingClientRect();
+        if(!b.width || !b.height)return;
+        const x=(event.clientX-b.left)/b.width,y=(event.clientY-b.top)/b.height;
+        if(y>=.64)return;
+        taps.push({shell:show.shots[Math.floor(clock*9)%show.shots.length],start:clock,x,y});
+        if(taps.length>3)taps.shift();
+    },{signal});
     return ({time}:Shot) => {
+        clock=time;
         const w = canvas.width, h = canvas.height;
         const scale = Math.min(h,w*.75);
         ctx.clearRect(0,0,w,h);
         ctx.globalCompositeOperation = 'lighter';
-        for (const s of show.shots) {
-            const age = (time - s.start + show.seconds) % show.seconds;
+        const portrait = w<h;
+        function burst(s:Shell,age:number,tap?:typeof taps[number]){
             const frame = Math.floor(age * show.fps);
-            if (frame >= s.frames.length) continue;
+            if (frame < 0 || frame >= s.frames.length) return;
             const [x,y,z,r] = s.frames[frame];
-            const cx = w * (.5 + .6*x/(y+38));
-            const cy = h * ((w<h?.52:.34) + (21-z)/63);
+            const [ox,,oz] = s.frames[0];
+            const cx = tap ? tap.x*w+(x-ox)*scale/(y+38) : w*(.5+.6*x/(y+38));
+            const cy = tap ? tap.y*h+(oz-z)*scale/(y+38)
+                : (portrait ? h*.182+(21-z)*scale/57 : h*(.34+(21-z)/63));
             const [red,green,blue] = show.colors[s.color];
             const color = [red,green,blue].map(v=>Math.round(v*255));
             const glow = ctx.createRadialGradient(cx,cy,0,cx,cy,scale*.24);
@@ -162,48 +181,44 @@ export function simpleShow(canvas:HTMLCanvasElement, show:Show) {
             ctx.fillStyle = glow;
             ctx.fillRect(cx-scale*.25,cy-scale*.25,scale*.5,scale*.5);
             const tail = s.frames[Math.max(0,frame-9)];
+            const inner = s.frames[Math.max(0,frame-3)];
             ctx.strokeStyle = 'rgba('+color+',.76)';
             ctx.fillStyle = '#ffefc4';
             ctx.lineWidth = Math.max(.7,scale*.0013);
             ctx.beginPath();
             for (const [dx,dy,dz] of show.vectors[s.style]) {
-                const size = scale / (38+y+dy*r);
+                const size = scale * (tap ? .68 : 1) / (38+y+dy*r);
                 const u = cx+dx*r*size,v = cy-dz*r*size;
                 ctx.moveTo(cx+dx*tail[3]*size,cy-(dz*tail[3]+tail[2]-z)*size);
                 ctx.lineTo(u,v);
                 ctx.fillRect(u-1,v-1,1.8,1.8);
+                ctx.fillRect(cx+dx*inner[3]*size,cy-(dz*inner[3]+inner[2]-z)*size,1,1);
             }
             ctx.stroke();
         }
+        for(const s of show.shots) burst(s,(time-s.start+show.seconds)%show.seconds);
+        for(const tap of taps) burst(tap.shell,time-tap.start,tap);
     };
 }
 
-export async function prepareNewYear(canvas:HTMLCanvasElement,signal:AbortSignal,
-        preview?:(show:Show)=>void){
-    async function load<T>(extension:string,parse:(response:Response)=>Promise<T>):Promise<T>{
+export async function prepareNewYear(canvas:HTMLCanvasElement,signal:AbortSignal){
+    async function loadWorld(){
         for(let attempt=0; ; attempt++){
             try {
-                const res=await fetch('/assets/winter/new-year.'+extension,{
+                signal.throwIfAborted();
+                const res=await fetch('/assets/winter/new-year.glb',{
                     signal:AbortSignal.any?AbortSignal.any([signal,AbortSignal.timeout(12000)]):signal,
                     cache:attempt?'reload':'default'
                 });
-                if(!res.ok)throw Error('Missing new year '+extension);
-                return await parse(res);
+                if(!res.ok)throw Error('Missing new year landscape');
+                return landscapeData(await res.arrayBuffer());
             } catch(error) {
                 if(signal.aborted||attempt===2)throw error;
                 await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
-                signal.throwIfAborted();
             }
         }
     }
-    const [world,show]=await Promise.all([
-        load('glb',async r=>landscapeData(await r.arrayBuffer())),
-        load('json',async r=>{
-            const data:Show=await r.json();
-            if(!signal.aborted)preview?.(data);
-            return data;
-        })
-    ]);
+    const world=await loadWorld();
     signal.throwIfAborted();
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false,failIfMajorPerformanceCaveat:true});
     if(!gl||!gl.getExtension('OES_standard_derivatives'))throw Error('WebGL unavailable');
