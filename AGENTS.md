@@ -2,6 +2,8 @@
 
 ## 현재 승인 범위
 
+2026-12-30 [결정 0010](docs/decisions/0010-hanbom-rooftop.md)에 따라 한봄고 옥상 인트로, 기존 장면 전환 비활성화, Three.js 병원과 제출 자료 갱신을 포함한다.
+
 2026-12-30 [결정 0009](docs/decisions/0009-new-year-clinic.md)에 따라 Blender 새해 특별전과 병원 진료 예약 앱, 쇼룸, 12월 30일 HWPX와 HTML 제출본, 개발기 및 단계별 자동 배포 확인을 포함한다. 병원 양식은 RHWP 오픈소스로 직접 편집한다.
 
 2026-12-17 [결정 0008](docs/decisions/0008-harugyeol-submission.md)에 따라 하루결 v2와 v3, 두 버전의 문서용 자동 캡처, 직접 설치한 RHWP로 지정 보고서를 편집하는 작업과 같은 폴더에 두 HTML을 올리는 작업을 포함한다. 기존 제출본과 템플릿을 보존한다.
