@@ -4,7 +4,7 @@ import {useEffect, useRef} from 'react';
 
 export interface InteractiveDotsProps {
   backgroundColor?: string;
-  /** Six-digit hex at the blue end of the gradient. */
+  /** Six-digit hex at the colored end of the gradient. */
   dotColor?: string;
   gridSpacing?: number;
   /** Multiplier for the ambient wave. */

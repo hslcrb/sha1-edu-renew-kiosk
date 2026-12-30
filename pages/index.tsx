@@ -241,7 +241,7 @@ function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
  const source=p.isFolder?'/tree/main/pages/'+encodePath(p.id):'/blob/main/pages/'+encodePath(primary.replace(/\.html$/,'.tsx'));
  return <article hidden={hidden} className={'exhibit '+p.id} style={{'--accent':p.accent,'--contrast':foregroundFor(p.accent)} as CSSProperties}>
    <div className="print" aria-hidden="true">
-     <InteractiveDots dotColor={haru?'#00df71':'#06aeff'} backgroundColor="#060d17"/>
+     <InteractiveDots dotColor={clinic?'#32e6bb':haru?'#00df71':'#06aeff'} backgroundColor="#060d17"/>
      {clinic?<img className="clinic-mark" src="/assets/brand/clinic.webp" alt="바로봄" draggable={false}/>:kiosk?<div className="rail-lockup"><img src="/assets/brand/korail-card-white-text.svg" alt="" draggable={false}/></div>:
       haru?<img className="leaf" src="/assets/brand/harugyeol-card-logo.svg" alt="" draggable={false}/>:<strong>{p.title.slice(0,1)}</strong>}
    </div>
