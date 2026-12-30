@@ -57,3 +57,11 @@
 - 학교 모형은 [한봄고 3D 탐방의 campus.glb](https://github.com/hslcrb/thehanbom/blob/353b7679811dfee6699b493932501705386cb3a6/public/campus.glb)에서 가져왔다. 원본 면과 교명을 유지하고 웹 전시를 위해 재질과 구역을 합쳤다.
 - [Adieu 2026의 공개 자산](https://github.com/hslcrb/adieu2026/tree/ab0952c3478aa596ccc7fd4301f7b0a0ecabbdcf/public)에서 무음 영상 fireworks.mp4와 sparks.mp4를 가져왔다. 재사용한 학교 및 영상 자료는 이 전시용으로 제공된 원본이며, 이 저장소 코드의 라이선스가 원본에 대한 추가 권리를 부여하지 않는다.
 - 고운바탕 보통 굵기에서 두 문장에 필요한 글리프만 추려 RooftopTitle로 제공한다. Copyright 2021 The Gowun Batang Project Authors. [SIL Open Font License 1.1](site/assets/fonts/GowunBatang-OFL.txt).
+
+## 수원 일대
+
+[한봄고에서 시작하는 수원 3D 탐방](https://github.com/hslcrb/thehanbom/tree/8122e266ca93242371578c850b16a4aa4e7e0acd)의 지도, 도로와 건물 윤곽, 고도 격자, 랜드마크를 전시 카메라와 같은 좌표로 변환했다. 전면 간판에는 제공받은 [한봄고 원본 로고](assets/brand/hanbomgo.svg)의 교표와 한글 윤곽을 사용했다. 두 모형의 교표와 교명은 같은 압출 좌표를 쓴다.
+
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), © [Overture Maps Foundation](https://docs.overturemaps.org/attribution/). 지도 데이터와 [건물 자료](site/assets/winter/suwon-buildings.bin)는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 제공한다. 보충한 저층 건물은 [Qian Shi 외 (2023)](https://doi.org/10.5281/zenodo.8174931), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 자료를 가공한 것이다. [원본 및 변환 과정](https://github.com/hslcrb/thehanbom/blob/8122e266ca93242371578c850b16a4aa4e7e0acd/docs/infill.md).
+- Contains modified Copernicus Sentinel data (2026). © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. [Mapzen Terrain Tiles 출처](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)와 [산지 격자 가공 기록](https://github.com/hslcrb/thehanbom/blob/8122e266ca93242371578c850b16a4aa4e7e0acd/docs/ridges.md).
