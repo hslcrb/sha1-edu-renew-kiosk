@@ -166,3 +166,47 @@
  .mast .tool,.mast .github,.mast .journal-link{width:32px}
 }
 @media(max-width:348px){.mast .wordmark>span:last-child{width:65px}}
+
+/* Midnight over the water gate */
+.new-year .scene-poster{height:100%;object-position:center}
+.landscape.new-year.present{animation:none}
+.opening[data-celebration=true] .heavens{display:none}
+.opening[data-celebration=true]{background:#060b28}
+.opening[data-celebration=true] .invitation{
+    top:30%;
+    color:#fffbf2;
+    text-shadow:0 2px 14px #041130,0 0 24px #07143b;
+}
+.opening[data-celebration=true] .invitation::before{
+    content:'';
+    position:absolute;
+    inset:-30% 13%;
+    background:radial-gradient(ellipse,#040c30bb,transparent 69%);
+    z-index:-1;
+}
+.opening[data-celebration=true] .enter{
+    color:#18244b;
+    background:linear-gradient(110deg,#ffe3a8,#fff4d9 52%,#ffdc95);
+    text-shadow:none;
+}
+.invitation .celebration{color:#ffe1a0;font-weight:650;letter-spacing:.19em}
+.celebration span{border-radius:0;rotate:45deg;width:6px;height:6px}
+.opening[data-celebration=true] .mast::before{
+    content:'';
+    position:absolute;
+    inset:0 calc(-1 * var(--gutter)) -40%;
+    z-index:-1;
+    background:linear-gradient(light-dark(#f6f9ff,#03062299),light-dark(#f6f9ffee,#03062222) 55%,transparent);
+    pointer-events:none;
+}
+@media(max-width:700px){
+    .opening[data-celebration=true] .invitation{top:32%}
+    .opening[data-celebration=true] .invitation::before{inset:-35% -30%}
+    .frames button{width:24px}
+    .frames button::before{width:17px}
+    .scene-bar .watch{padding-inline:6px}
+}
+@media(max-width:350px){
+    .scene-bar .watch svg{display:none}
+    .scene-bar .tool{width:36px}
+}

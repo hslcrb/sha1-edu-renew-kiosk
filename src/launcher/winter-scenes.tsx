@@ -1,9 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {VillageSnow} from './village-snow';
 import {ChristmasVillage} from './christmas-village';
+import {prepareNewYear} from './new-year';
 import {prepareScene, type Shot} from './diorama';
 
 export const scenes = [
+  {key:'new-year',title:'새해 불꽃놀이'},
   {key:'meadow',title:'별이 내리는 언덕'},
   {key:'hanok',title:'한옥의 겨울밤'},
   {key:'ryokan',title:'눈 속의 료칸'},
@@ -78,7 +80,7 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
     },{signal});
     canvas.addEventListener('webglcontextrestored',()=>restore(v=>v+1),{signal});
     redraw.current=start;
-    prepareScene(canvas,name,signal).then(draw=>{
+    (name==='new-year'?prepareNewYear(canvas,signal):prepareScene(canvas,name,signal)).then(draw=>{
       if(!signal.aborted){render=draw;resize()}
     }).catch(err=>{if(!signal.aborted)console.warn('Winter scene fallback',err)});
     return ()=>{
@@ -100,7 +102,7 @@ export function WinterScenes({index,paused,day,snow}:Props){
     const trails=new Set<HTMLElement>();
     function clear(){for(const el of trails)el.remove();trails.clear()}
     const spark=(event:PointerEvent)=>{
-      if(paused||event.button!==0||(event.target as Element).closest('button,a'))return;
+      if(scenes[index].key==='new-year'||paused||event.button!==0||(event.target as Element).closest('button,a'))return;
       const bounds=hero.getBoundingClientRect();
       if(event.clientY-bounds.top>bounds.height*.57)return;
       if(trails.size>25)clear();
@@ -118,7 +120,7 @@ export function WinterScenes({index,paused,day,snow}:Props){
     };
     hero.addEventListener('pointerdown',spark);
     return ()=>{hero.removeEventListener('pointerdown',spark);clear()};
-  },[paused]);
+  },[paused,index]);
   // Keep the outgoing canvas mounted through the dissolve. Recreating it
   // would discard its exact camera pose and fetch the old GLB a second time.
   const [shots,setShots]=useState({current:index,leaving:-1});
@@ -141,6 +143,6 @@ export function WinterScenes({index,paused,day,snow}:Props){
         {key==='village'?<ChristmasVillage snowing={false}/>:<Landscape name={key} paused={paused||i!==index} day={day}/>}
       </div>:null)}
     <div className="vignette"/>
-    {snow&&<VillageSnow sceneRef={ref} paused={paused}/>}
+    {snow&&scenes[index].key!=='new-year'&&<VillageSnow sceneRef={ref} paused={paused}/>}
   </div>;
 }

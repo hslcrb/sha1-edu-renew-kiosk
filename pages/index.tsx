@@ -75,6 +75,7 @@ export default function Launcher(){
  const go=(index:number)=>setPageIndex(Math.max(0,Math.min(index,pageCount-1)));
  const selectView=(next:'carousel'|'list')=>{setPageIndex(0);setView(next);};
  const [scene,setScene]=useState(0);
+ const newYear=scenes[scene].key==='new-year';
  const [paused,setPaused]=useState(true);
  const [inView,setInView]=useState(true);
  const [watch,setWatch]=useState(false);
@@ -113,10 +114,10 @@ export default function Launcher(){
    };
  },[]);
  useEffect(()=>{
-   if(paused||!inView)return;
+   if(paused||!inView||newYear)return;
    const timer=setTimeout(()=>step(1),24000);
    return ()=>clearTimeout(timer);
- },[paused,inView,scene]);
+ },[paused,inView,scene,newYear]);
 
  const soundLabel=music.unavailable?'오르골을 사용할 수 없습니다':music.playing?'오르골 끄기':'오르골 켜기';
  return <>
@@ -124,12 +125,12 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 두 앱, 다음역, 수원과 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261217-crest"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
    <a className="launcher-skip" href="#projects">작품 바로가기</a>
-   <section className="opening" data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="겨울 풍경과 발표회 소개">
+   <section className="opening" data-celebration={newYear} data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="새해 불꽃놀이와 겨울 발표회 소개">
     <WinterScenes index={scene} paused={paused||!inView} day={day} snow={theme==='christmas'}/>
     <header className="mast">
       <a className="wordmark" href="#top"><Emblem/><span>한봄 디지털 발표회</span></a>
@@ -156,7 +157,7 @@ export default function Launcher(){
       </nav>
     </header>
     <div className="invitation" inert={watch}>
-      <p className="course">2026 <span/> 응용프로그래밍개발</p>
+      {newYear?<p className="course celebration"><span/>2027 새해 특별전<span/></p>:<p className="course">2026 <span/> 응용프로그래밍개발</p>}
       <h1>바이브코딩 앱 전시회</h1>
       <p className="story">졸업을 앞둔 겨울, 한봄의 교실에서<br/>AI와 함께 만든 두 작품을 소개합니다.</p>
       <a className="enter" href="#projects">작품 둘러보기 <Icon name="down"/></a>
