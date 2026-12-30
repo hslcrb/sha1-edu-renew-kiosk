@@ -1,6 +1,7 @@
 // Offline render of the same Three.js scene used on the kiosk.
 // Requires system Chromium with H.264 support, ffmpeg and the npm dependencies.
 // Run from the project root: node scripts/render-rooftop.mjs
+// To refresh only the clean background plate, add --roof-only.
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
@@ -8,6 +9,7 @@ import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
+const roofOnly = process.argv.includes('--roof-only');
 const fps = 12, width = 960, height = 540;
 const out = 'site/assets/winter';
 const work = '.tmp/hanbom-frames';
@@ -19,7 +21,7 @@ const compiled = (await build({
         contents: `
         import { mountRooftop } from './src/launcher/rooftop-scene';
         import { INTRO_SECONDS } from './src/launcher/rooftop-timing';
-        import { VideoTexture } from 'three';
+        import { VideoTexture, Scene } from 'three';
         const canvas = document.querySelector('canvas');
         const videos = [];
         // The two Adieu loops live off-DOM. Record their elements while the
@@ -56,7 +58,7 @@ const compiled = (await build({
             }
             return { seconds: INTRO_SECONDS, films: videos.map(v => v.src) };
         };
-        window.frame = async ([t, poster]) => {
+        window.frame = async ([t, poster, clean]) => {
             await Promise.all(videos.map(async video => {
                 const phase = video.src.endsWith('adieu-sparks.mp4') ? .9 : 0;
                 const target = (t + phase) % video.duration;
@@ -65,7 +67,25 @@ const compiled = (await build({
                 video.currentTime = target;
                 await done;
             }));
-            scene.draw(t, false);
+            // simpleShow draws its own animated shells over the roof still.
+            // Mask only those three sectors after update() and before the
+            // renderer traverses the scene. The next update resets visibility.
+            if (clean) {
+                const previous = Scene.prototype.onBeforeRender;
+                let masked = 0;
+                Scene.prototype.onBeforeRender = function () {
+                    for (const group of this.children) {
+                        if (group.name !== 'Adieu rooftop') continue;
+                        group.visible = false;
+                        masked++;
+                    }
+                };
+                try { scene.draw(t, false) }
+                finally { Scene.prototype.onBeforeRender = previous }
+                if (masked !== 3) throw Error('Unexpected fireworks sector count');
+            } else {
+                scene.draw(t, false);
+            }
             if (canvas.getContext('webgl2').isContextLost()) throw Error('Lost WebGL context');
             return (poster ? canvas.toDataURL('image/jpeg', .92)
                            : canvas.toDataURL('image/png')).split(',')[1];
@@ -112,14 +132,14 @@ try {
     await page.goto('http://127.0.0.1:' + server.address().port);
     const { seconds, films } = await page.evaluate(options => window.setup(options), [width, height]);
     console.log({ seconds, films, fps, width, height });
-    const capture = async (t, path, poster = false) => {
-        const data = await page.evaluate(options => window.frame(options), [t, poster]);
+    const capture = async (t, path, poster = false, clean = false) => {
+        const data = await page.evaluate(options => window.frame(options), [t, poster, clean]);
         writeFileSync(path + '.tmp', Buffer.from(data, 'base64'));
         renameSync(path + '.tmp', path);
     };
-    await capture(0, out + '/hanbom-first.jpg', true);
-    await capture(18, out + '/hanbom-roof.jpg', true);
-    frameCount = fps * seconds;
+    if (!roofOnly) await capture(0, out + '/hanbom-first.jpg', true);
+    await capture(18, out + '/hanbom-roof.jpg', true, true);
+    frameCount = roofOnly ? 0 : fps * seconds;
     const start = Date.now();
     for (let i = 0; i < frameCount; i++) {
         const path = work + '/' + String(i).padStart(4, '0') + '.png';
@@ -133,11 +153,12 @@ try {
     server.close();
 }
 
+if (roofOnly) process.exit(0);
 execFileSync('ffmpeg', [
     '-hide_banner', '-loglevel', 'error', '-y', '-framerate', String(fps),
     '-i', work + '/%04d.png', '-frames:v', String(frameCount), '-an', '-c:v', 'libx264',
     '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-preset', 'medium', '-crf', '16', '-movflags', '+faststart', work + '/intro.mp4',
+    '-preset', 'fast', '-crf', '22', '-movflags', '+faststart', work + '/intro.mp4',
 ], { stdio: 'inherit' });
 renameSync(work + '/intro.mp4', out + '/hanbom-intro.mp4');
