@@ -27,7 +27,7 @@ export function Rooftop({paused,intro,replay,finish}:Props){
         const backup=simpleShow(sky,signal);
         let mode:Mode='waiting', scene:Awaited<ReturnType<typeof mountRooftop>>;
         let frame=0,last=0,seconds=0,run=0,slow=0,quality=1,stalled=0;
-        let timer=0,finished=false;
+        let timer=0,finished=false,loadingTime=0;
         function resize(){
             const w=box.clientWidth,h=box.clientHeight;
             const scale=quality*Math.min(devicePixelRatio||1,1.6,Math.sqrt(1850000/(w*h)));
@@ -67,13 +67,21 @@ export function Rooftop({paused,intro,replay,finish}:Props){
         function tick(now:number){
             frame=0;
             const {paused,intro}=state.current;
-            if(signal.aborted||mode==='waiting')return;
+            if(signal.aborted)return;
             const dt=last?Math.max(0,(now-last)/1000):0;
             if(!paused&&last&&dt<1/48){
                 frame=requestAnimationFrame(tick);
                 return;
             }
             last=now;
+            if(mode==='waiting'){
+                // Start moving on the first paint, even while the campus and city
+                // are still on the wire. Save both titles for the actual shot.
+                loadingTime+=paused?0:Math.min(.18,dt);
+                backup?.({time:loadingTime,x:0,y:0,scroll:0,closeup:0,day:false});
+                if(!paused)frame=requestAnimationFrame(tick);
+                return;
+            }
             if(!intro&&seconds<INTRO_SECONDS)seconds=18;
             if(mode==='film'){
                 if(!intro||film.ended){
@@ -118,7 +126,7 @@ export function Rooftop({paused,intro,replay,finish}:Props){
         function start(){
             cancelAnimationFrame(frame);
             last=0;
-            if(mode!=='waiting'&&!signal.aborted)frame=requestAnimationFrame(tick);
+            if(!signal.aborted)frame=requestAnimationFrame(tick);
         }
         wake.current=()=>{
             if(run!==state.current.replay){

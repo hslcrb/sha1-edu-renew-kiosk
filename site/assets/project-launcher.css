@@ -348,3 +348,23 @@
 @media(prefers-reduced-motion:reduce) {
     .opening[data-roof=true] :is(.mast,.scene-bar,.invitation) {transition:none}
 }
+.rooftop[data-renderer=waiting] .roof-sky { visibility:visible; opacity:.52 }
+.opening[data-roof=true][data-intro=false] .rooftop::after {
+    background:linear-gradient(#0213253d,transparent 31% 69%,#010a19b3);
+}
+.opening[data-roof=true] .invitation::before {
+    background:radial-gradient(ellipse,#021328ce 0%,#06162e8a 34%,transparent 68%);
+}
+.colophon {flex-wrap:wrap}
+.suwon-credit {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:6px 16px;
+    width:100%;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+}
+.suwon-credit span {font-size:13px;line-height:1.7}
+.suwon-credit span a {display:inline; text-decoration:underline; text-underline-offset:3px}

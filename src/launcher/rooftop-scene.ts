@@ -4,19 +4,18 @@ import {rooftopPose} from './rooftop-camera';
 import {addCity} from './rooftop-city';
 import {createRooftopFireworks} from './rooftop-fireworks';
 
-const url='/assets/winter/hanbom.glb';
+import {addGround} from './suwon-ground';
 
-async function campus(signal:AbortSignal) {
+async function readAsset(name:string,signal:AbortSignal) {
     for(let attempt=0;;attempt++){
         signal.throwIfAborted();
         try{
-            const response=await fetch(url,{
+            const response=await fetch('/assets/winter/'+name,{
                 signal:AbortSignal.any ? AbortSignal.any([signal,AbortSignal.timeout(9000)]) : signal,
                 cache:attempt?'reload':'default'
             });
-            if(!response.ok)throw Error('Campus GLB '+response.status);
-            const model=await new GLTFLoader().parseAsync(await response.arrayBuffer(),'/assets/winter/');
-            return model.scene;
+            if(!response.ok)throw Error(name+' '+response.status);
+            return await response.arrayBuffer();
         }catch(error){
             if(signal.aborted||attempt>=1)throw error;
             await new Promise(resolve=>setTimeout(resolve,350));
@@ -28,9 +27,15 @@ export async function mountRooftop(canvas:HTMLCanvasElement,signal:AbortSignal) 
     const context=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
     if(!context)throw Error('WebGL 2 unavailable');
     const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(54,1,.12,980);
-    const school=await campus(signal);
-    scene.add(school);
+    const camera=new THREE.PerspectiveCamera(54,1,.28,52000);
+    const loader=new GLTFLoader();
+    const model=async(name:string)=>(await loader.parseAsync(await readAsset(name,signal),'/assets/winter/')).scene;
+    const [school,landmarks,buildings,terrain]=await Promise.all([
+        model('hanbom.glb'),model('suwon-landmarks.glb'),
+        readAsset('suwon-buildings.bin',signal),readAsset('suwon-terrain.bin',signal),
+    ]);
+    scene.add(school,landmarks);
+    await addGround(scene,terrain);
     const ground: THREE.Object3D[]=[];
     school.traverse(node=>{
         if(/^(Campus|Metalwork)(Court|Field|East)$/.test(node.name))ground.push(node);
@@ -41,6 +46,11 @@ export async function mountRooftop(canvas:HTMLCanvasElement,signal:AbortSignal) 
             node.geometry.dispose();
             for(const material of Array.isArray(node.material)?node.material:[node.material]){
                 for(const value of Object.values(material))if(value instanceof THREE.Texture)value.dispose();
+                if(material instanceof THREE.ShaderMaterial){
+                    for(const uniform of Object.values(material.uniforms)){
+                        if(uniform.value instanceof THREE.Texture)uniform.value.dispose();
+                    }
+                }
                 material.dispose();
             }
             if(node instanceof THREE.InstancedMesh)node.dispose();
@@ -49,11 +59,11 @@ export async function mountRooftop(canvas:HTMLCanvasElement,signal:AbortSignal) 
     };
     if(signal.aborted){disposeScene();signal.throwIfAborted()}
     const renderer=new THREE.WebGLRenderer({canvas,context,alpha:false});
-    const sky=addCity(scene);
-    const moon=new THREE.DirectionalLight(0x9cbaff,1.32);
+    const sky=addCity(scene,buildings);
+    const moon=new THREE.DirectionalLight(0x9ac6ed,1.25);
     moon.position.set(-8,11,5);
-    const light=new THREE.HemisphereLight(0xc5ceff,0x8a5064,.93);
-    const rim=new THREE.DirectionalLight(0xff9257,1.25);
+    const light=new THREE.HemisphereLight(0xffe1bc,0x935540,.93);
+    const rim=new THREE.DirectionalLight(0xff8952,1.56);
     rim.position.set(8,2,-8);
     const flash=new THREE.DirectionalLight(0xffb987,.32);
     flash.position.set(3,6,11);

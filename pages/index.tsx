@@ -145,7 +145,7 @@ export default function Launcher(){
    <meta name="color-scheme" content="light dark"/>
    <link rel="preload" href="/assets/winter/hanbom-first.jpg" as="image"/>
    <link rel="preload" href="/assets/fonts/RooftopTitle.ttf" as="font" type="font/ttf" crossOrigin="anonymous"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-roof"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-suwon"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
@@ -237,6 +237,10 @@ export default function Launcher(){
     </nav>
     <footer className="colophon">
       <span role="status">{status}</span><div className="paper-links"><a href="/journal/">작업일지</a><a href="/docs/">문서 자료실</a></div><a href="#top">풍경으로 돌아가기 <Icon name="up"/></a>
+      <div className="suwon-credit">
+       <a href="https://twin.thehanbom.rhee.life/#aerial" target="_blank" rel="noopener noreferrer">수원 3D 탐방 <Icon name="diagonal"/></a>
+       <span>지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href={REPO+'/blob/main/THIRD_PARTY_NOTICES.md'}>지형과 건물 자료 출처</a></span>
+      </div>
     </footer>
    </main>
   </div>

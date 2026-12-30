@@ -94,7 +94,7 @@ const compiled = (await build({
     write: false, bundle: true, format: 'iife', minify: true,
 })).outputFiles[0].contents;
 
-const files = new Map(['hanbom.glb', 'adieu-fireworks.mp4', 'adieu-sparks.mp4']
+const files = new Map(['hanbom.glb', 'suwon-terrain.bin', 'suwon-buildings.bin', 'suwon-landmarks.glb', 'adieu-fireworks.mp4', 'adieu-sparks.mp4']
     .map(file => ['/assets/winter/' + file, readFileSync(out + '/' + file)]));
 const server = createServer((req, res) => {
     if (req.url === '/') {

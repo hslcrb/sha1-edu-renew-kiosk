@@ -260,7 +260,7 @@ export function createRooftopFireworks(scene: THREE.Scene, options: Options = {}
     const sectors = [
         sector(new THREE.Vector3(-23, 105, -120), 0, .12, .92),
         sector(new THREE.Vector3(-112, 45, -19), Math.PI / 2, 8.4, .9),
-        sector(options.center ?? new THREE.Vector3(-15, 65, 138), options.yaw ?? Math.PI, 3.8, 1),
+        sector(options.center ?? new THREE.Vector3(-35, 109, 235), options.yaw ?? Math.PI, 3.8, 1.64),
     ];
     const forward = new THREE.Vector3(), toward = new THREE.Vector3();
     return {
