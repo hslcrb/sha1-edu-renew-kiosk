@@ -4,6 +4,13 @@ import * as THREE from 'three';
 // already in the campus frame, so rotate the entire terrain just once.
 const yaw=.16, c=Math.cos(yaw),s=Math.sin(yaw);
 
+const terrainName='수원 지형과 경기 남부의 능선';
+
+export function setForestCover(scene:THREE.Scene,map:THREE.Texture){
+    const terrain=scene.getObjectByName(terrainName) as THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;
+    terrain.material.uniforms.forest.value=map;
+}
+
 export async function addGround(scene:THREE.Scene,bytes:ArrayBuffer){
     const [tag,inner,outer,count,size]=new Uint32Array(bytes,0,5);
     const lampStart=20+2*(inner+outer), imageStart=lampStart+4*count;
@@ -22,7 +29,7 @@ export async function addGround(scene:THREE.Scene,bytes:ArrayBuffer){
     photo.needsUpdate=true;
     photo.addEventListener('dispose',()=>map.close());
     const land=new THREE.ShaderMaterial({
-        uniforms:{photo:{value:photo},streets:{value:streets}},
+        uniforms:{photo:{value:photo},streets:{value:streets},forest:{value:null}},
         vertexShader:`
             varying vec2 coords;
             varying float elev;
@@ -34,7 +41,7 @@ export async function addGround(scene:THREE.Scene,bytes:ArrayBuffer){
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
             }`,
         fragmentShader:`
-            uniform sampler2D photo,streets;
+            uniform sampler2D photo,streets,forest;
             varying vec2 coords;
             varying float elev;
             varying vec3 pos;
@@ -46,8 +53,13 @@ export async function addGround(scene:THREE.Scene,bytes:ArrayBuffer){
                 vec4 road=texture2D(streets,closeup);
                 color=mix(color,road.rgb*vec3(.51,.53,.63),road.a*(1.-smoothstep(375.,510.,dist)));
                 color=mix(color,vec3(.055,.121,.141),smoothstep(50.,210.,elev));
+                // Continue the 10 m tree mask past the source scene's last
+                // instanced tile. Do not stretch the edge across the outer DEM.
+                float inside=step(max(abs(coords.x-.5),abs(coords.y-.5)),.5);
+                float wooded=texture2D(forest,coords).r*inside*smoothstep(700.,1750.,dist);
+                color=mix(color,color*vec3(.35,.66,.59)+vec3(.012,.029,.026),wooded);
                 float sun=max(0.,dot(face,normalize(vec3(-.65,.16,.61))));
-                color+=vec3(.23,.096,.039)*sun;
+                color+=vec3(.23,.096,.039)*sun*(1.-.55*wooded);
                 color=mix(color,vec3(.58,.325,.21),1.-exp(-dist*.000069));
                 gl_FragColor=vec4(color,1.);
             }`,
@@ -84,7 +96,7 @@ export async function addGround(scene:THREE.Scene,bytes:ArrayBuffer){
     ground.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     ground.setIndex(indices);
     const terrain=new THREE.Mesh(ground,land);
-    terrain.name='수원 지형과 경기 남부의 능선';
+    terrain.name=terrainName;
     scene.add(terrain);
     const lamps=new THREE.BufferGeometry();
     lamps.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bytes,lampStart,count),3));
