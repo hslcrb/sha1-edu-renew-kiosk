@@ -101,18 +101,19 @@ export default function Launcher(){
    const motion=matchMedia('(prefers-reduced-motion: reduce)'),light=matchMedia('(prefers-color-scheme: light)');
    const syncLight=()=>setLightOS(light.matches);
    const syncMotion=()=>{setPaused(motion.matches);if(motion.matches)finish()};
-   const skipWhenScrolling=()=>{if(window.scrollY>window.innerHeight*.16)finish()};
    if(location.hash==='#projects')finish();
-   skipWhenScrolling();
-   window.addEventListener('scroll',skipWhenScrolling,{passive:true});
+   else if(!motion.matches)window.scrollTo({top:0,behavior:'instant'});
    const away=(e:PointerEvent)=>{if(!toolbar.current?.contains(e.target as Node))setMenu(false)};
    const key=(e:KeyboardEvent)=>{
+     // Neither the opening shot nor its replay has transport controls.
+     if(hero.current?.dataset.intro==='true'){
+       if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&
+         ['Escape',' ','Enter','Tab','Home','End','PageUp','PageDown','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+       return;
+     }
      if(e.key==='Escape'){setMenu(false);setWatch(false)}
      if(e.target instanceof Element&&e.target.closest('input,button,a,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
-     if(hero.current?.dataset.intro==='true'&&['Escape',' ','Enter'].includes(e.key)){
-       e.preventDefault();finish();return;
-     }
-     if(SCENE_PLAYER&&hero.current?.dataset.intro!=='true'&&window.scrollY<window.innerHeight*.6){
+     if(SCENE_PLAYER&&window.scrollY<window.innerHeight*.6){
        if(e.key==='ArrowLeft')step(-1);
        if(e.key==='ArrowRight')step(1);
      }
@@ -126,7 +127,7 @@ export default function Launcher(){
    document.addEventListener('visibilitychange',syncScreen);
    document.addEventListener('pointerdown',away);document.addEventListener('keydown',key);
    return ()=>{
-     window.removeEventListener('scroll',skipWhenScrolling);io.disconnect();light.removeEventListener('change',syncLight);motion.removeEventListener('change',syncMotion);
+     io.disconnect();light.removeEventListener('change',syncLight);motion.removeEventListener('change',syncMotion);
      document.removeEventListener('visibilitychange',syncScreen);
      document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',key);
    };
@@ -145,12 +146,14 @@ export default function Launcher(){
    <meta name="color-scheme" content="light dark"/>
    <link rel="preload" href="/assets/winter/hanbom-first.jpg?v=6e54bfbd" as="image"/>
    <link rel="preload" href="/assets/fonts/RooftopTitle.ttf" as="font" type="font/ttf" crossOrigin="anonymous"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-suwon2"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-screening"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
-   <a className="launcher-skip" href="#projects">작품 바로가기</a>
-   <section className="opening" data-intro={intro} data-roof={rooftop} onClick={intro?finish:undefined} data-celebration={newYear} data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="새해 불꽃놀이와 겨울 발표회 소개">
+   <a className="launcher-skip" inert={intro} href="#projects">작품 바로가기</a>
+   <section className="opening" data-intro={intro} data-roof={rooftop}
+    onContextMenu={intro?e=>e.preventDefault():undefined} onMouseDown={intro?e=>e.preventDefault():undefined}
+    data-celebration={newYear} data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="새해 불꽃놀이와 겨울 발표회 소개">
     {rooftop?<Rooftop paused={paused||!inView} intro={intro} replay={replay} finish={finish}/>:
      <WinterScenes index={scene} paused={paused||!inView} day={day} snow={theme==='christmas'}/>}
     <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
@@ -206,7 +209,7 @@ export default function Launcher(){
       </button>
     </div>
    </section>
-   <main id="projects" className="exhibition">
+   <main inert={intro} id="projects" className="exhibition">
     <div className="exhibition-head">
       <div><p className="school">한봄고등학교 · 응용프로그래밍개발</p><h2>출품작</h2></div>
       <div className="layout-switch" role="group" aria-label="작품 보기">

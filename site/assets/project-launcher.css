@@ -312,7 +312,16 @@
     pointer-events:none;
 }
 .opening[data-roof=true] :is(.mast,.scene-bar,.invitation) {transition:opacity 1.15s ease}
-.opening[data-intro=true] {cursor:pointer;min-height:0}
+:root:has(.opening[data-intro=true]) {overflow:hidden;overscroll-behavior:none}
+.opening[data-intro=true] {
+    height:100dvh;
+    min-height:0;
+    cursor:none;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+}
 .opening[data-intro=true] :is(.mast,.invitation,.scene-bar) {
     visibility:hidden;
     opacity:0;
