@@ -125,13 +125,24 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 두 앱, 다음역, 수원과 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230"/>
+   <link rel="preload" href="/assets/winter/new-year.json" as="fetch" crossOrigin="anonymous"/>
+   <link rel="preload" href="/assets/winter/new-year.glb" as="fetch" crossOrigin="anonymous"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-glass"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
    <a className="launcher-skip" href="#projects">작품 바로가기</a>
    <section className="opening" data-celebration={newYear} data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="새해 불꽃놀이와 겨울 발표회 소개">
     <WinterScenes index={scene} paused={paused||!inView} day={day} snow={theme==='christmas'}/>
+    <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
+     <defs>
+      <filter id="glass-rim" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+       <feTurbulence type="fractalNoise" baseFrequency="0.012 0.071" numOctaves="2" seed="27" result="waves"/>
+       <feGaussianBlur in="waves" stdDeviation="1.4" result="surface"/>
+       <feDisplacementMap in="SourceGraphic" in2="surface" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+     </defs>
+    </svg>
     <header className="mast">
       <a className="wordmark" href="#top"><Emblem/><span>한봄 디지털 발표회</span></a>
       <nav aria-label="발표회 설정">

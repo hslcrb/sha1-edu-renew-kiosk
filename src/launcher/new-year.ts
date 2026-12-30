@@ -136,18 +136,76 @@ void main(){
     gl_FragColor=vec4(c,1.);
 }`;
 
-export async function prepareNewYear(canvas:HTMLCanvasElement,signal:AbortSignal){
-    async function load(extension:string){
-        const res=await fetch('/assets/winter/new-year.'+extension,{signal});
-        if(!res.ok)throw Error('Missing new year '+extension);
-        return res;
+// Project the Blender trajectories with a fixed camera while the GLB loads,
+// or when the machine cannot maintain real-time WebGL rendering.
+export function simpleShow(canvas:HTMLCanvasElement, show:Show) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    return ({time}:Shot) => {
+        const w = canvas.width, h = canvas.height;
+        const scale = Math.min(h,w*.75);
+        ctx.clearRect(0,0,w,h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const s of show.shots) {
+            const age = (time - s.start + show.seconds) % show.seconds;
+            const frame = Math.floor(age * show.fps);
+            if (frame >= s.frames.length) continue;
+            const [x,y,z,r] = s.frames[frame];
+            const cx = w * (.5 + .6*x/(y+38));
+            const cy = h * ((w<h?.52:.34) + (21-z)/63);
+            const [red,green,blue] = show.colors[s.color];
+            const color = [red,green,blue].map(v=>Math.round(v*255));
+            const glow = ctx.createRadialGradient(cx,cy,0,cx,cy,scale*.24);
+            glow.addColorStop(0,'rgba('+color+',.42)');
+            glow.addColorStop(1,'rgba('+color+',0)');
+            ctx.globalAlpha = Math.min(1,(1-frame/s.frames.length)*2);
+            ctx.fillStyle = glow;
+            ctx.fillRect(cx-scale*.25,cy-scale*.25,scale*.5,scale*.5);
+            const tail = s.frames[Math.max(0,frame-9)];
+            ctx.strokeStyle = 'rgba('+color+',.76)';
+            ctx.fillStyle = '#ffefc4';
+            ctx.lineWidth = Math.max(.7,scale*.0013);
+            ctx.beginPath();
+            for (const [dx,dy,dz] of show.vectors[s.style]) {
+                const size = scale / (38+y+dy*r);
+                const u = cx+dx*r*size,v = cy-dz*r*size;
+                ctx.moveTo(cx+dx*tail[3]*size,cy-(dz*tail[3]+tail[2]-z)*size);
+                ctx.lineTo(u,v);
+                ctx.fillRect(u-1,v-1,1.8,1.8);
+            }
+            ctx.stroke();
+        }
+    };
+}
+
+export async function prepareNewYear(canvas:HTMLCanvasElement,signal:AbortSignal,
+        preview?:(show:Show)=>void){
+    async function load<T>(extension:string,parse:(response:Response)=>Promise<T>):Promise<T>{
+        for(let attempt=0; ; attempt++){
+            try {
+                const res=await fetch('/assets/winter/new-year.'+extension,{
+                    signal:AbortSignal.any?AbortSignal.any([signal,AbortSignal.timeout(12000)]):signal,
+                    cache:attempt?'reload':'default'
+                });
+                if(!res.ok)throw Error('Missing new year '+extension);
+                return await parse(res);
+            } catch(error) {
+                if(signal.aborted||attempt===2)throw error;
+                await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
+                signal.throwIfAborted();
+            }
+        }
     }
-    const [world,show]:[Float32Array,Show]=await Promise.all([
-        load('glb').then(r=>r.arrayBuffer()).then(landscapeData),
-        load('json').then(r=>r.json())
+    const [world,show]=await Promise.all([
+        load('glb',async r=>landscapeData(await r.arrayBuffer())),
+        load('json',async r=>{
+            const data:Show=await r.json();
+            if(!signal.aborted)preview?.(data);
+            return data;
+        })
     ]);
     signal.throwIfAborted();
-    const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
+    const gl=canvas.getContext('webgl',{alpha:false,antialias:false,failIfMajorPerformanceCaveat:true});
     if(!gl||!gl.getExtension('OES_standard_derivatives'))throw Error('WebGL unavailable');
     const clean:Array<()=>void>=[];
     signal.addEventListener('abort',()=>clean.forEach(f=>f()),{once:true});

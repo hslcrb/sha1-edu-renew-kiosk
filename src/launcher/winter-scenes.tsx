@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {VillageSnow} from './village-snow';
 import {ChristmasVillage} from './christmas-village';
-import {prepareNewYear} from './new-year';
+import {prepareNewYear,simpleShow} from './new-year';
 import {prepareScene, type Shot} from './diorama';
 
 export const scenes = [
@@ -16,6 +16,7 @@ type Props={index:number; paused:boolean; day:boolean; snow:boolean};
 
 function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
   const ref=useRef<HTMLCanvasElement>(null);
+  const simple=useRef<HTMLCanvasElement>(null);
   const [version,restore]=useState(0);
   const redraw=useRef(()=>{});
   const settings=useRef({paused,day});
@@ -25,11 +26,12 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
     const controller=new AbortController();
     const {signal}=controller;
     let render:((shot:Shot)=>void)|undefined;
+    let backup:typeof render, stalls=0;
     let raf=0,inside=true,previous=0,t=0,x=0,y=0,px=0,py=0,scroll=0,closeup=0;
     let drag:number|undefined,origin=0,slowFrames=0,scale=1;
     function frame(now:number){
       raf=0;
-      if(!inside||!render||document.hidden||signal.aborted)return;
+      if(!inside||!(render||backup)||document.hidden||signal.aborted)return;
       const {paused,day}=settings.current;
       const dt=previous?Math.min(.18,(now-previous)*.001):0;
       if(!paused)raf=requestAnimationFrame(frame);
@@ -38,7 +40,10 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
       if(!paused){
         t+=dt;
         // Bound the fill cost on high-DPI screens and software WebGL.
-        if(dt>.085&&scale>.6&&++slowFrames>8){
+        if(render&&backup&&previous&&dt>.16&&++stalls>=5) {
+          render=undefined;delete canvas.dataset.ready;
+        }
+        if(render&&dt>.085&&scale>.6&&++slowFrames>8){
           slowFrames=0;scale*=.75;resize();return;
         }
         const ease=1-Math.exp(-dt*3);
@@ -46,8 +51,20 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
         x+=(px-x)*ease;y+=(py-y)*ease;
         scroll+=(Math.min(1,Math.max(0,-hero.getBoundingClientRect().top/hero.clientHeight))-scroll)*ease;
       }
-      render({x,y,scroll,closeup,time:t,day});
-      if(!canvas.dataset.ready)canvas.dataset.ready='true';
+      const shot={x,y,scroll,closeup,time:t,day};
+      if(render){
+        try{
+          render(shot);
+          if(!canvas.dataset.ready)canvas.dataset.ready='true';
+          return;
+        }catch(e){
+          console.warn('Scene renderer stopped',e);render=undefined;delete canvas.dataset.ready;
+        }
+      }
+      if(backup&&simple.current){
+        backup(shot);
+        simple.current.dataset.active='true';
+      }
     }
     function start(){
       cancelAnimationFrame(raf);
@@ -58,6 +75,9 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
       const w=canvas.clientWidth,h=canvas.clientHeight;
       const ratio=scale*Math.min(devicePixelRatio||1,1.6,1920/Math.max(1,w),1450/Math.max(1,h));
       canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+      if(simple.current){
+        simple.current.width=canvas.width;simple.current.height=canvas.height;
+      }
       start();
     }
     const size=new ResizeObserver(resize);size.observe(canvas);
@@ -76,11 +96,14 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
     for(const event of ['pointerleave','pointerup','pointercancel'])hero.addEventListener(event,home,{signal});
     document.addEventListener('visibilitychange',start,{signal});
     canvas.addEventListener('webglcontextlost',e=>{
-      e.preventDefault();cancelAnimationFrame(raf);render=undefined;delete canvas.dataset.ready;
+      e.preventDefault();cancelAnimationFrame(raf);render=undefined;delete canvas.dataset.ready;start();
     },{signal});
     canvas.addEventListener('webglcontextrestored',()=>restore(v=>v+1),{signal});
     redraw.current=start;
-    (name==='new-year'?prepareNewYear(canvas,signal):prepareScene(canvas,name,signal)).then(draw=>{
+    (name==='new-year'?prepareNewYear(canvas,signal,show=>{
+      backup=simpleShow(simple.current,show);
+      resize();
+    }):prepareScene(canvas,name,signal)).then(draw=>{
       if(!signal.aborted){render=draw;resize()}
     }).catch(err=>{if(!signal.aborted)console.warn('Winter scene fallback',err)});
     return ()=>{
@@ -90,6 +113,7 @@ function Landscape({name,paused,day}:{name:string;paused:boolean;day:boolean}){
   },[name,version]);
   return <>
     <canvas ref={ref} className="scene-depth"/>
+    {name==='new-year'&&<canvas className="simple-show" ref={simple}/>}
     <img className="scene-poster" alt="" src={'/assets/winter/'+name+'.webp'}/>
   </>;
 }
