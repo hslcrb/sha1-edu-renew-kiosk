@@ -253,11 +253,13 @@
     background:center / cover url('/assets/winter/new-year-base.webp');
 }
 
-.clinic-mark {
+.print .clinic-mark {
     display: block;
-    position: relative;
-    height: 95%;
-    max-width: 90%;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 90%;
+    height: 98%;
     object-fit: contain;
 }
 .clinic .print {

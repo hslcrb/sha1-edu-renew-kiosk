@@ -127,7 +127,7 @@ export default function Launcher(){
    <meta name="color-scheme" content="light dark"/>
    <link rel="preload" href="/assets/winter/new-year.json" as="fetch" crossOrigin="anonymous"/>
    <link rel="preload" href="/assets/winter/new-year.glb" as="fetch" crossOrigin="anonymous"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-visit"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-model"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
