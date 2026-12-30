@@ -1,6 +1,7 @@
 // Offline render of the same Three.js scene used on the kiosk.
 // Requires system Chromium with H.264 support, ffmpeg and the npm dependencies.
 // Run from the project root: node scripts/render-rooftop.mjs
+// --proof samples six angles without changing any published assets.
 // To refresh only the clean background plate, add --roof-only.
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
@@ -9,6 +10,7 @@ import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
+const proof = process.argv.includes('--proof');
 const roofOnly = process.argv.includes('--roof-only');
 const fps = 12, width = 960, height = 540;
 const out = 'site/assets/winter';
@@ -20,7 +22,7 @@ const compiled = (await build({
         resolveDir: process.cwd(),
         contents: `
         import { mountRooftop } from './src/launcher/rooftop-scene';
-        import { INTRO_SECONDS } from './src/launcher/rooftop-timing';
+        import { INTRO_SECONDS } from './src/launcher/rooftop-config';
         import { VideoTexture, Scene } from 'three';
         const canvas = document.querySelector('canvas');
         const videos = [];
@@ -94,7 +96,8 @@ const compiled = (await build({
     write: false, bundle: true, format: 'iife', minify: true,
 })).outputFiles[0].contents;
 
-const files = new Map(['hanbom.glb', 'suwon-terrain.bin', 'suwon-buildings.bin', 'suwon-landmarks.glb', 'adieu-fireworks.mp4', 'adieu-sparks.mp4']
+const files = new Map(['hanbom.glb', 'suwon-terrain.bin', 'suwon-buildings.bin', 'suwon-landmarks.glb',
+    'suwon-trees.bin', 'suwon-streets.glb', 'suwon-extras.glb', 'adieu-fireworks.mp4', 'adieu-sparks.mp4']
     .map(file => ['/assets/winter/' + file, readFileSync(out + '/' + file)]));
 const server = createServer((req, res) => {
     if (req.url === '/') {
@@ -105,7 +108,7 @@ const server = createServer((req, res) => {
         res.setHeader('content-type', 'text/javascript');
         return res.end(compiled);
     }
-    const file = files.get(req.url);
+    const file = files.get(req.url.split('?')[0]);
     if (!file) { res.writeHead(404); return res.end(); }
     const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
     const start = match ? Number(match[1]) : 0;
@@ -137,9 +140,11 @@ try {
         writeFileSync(path + '.tmp', Buffer.from(data, 'base64'));
         renameSync(path + '.tmp', path);
     };
-    if (!roofOnly) await capture(0, out + '/hanbom-first.jpg', true);
-    await capture(18, out + '/hanbom-roof.jpg', true, true);
-    frameCount = roofOnly ? 0 : fps * seconds;
+    if (proof) {
+        for (const t of [7.3, 8.8, 12, 2.5, 5.6, 18]) await capture(t, work+'/test-'+t+'.png',false,t===18);
+    } else if (!roofOnly) await capture(0, out + '/hanbom-first.jpg', true);
+    if (!proof) await capture(18, out + '/hanbom-roof.jpg', true, true);
+    frameCount = proof || roofOnly ? 0 : fps * seconds;
     const start = Date.now();
     for (let i = 0; i < frameCount; i++) {
         const path = work + '/' + String(i).padStart(4, '0') + '.png';
@@ -153,7 +158,7 @@ try {
     server.close();
 }
 
-if (roofOnly) process.exit(0);
+if (roofOnly || proof) process.exit(0);
 execFileSync('ffmpeg', [
     '-hide_banner', '-loglevel', 'error', '-y', '-framerate', String(fps),
     '-i', work + '/%04d.png', '-frames:v', String(frameCount), '-an', '-c:v', 'libx264',

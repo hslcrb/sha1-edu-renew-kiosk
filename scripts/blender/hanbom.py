@@ -32,7 +32,11 @@ LOGO_COLORS = {
 
 # Original small cladding textures are copied verbatim. Approximate the surface
 # colour of the large road, pavement and brick photos well below the dolly path.
-CLADDING = {"Panel": "Silver", "StairClad": "Stair", "Siding": "Long", "Rose": "Long"}
+CLADDING = {"Panel": "Silver", "StairClad": "Stair", "Siding": "Long", "Rose": "Long",
+            "Grass": "Turf", "Pavers": "Pavement", "GymBlocks": "GymGlass",
+            "SportBlue": "CourtTiles", "SportKey": "CourtTiles",
+            "SportEdge": "CourtTiles", "SportRust": "CourtTiles",
+            "Fabric": "Canopy", "Liner": "Canopy", "Board": "Deck"}
 TINT = {"Brick": [.39, .14, .07], "Stone": [.49, .48, .43], "Road": [.19, .19, .17],
         "ThresholdFilm": [.045, .090, .12], "TrolleyPad": [.025, .06, .23]}
 METALS = {"Stainless", "Frame", "Zinc", "Satin", "Metal", "Copper", "GateSteel",

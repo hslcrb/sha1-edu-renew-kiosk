@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react';
 import {simpleShow} from './new-year';
 import type {mountRooftop} from './rooftop-scene';
-import {INTRO_SECONDS} from './rooftop-timing';
+import {CAMPUS_FILE,INTRO_SECONDS} from './rooftop-config';
 
 type Props={paused:boolean; intro:boolean; replay:number; finish:()=>void};
 type Mode='waiting'|'live'|'film'|'sky';
@@ -158,7 +158,7 @@ export function Rooftop({paused,intro,replay,finish}:Props){
             // with the renderer instead of competing with the software fallback.
             const link=document.createElement('link');
             link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';
-            link.href='/assets/winter/hanbom.glb';
+            link.href='/assets/winter/'+CAMPUS_FILE;
             document.head.append(link);
             gpu.signal.addEventListener('abort',()=>link.remove(),{once:true});
             timer=window.setTimeout(fallback,4000);
