@@ -5,10 +5,11 @@ copy('site');
 for(const mark of ['hanbom.svg','hanbom-white.svg']){
   fs.copyFileSync('assets/brand/'+mark,'out/assets/brand/'+mark);
 }
-const routes=['index','kiosk-01','harugyeol','harugyeol/stage-1','harugyeol/stage-2','harugyeol/stage-3','harugyeol/stage-4','showroom/kiosk','showroom/harugyeol'];
+const routes=['index','clinic','clinic/first','showroom/clinic','kiosk-01','harugyeol','harugyeol/stage-1','harugyeol/stage-2','harugyeol/stage-3','harugyeol/stage-4','showroom/kiosk','showroom/harugyeol'];
 for(const route of routes){const p=path.join('out',route+'.html');if(!fs.existsSync(p)||!fs.readFileSync(p,'utf8').includes('__NEXT_DATA__'))throw Error('Missing Next export: '+p);}
 fs.mkdirSync('out/harugyeol',{recursive:true});fs.copyFileSync('out/harugyeol.html','out/harugyeol/index.html');
-console.log('Verified 9 native Next routes and legacy URL alias');
+fs.mkdirSync('out/clinic',{recursive:true});fs.copyFileSync('out/clinic.html','out/clinic/index.html');
+console.log('Verified 12 native Next routes and legacy URL alias');
 
 const item = {
   $schema: 'https://ui.shadcn.com/schema/registry-item.json',

@@ -17,7 +17,7 @@ const CACHE='ax-hanbom:tsx-project-tree:v4';
 const DEFAULT_THEME:Theme='christmas';
 const CARD_GAP=24;
 const CARD_MIN=345;
-const MAX_VISIBLE=2;
+const MAX_VISIBLE=3;
 const THEMES:{id:Theme;label:string}[]=[{id:'system',label:'시스템'},{id:'light',label:'라이트'},{id:'dark',label:'다크'},{id:'christmas',label:'크리스마스'}];
 // Always include the releases packaged with this deployment, even with a cached GitHub tree.
 const bundled=['site/harugyeol/index.html',...submissionEntries().map(s=>'site/'+s.stagePath)];
@@ -123,11 +123,11 @@ export default function Launcher(){
  return <>
   <Head>
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
-   <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 두 앱, 다음역, 수원과 하루결을 만나 보세요."/>
+   <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 바로봄, 다음역, 수원, 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
    <link rel="preload" href="/assets/winter/new-year.json" as="fetch" crossOrigin="anonymous"/>
    <link rel="preload" href="/assets/winter/new-year.glb" as="fetch" crossOrigin="anonymous"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-glass"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-visit"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
@@ -170,7 +170,7 @@ export default function Launcher(){
     <div className="invitation" inert={watch}>
       {newYear?<p className="course celebration"><span/>2027 새해 특별전<span/></p>:<p className="course">2026 <span/> 응용프로그래밍개발</p>}
       <h1>바이브코딩 앱 전시회</h1>
-      <p className="story">졸업을 앞둔 겨울, 한봄의 교실에서<br/>AI와 함께 만든 두 작품을 소개합니다.</p>
+      <p className="story">졸업을 앞둔 겨울, 한봄의 교실에서<br/>AI와 함께 만든 세 작품을 소개합니다.</p>
       <a className="enter" href="#projects">작품 둘러보기 <Icon name="down"/></a>
     </div>
     <div className="scene-bar">
@@ -224,10 +224,10 @@ export default function Launcher(){
 }
 
 function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
- const kiosk=p.id==='kiosk',haru=p.id==='harugyeol';
- const primary=p.landingPath||p.stages[0]?.path||'';
+ const clinic=p.id==='clinic',kiosk=p.id==='kiosk',haru=p.id==='harugyeol';
+ const primary=clinic?'clinic/index.html':p.landingPath||p.stages[0]?.path||'';
  const launch=haru?submissionFor(p.id,primary)?.stagePath||primary:primary;
- const versions=haru?[...p.stages].reverse():p.stages;
+ const versions=clinic||haru?[...p.stages].reverse():p.stages;
  const previewCount=haru?2:versions.length;
  const revision=(s:Stage)=>{
    const link=submissionFor(p.id,s.path);
@@ -242,7 +242,7 @@ function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
  return <article hidden={hidden} className={'exhibit '+p.id} style={{'--accent':p.accent,'--contrast':foregroundFor(p.accent)} as CSSProperties}>
    <div className="print" aria-hidden="true">
      <InteractiveDots dotColor={haru?'#00df71':'#06aeff'} backgroundColor="#060d17"/>
-     {kiosk?<div className="rail-lockup"><img src="/assets/brand/korail-card-white-text.svg" alt="" draggable={false}/></div>:
+     {clinic?<img className="clinic-mark" src="/assets/brand/clinic.webp" alt="바로봄" draggable={false}/>:kiosk?<div className="rail-lockup"><img src="/assets/brand/korail-card-white-text.svg" alt="" draggable={false}/></div>:
       haru?<img className="leaf" src="/assets/brand/harugyeol-card-logo.svg" alt="" draggable={false}/>:<strong>{p.title.slice(0,1)}</strong>}
    </div>
    <div className="description">
@@ -252,7 +252,7 @@ function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
     <p>{kiosk?'수원역에서 열차를 고르고 모의 발권까지 체험하는 키오스크.':haru?'식단과 운동, 체중을 기록하고 일주일의 변화를 살펴보는 앱.':p.description}</p>
     <div className="entry-points">
       <a className="open-project" href={publicPath(launch)}>{haru?'완성본 열기':'작품 열기'}<Icon name="right"/></a>
-      {(kiosk||haru)&&<a href={'/showroom/'+p.id}><Icon name="gallery"/>이미지 쇼룸</a>}
+      {(kiosk||haru||clinic)&&<a href={'/showroom/'+p.id}><Icon name="gallery"/>이미지 쇼룸</a>}
     </div>
     <div className="versions">
       {versions.slice(0,previewCount).map(revision)}

@@ -18,6 +18,7 @@ type Progress = {sent: number; total: number; active: boolean; stopped: boolean}
 
 const releases=submissionEntries();
 const titles: Record<string,string> = {
+  welcome:'진료 선택',slots:'진료 시간',reviewVisit:'예약 확인',booked:'내 진료 예약',change:'예약 변경',cancel:'취소 확인',
   configure:'여정 선택', options:'열차 선택', review:'내용 확인', payment_pending:'모의 결제 중',
   fulfillment_pending:'발권 처리 중', complete:'발권 완료', empty:'열차 없음', payment_failed:'결제 실패',
   payment_unknown:'결제 결과 미확인', result_pending:'결제 결과 확인 중', print_error:'발권 오류',
@@ -42,7 +43,7 @@ function validEntry(e: Entry) {
     && [e.width,e.height,e.originalWidth,e.originalHeight].every(n => Number.isInteger(n) && n>0);
 }
 const number = (n:number) => String(n).padStart(2,'0');
-const nameOf = (e:Entry) => titles[e.screen] || e.screen;
+const nameOf = (e:Entry) => e.id==='clinic'&&e.screen==='review'?titles.reviewVisit:titles[e.screen] || e.screen;
 
 function Downloads({entry}: {entry:Entry}) {
   return <div className="showroom-actions">
@@ -110,8 +111,9 @@ function Viewer({items, index, change}: {items:Entry[]; index:number|null; chang
   </dialog>;
 }
 
-export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
-  const korail=project==='kiosk', name=korail?'다음역, 수원':'하루결';
+export default function Showroom({project}: {project:'kiosk'|'harugyeol'|'clinic'}) {
+  const korail=project==='kiosk', name=korail?'다음역, 수원':project==='clinic'?'바로봄':'하루결';
+  const labels=project==='clinic'?['초기안','디자인 개선']:harugyeolLabels;
   const [manifest,setManifest]=useState<Manifest|null>(null);
   const [error,setError]=useState('');
   const [version,setVersion]=useState<number|'all'>('all');
@@ -161,8 +163,8 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
   const items=all.filter(e=>version==='all'||e.version===version);
 
   const release=releases.find(r=>r.id===project&&r.version===version);
-  const versionLabel=version==='all'?'전체':'v'+version+' '+(harugyeolLabels[version]??'');
-  const appPath=release?'/'+release.stagePath.replace(/\.html$/,''):korail?'/kiosk-01':'/harugyeol/';
+  const versionLabel=version==='all'?'전체':'v'+version+' '+(labels[version]??'');
+  const appPath=release?'/'+release.stagePath.replace(/index\.html$/,'').replace(/\.html$/,''):korail?'/kiosk-01':'/'+project+'/';
 
   function chooseVersion(next:number|'all') {
     setVersion(next);
@@ -203,20 +205,21 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
       <title>{name} 이미지 쇼룸 | 한봄 디지털 발표회</title>
       <meta name="description" content={name+'의 화면을 순서대로 감상하고 한글 문서용 또는 원본 PNG로 저장하세요.'}/>
       <meta name="color-scheme" content="light dark"/>
-      <link rel="stylesheet" href="/assets/showroom.css?v=20261217-versions"/>
+      <link rel="stylesheet" href="/assets/showroom.css?v=20261230"/>
     </Head>
     <main className="showroom" data-showroom={project}>
       <header className="showroom-header">
         <a className="showroom-back" href="/#projects"><Icon name="back"/>한봄 디지털 발표회</a>
         <nav aria-label="이미지 쇼룸">
+          <a href="/showroom/clinic" aria-current={project==='clinic'?'page':undefined}>바로봄</a>
           <a href="/showroom/kiosk" aria-current={korail?'page':undefined}>다음역, 수원</a>
-          <a href="/showroom/harugyeol" aria-current={!korail?'page':undefined}>하루결</a>
+          <a href="/showroom/harugyeol" aria-current={project==='harugyeol'?'page':undefined}>하루결</a>
         </nav>
       </header>
       <section className="showroom-intro">
         <div className="showroom-landscape" aria-hidden="true"/>
         <h1>{name} <span>이미지 쇼룸</span></h1>
-        <p>{korail ? '수원에서 동대구까지, 여정 선택부터 모의 발권까지의 네 장면입니다.' : '버전별로 기록 과정을 살펴보고, 한글 문서에 넣을 작은 이미지나 원본을 받으세요.'}</p>
+        <p>{project==='clinic'?'진료 선택부터 예약 변경과 취소까지, 초기안 네 화면과 개선안 여섯 화면을 비교하세요.':korail ? '수원에서 동대구까지, 여정 선택부터 모의 발권까지의 네 장면입니다.' : '버전별로 기록 과정을 살펴보고, 한글 문서에 넣을 작은 이미지나 원본을 받으세요.'}</p>
         <div className="showroom-links">
           <button aria-haspopup="dialog" disabled={!items.length} onClick={()=>setViewer(0)}><Icon name="play"/>첫 화면부터 보기</button>
           <a href={appPath}>{release?'v'+release.version+' ':''}앱 체험하기<Icon name="open"/></a>
@@ -229,7 +232,7 @@ export default function Showroom({project}: {project:'kiosk'|'harugyeol'}) {
           {versions.length>1 ? <div className="showroom-tabs" role="group" aria-label="버전 선택">
             {([...versions,'all'] as const).map(v=>
               <button key={v} aria-pressed={version===v} disabled={progress?.active} onClick={()=>chooseVersion(v)}>
-                {v==='all'?'전체':<><span>v{v}</span>{harugyeolLabels[v]}</>}
+                {v==='all'?'전체':<><span>v{v}</span>{labels[v]}</>}
               </button>)}
           </div> : <strong>화면 순서</strong>}
           <div className="showroom-batch">

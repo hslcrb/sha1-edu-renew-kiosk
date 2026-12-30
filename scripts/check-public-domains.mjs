@@ -5,7 +5,7 @@ import {ORIGINS} from '../src/domains.mjs';
 import {capturePlan,DOCUMENT_FIT} from '../src/capture-plan.mjs';
 import {submissionEntries} from '../src/submissions.mjs';
 
-const pages=['/','/kiosk-01','/harugyeol/','/harugyeol/stage-1','/harugyeol/stage-2','/harugyeol/stage-3','/harugyeol/stage-4','/showroom/kiosk','/showroom/harugyeol'];
+const pages=['/','/clinic/','/clinic/first','/showroom/clinic','/kiosk-01','/harugyeol/','/harugyeol/stage-1','/harugyeol/stage-2','/harugyeol/stage-3','/harugyeol/stage-4','/showroom/kiosk','/showroom/harugyeol'];
 const aliases=[
   ['/하루결','/harugyeol/'],
   ['/하루결/stage-2?screen=meal','/harugyeol/stage-2?screen=meal'],
@@ -82,7 +82,7 @@ console.log('Both domains verified', {commit,pages:pages.length,aliases:aliases.
 if(process.argv.includes('--downloads')){
   // Verify the two report grids against their public manifest as well as
   // comparing both hosts. Each thumbnail must fit without cropping.
-  const report=entries.filter(e=>e.id==='harugyeol'&&[2,3].includes(e.version));
+  const report=entries.filter(e=>e.id==='clinic'||e.id==='harugyeol'&&[2,3].includes(e.version));
   for(let i=0;i<report.length;i+=3){
     await Promise.all(report.slice(i,i+3).map(async e=>{
       const png=await pair(e.href);

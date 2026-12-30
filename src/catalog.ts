@@ -2,6 +2,12 @@ type Project = {key:string;id:string;title:string;description:string;accent:stri
 type Metadata = {title:string;description:string;accent:string;landingPath?:string;labels:Record<string,string>};
 export const harugyeolLabels = ['초기안','디자인 개선','편의 개선','완성본'];
 const metadata:Record<string,Metadata> = {
+  "clinic": {
+    title: "바로봄",
+    description: "병원 진료 시간을 고르고, 예약을 확인하거나 변경하는 모의 예약 앱.",
+    accent: "#00b4a4",
+    labels: {"clinic/first.html":"v0 · 초기안", "clinic/index.html":"v1 · 디자인 개선"}
+  },
   "kiosk": {
     "title": "다음역, 수원",
     "description": "코레일 승차권 키오스크",
@@ -66,7 +72,7 @@ function catalogFromPaths(paths:string[]):Project[] {
     else groups.get(key).stages.push({path,label:info&&Object.hasOwn(info.labels,path)?info.labels[path]:stageName(path)});
   }
   const collator=new Intl.Collator("ko",{numeric:true,sensitivity:"base"});
-  return [...groups.values()].sort((a,b)=>(a.id==="kiosk"?-1:b.id==="kiosk"?1:collator.compare(a.title,b.title))).map(group=>{
+  return [...groups.values()].sort((a,b)=>(a.id==="clinic"?-1:b.id==="clinic"?1:a.id==="kiosk"?-1:b.id==="kiosk"?1:collator.compare(a.title,b.title))).map(group=>{
     group.stages.sort((a,b)=>{
       const aIndex=/\/index\.html?$/i.test(a.path), bIndex=/\/index\.html?$/i.test(b.path);
       return aIndex!==bIndex?(aIndex?-1:1):collator.compare(a.path,b.path);

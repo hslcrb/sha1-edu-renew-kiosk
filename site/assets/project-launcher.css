@@ -252,3 +252,19 @@
     display:block;
     background:center / cover url('/assets/winter/new-year-base.webp');
 }
+
+.clinic-mark {
+    display: block;
+    position: relative;
+    height: 95%;
+    max-width: 90%;
+    object-fit: contain;
+}
+.clinic .print {
+    background: #103644;
+}
+@media(min-width:1160px) {
+    .carousel .description {padding:22px}
+    .carousel .entry-points a {font-size:15px;padding-inline:13px}
+    .carousel .description p {min-height:5em}
+}
