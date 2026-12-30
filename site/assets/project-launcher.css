@@ -270,3 +270,81 @@
     .carousel .entry-points a {font-size:15px;padding-inline:13px}
     .carousel .description p {min-height:5em}
 }
+
+/* The school shot owns the entire viewport. The glass only appears after it. */
+@font-face {
+    font-family: RooftopTitle;
+    src: url('/assets/fonts/RooftopTitle.ttf') format("truetype");
+    font-display: swap;
+}
+.rooftop,.rooftop :is(canvas,video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.rooftop {
+    background: #070a22 center / cover url('/assets/winter/hanbom-first.jpg');
+}
+.rooftop[data-renderer=sky] {background-image:url('/assets/winter/hanbom-roof.jpg')}
+.rooftop :is(canvas,video) {visibility:hidden; object-fit:cover}
+.rooftop[data-renderer=live] .roof-live,
+.rooftop[data-renderer=film] video,
+.rooftop[data-renderer=sky] .roof-sky {visibility:visible}
+.rooftop p {
+    position:absolute;
+    inset:25% 5% auto;
+    transform:translateY(-50%);
+    text-align:center;
+    color:#fff7e3;
+    font:400 clamp(28px,min(3.45vw,6vh),86px)/1.65 RooftopTitle,var(--serif);
+    text-shadow:0 2px 6px #030620,0 3px 30px #00051b,0 0 26px #ffbf805e;
+    letter-spacing:.09em;
+    opacity:0;
+}
+.rooftop p:last-child {top:47%}
+.rooftop::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(#02041470,transparent 24% 78%,#020414ad);
+    pointer-events:none;
+}
+.opening[data-roof=true] :is(.mast,.scene-bar,.invitation) {transition:opacity 1.15s ease}
+.opening[data-intro=true] {cursor:pointer;min-height:0}
+.opening[data-intro=true] :is(.mast,.invitation,.scene-bar) {
+    visibility:hidden;
+    opacity:0;
+    pointer-events:none;
+    transition:none;
+}
+.opening[data-intro=false] .rooftop p {display:none}
+.opening[data-intro=true] .rooftop::after {
+    background:linear-gradient(#000 0 4.5%,transparent 4.5% 95.5%,#000 95.5%),
+               radial-gradient(ellipse,#05062000 48%,#03051c56);
+}
+.opening[data-roof=true] .scene-bar {text-shadow:0 1px 6px #000,0 1px 16px #010721}
+.scene-bar .replay {margin-left:-10px}
+@media(max-aspect-ratio: 4/5) {
+    .rooftop p {top:17%;font-size:clamp(21px,6.6vw,45px);letter-spacing:.085em}
+    .rooftop[data-renderer=film] {background:#06091d}
+    .rooftop[data-renderer=film] video {
+        top:50%;
+        transform:translateY(-50%);
+        height:min(100%,110vw);
+        mask-image:linear-gradient(transparent,#000 13% 87%,transparent);
+    }
+    .rooftop[data-renderer=film] p:last-child {top:82%}
+    .rooftop p span {display:block}
+    .rooftop p:last-child {top:53%}
+}
+@media(max-width:360px) {
+    .opening[data-roof=true] .watch {font-size:13px;gap:5px}
+}
+@media(max-height:570px) and (orientation:landscape) {
+    .opening[data-roof=true]:not([data-intro=true]) .invitation {top:43%}
+}
+@media(prefers-reduced-motion:reduce) {
+    .opening[data-roof=true] :is(.mast,.scene-bar,.invitation) {transition:none}
+}

@@ -7,7 +7,8 @@ import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {catalogFromPaths,catalogFromTree,foregroundFor,encodePath} from '../src/catalog';
 import {connect,THEME as THEME_KEY,type Link} from '../src/domain-link';
 import {useMusicBox} from '../src/launcher/use-music-box';
-import {WinterScenes, scenes} from '../src/launcher/winter-scenes';
+import {Rooftop} from '../src/launcher/rooftop';
+import {WinterScenes, scenes, SCENE_PLAYER, AUTO_ADVANCE} from '../src/launcher/winter-scenes';
 
 type Stage={path:string;label:string};
 type Project={key:string;id:string;title:string;description:string;accent:string;sourcePath:string;isFolder:boolean;stages:Stage[];landingPath?:string};
@@ -76,7 +77,16 @@ export default function Launcher(){
  const go=(index:number)=>setPageIndex(Math.max(0,Math.min(index,pageCount-1)));
  const selectView=(next:'carousel'|'list')=>{setPageIndex(0);setView(next);};
  const [scene,setScene]=useState(0);
- const newYear=scenes[scene].key==='new-year';
+ const rooftop=scenes[scene].key==='rooftop';
+ const newYear=rooftop||scenes[scene].key==='new-year';
+ const [intro,setIntro]=useState(true);
+ const [replay,setReplay]=useState(0);
+ const finish=useCallback(()=>setIntro(false),[]);
+ const restart=()=>{
+   setMenu(false);setWatch(false);setPaused(false);
+   setReplay(n=>n+1);setIntro(true);
+   hero.current?.scrollIntoView({behavior:'instant'});
+ };
  const [paused,setPaused]=useState(true);
  const [inView,setInView]=useState(true);
  const [watch,setWatch]=useState(false);
@@ -90,12 +100,19 @@ export default function Launcher(){
  useEffect(()=>{
    const motion=matchMedia('(prefers-reduced-motion: reduce)'),light=matchMedia('(prefers-color-scheme: light)');
    const syncLight=()=>setLightOS(light.matches);
-   const syncMotion=()=>setPaused(motion.matches);
+   const syncMotion=()=>{setPaused(motion.matches);if(motion.matches)finish()};
+   const skipWhenScrolling=()=>{if(window.scrollY>window.innerHeight*.16)finish()};
+   if(location.hash==='#projects')finish();
+   skipWhenScrolling();
+   window.addEventListener('scroll',skipWhenScrolling,{passive:true});
    const away=(e:PointerEvent)=>{if(!toolbar.current?.contains(e.target as Node))setMenu(false)};
    const key=(e:KeyboardEvent)=>{
      if(e.key==='Escape'){setMenu(false);setWatch(false)}
      if(e.target instanceof Element&&e.target.closest('input,button,a,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
-     if(window.scrollY<window.innerHeight*.6){
+     if(hero.current?.dataset.intro==='true'&&['Escape',' ','Enter'].includes(e.key)){
+       e.preventDefault();finish();return;
+     }
+     if(SCENE_PLAYER&&hero.current?.dataset.intro!=='true'&&window.scrollY<window.innerHeight*.6){
        if(e.key==='ArrowLeft')step(-1);
        if(e.key==='ArrowRight')step(1);
      }
@@ -109,16 +126,16 @@ export default function Launcher(){
    document.addEventListener('visibilitychange',syncScreen);
    document.addEventListener('pointerdown',away);document.addEventListener('keydown',key);
    return ()=>{
-     io.disconnect();light.removeEventListener('change',syncLight);motion.removeEventListener('change',syncMotion);
+     window.removeEventListener('scroll',skipWhenScrolling);io.disconnect();light.removeEventListener('change',syncLight);motion.removeEventListener('change',syncMotion);
      document.removeEventListener('visibilitychange',syncScreen);
      document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',key);
    };
  },[]);
  useEffect(()=>{
-   if(paused||!inView||newYear)return;
+   if(!AUTO_ADVANCE||paused||!inView||intro)return;
    const timer=setTimeout(()=>step(1),24000);
    return ()=>clearTimeout(timer);
- },[paused,inView,scene,newYear]);
+ },[paused,inView,scene,intro]);
 
  const soundLabel=music.unavailable?'오르골을 사용할 수 없습니다':music.playing?'오르골 끄기':'오르골 켜기';
  return <>
@@ -126,15 +143,16 @@ export default function Launcher(){
    <title>한봄 디지털 발표회 | 바이브코딩 앱 제작</title>
    <meta name="description" content="졸업을 앞둔 한봄고등학교 응용프로그래밍개발 수업에서 만든 바로봄, 다음역, 수원, 하루결을 만나 보세요."/>
    <meta name="color-scheme" content="light dark"/>
-   <link rel="preload" href="/assets/winter/new-year-base.webp" as="image"/>
-   <link rel="preload" href="/assets/winter/new-year.glb" as="fetch" crossOrigin="anonymous"/>
-   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-model"/>
+   <link rel="preload" href="/assets/winter/hanbom-first.jpg" as="image"/>
+   <link rel="preload" href="/assets/fonts/RooftopTitle.ttf" as="font" type="font/ttf" crossOrigin="anonymous"/>
+   <link rel="stylesheet" href="/assets/project-launcher.css?v=20261230-roof"/>
    <link rel="stylesheet" href="/assets/christmas-village.css?v=20261217"/>
   </Head>
   <div className="launcher-shell" id="top">
    <a className="launcher-skip" href="#projects">작품 바로가기</a>
-   <section className="opening" data-celebration={newYear} data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="새해 불꽃놀이와 겨울 발표회 소개">
-    <WinterScenes index={scene} paused={paused||!inView} day={day} snow={theme==='christmas'}/>
+   <section className="opening" data-intro={intro} data-roof={rooftop} onClick={intro?finish:undefined} data-celebration={newYear} data-paused={paused||!inView} data-watch={watch} ref={hero} aria-label="새해 불꽃놀이와 겨울 발표회 소개">
+    {rooftop?<Rooftop paused={paused||!inView} intro={intro} replay={replay} finish={finish}/>:
+     <WinterScenes index={scene} paused={paused||!inView} day={day} snow={theme==='christmas'}/>}
     <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
      <defs>
       <filter id="glass-rim" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
@@ -144,7 +162,7 @@ export default function Launcher(){
       </filter>
      </defs>
     </svg>
-    <header className="mast">
+    <header className="mast" inert={intro}>
       <a className="wordmark" href="#top"><Emblem/><span>한봄 디지털 발표회</span></a>
       <nav aria-label="발표회 설정">
        <a className="journal-link" href="/journal/" aria-label="작업일지" title="작업일지">
@@ -168,20 +186,21 @@ export default function Launcher(){
        <a className="github" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 새 탭"><Mark/><span>GitHub</span></a>
       </nav>
     </header>
-    <div className="invitation" inert={watch}>
+    <div className="invitation" inert={watch||intro}>
       {newYear?<p className="course celebration"><span/>2027 새해 특별전<span/></p>:<p className="course">2026 <span/> 응용프로그래밍개발</p>}
       <h1>바이브코딩 앱 전시회</h1>
       <p className="story">졸업을 앞둔 겨울, 한봄의 교실에서<br/>AI와 함께 만든 세 작품을 소개합니다.</p>
       <a className="enter" href="#projects">작품 둘러보기 <Icon name="down"/></a>
     </div>
-    <div className="scene-bar">
-      <div className="reel" role="group" aria-label="겨울 장면 선택">
+    <div className="scene-bar" inert={intro}>
+      {SCENE_PLAYER&&<div className="reel" role="group" aria-label="겨울 장면 선택">
         <button className="tool" aria-label="이전 풍경" onClick={()=>step(-1)}><Icon name="left"/></button>
         <div className="shot-name"><span>{scenes[scene].title}</span>
           <div className="frames">{scenes.map(({title},i)=><button key={title} aria-label={title} aria-pressed={scene===i} onClick={()=>setScene(i)}/>)}</div>
         </div>
         <button className="tool" aria-label="다음 풍경" onClick={()=>step(1)}><Icon name="right"/></button>
-      </div>
+      </div>}
+      {rooftop&&<button className="watch replay" onClick={restart}><Icon name="play"/>인트로 다시 보기</button>}
       <button className="watch" aria-pressed={watch} onClick={()=>setWatch(!watch)}>
         <Icon name={watch?'back':'expand'}/>{watch?'소개로 돌아가기':'풍경만 보기'}
       </button>

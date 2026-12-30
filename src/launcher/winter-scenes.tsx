@@ -4,7 +4,11 @@ import {ChristmasVillage} from './christmas-village';
 import {prepareNewYear,simpleShow} from './new-year';
 import {prepareScene, type Shot} from './diorama';
 
+// Keep the landscape controls separate from the project's card carousel.
+export const SCENE_PLAYER = false;
+export const AUTO_ADVANCE = false;
 export const scenes = [
+  {key:'rooftop',title:'한봄고 옥상'},
   {key:'new-year',title:'새해 불꽃놀이'},
   {key:'meadow',title:'별이 내리는 언덕'},
   {key:'hanok',title:'한옥의 겨울밤'},
