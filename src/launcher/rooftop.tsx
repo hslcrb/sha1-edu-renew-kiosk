@@ -59,7 +59,7 @@ export function Rooftop({paused,intro,replay,finish}:Props){
             gpu.abort();
             if(!state.current.intro||!film.canPlayType('video/mp4'))return useSky();
             switchTo('film');
-            if(!film.hasAttribute('src'))film.src='/assets/winter/hanbom-intro.mp4?v=7d7fa000';
+            if(!film.hasAttribute('src'))film.src='/assets/winter/hanbom-intro.mp4?v=e6d1d7e4';
             film.currentTime=seconds;
             playFilm();
             start();
