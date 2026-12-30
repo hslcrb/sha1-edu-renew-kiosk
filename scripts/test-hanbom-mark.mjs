@@ -5,7 +5,7 @@ import path from 'node:path';
 import {chromium} from 'playwright-core';
 import binary from '@sparticuz/chromium';
 
-for(const name of ['hanbom.svg','hanbom-white.svg']){
+for(const name of ['hanbom.svg','hanbom-white.svg','hanbomgo.svg']){
   const asset='assets/brand/'+name;
   assert(fs.readFileSync(asset).equals(fs.readFileSync('out/'+asset)),asset+' changed during export');
 }
@@ -56,5 +56,5 @@ try{
       }
     }
   }
-  console.log('Verified both original SVGs and 48 theme, display and header combinations.');
+  console.log('Verified all three original SVGs and 48 theme, display and header combinations.');
 }finally{await browser.close()}

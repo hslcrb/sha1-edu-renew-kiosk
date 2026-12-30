@@ -2,13 +2,17 @@
 
 [바이브코딩 앱 전시회](https://한봄바이브코딩앱제작.rhee.life/) · [작업일지](https://한봄바이브코딩앱제작.rhee.life/journal/) · [문서 자료실](https://한봄바이브코딩앱제작.rhee.life/docs/) · [개발기 합본 PDF](https://한봄바이브코딩앱제작.rhee.life/journal/hanbom-journal.pdf) · [작품 둘러보기](https://edu.kioskrenew.rhee.life/#projects) · [겨울 전시회 개발기](docs/development/2026-12-17-winter-exhibition.md) · [두 주소 연결 개발기](docs/development/2026-12-17-domain-compatibility.md)
 
-졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 세 작품을 소개합니다. 일곱 수문 위에 펼쳐지는 2027 새해 불꽃을 보고 바로봄, 승차권 키오스크, 하루결을 직접 체험할 수 있습니다. 다음 풍경을 누르면 설원 열차를 만납니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-4?demo=1)를 이용하세요.
+졸업을 앞두고 응용프로그래밍개발 과정을 마친 뒤, 수업에서 AI와 함께 만든 세 작품을 소개합니다. 한봄고 본관을 지나 옥상에서 2027 새해 불꽃을 보고 바로봄, 승차권 키오스크, 하루결을 직접 체험할 수 있습니다. 16초 인트로를 터치하거나 Esc 키로 건너뛸 수 있습니다. 수문과 설원 열차를 포함한 기존 풍경은 보존하고 풍경 넘기기와 자동 전환은 꺼 두었습니다. 같은 브라우저에서 한글 주소와 기존 주소를 연결하면 전시회 테마와 하루결의 같은 단계 기록을 이어서 쓸 수 있습니다. 연결이 차단되면 현재 주소에만 저장됩니다. 공용 PC에서 시연할 때는 [예시 기록으로 열기](https://한봄바이브코딩앱제작.rhee.life/harugyeol/stage-4?demo=1)를 이용하세요.
 
 ## 12월 30일 새해 특별전과 바로봄
 
-[병원 예약 체험](https://edu.kioskrenew.rhee.life/clinic/) · [초기안](https://edu.kioskrenew.rhee.life/clinic/first) · [이미지 쇼룸 10장](https://edu.kioskrenew.rhee.life/showroom/clinic?version=all) · [한글 보고서와 인쇄본, 제출용 HTML 두 개](docs/report/20261230병원진료예약/) · [바로봄 개발기](docs/development/2026-12-30-clinic.md) · [새해 불꽃 개발기](docs/development/2026-12-30-winter-fireworks.md) · [Blender 원본](art/blender/new-year.blend)
+[수원 전역 3D 탐방](https://twin.thehanbom.rhee.life/#aerial) · [본관 정면](https://twin.thehanbom.rhee.life/#front) · [간판을 포함한 Blender 편집본](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [지도 자료 출처](THIRD_PARTY_NOTICES.md)
 
-바로봄은 가상의 한봄병원에서 진료 일정을 잡고 바꾸는 모의 예약 앱입니다. 한국 시각으로 가장 빠른 시간부터 찾습니다. 예약은 현재 브라우저의 해당 주소와 버전에 한 건씩 저장됩니다. 실제 병원에 예약을 보내지 않습니다. 내려받은 달력 파일은 일정 변경 시 직접 수정해야 합니다.
+전시 카메라는 수원 탐방의 20.48km 사방 시가지와 61.44km 사방 주변 지형을 사용합니다. 건물과 도로 자료를 전시 시점에 맞춰 경량화했습니다. 전면 교표와 국문 교명은 두 모델에서 크기와 위치가 같습니다.
+
+[병원 예약 체험](https://edu.kioskrenew.rhee.life/clinic/) · [초기안](https://edu.kioskrenew.rhee.life/clinic/first) · [이미지 쇼룸 10장](https://edu.kioskrenew.rhee.life/showroom/clinic?version=all) · [한글 보고서와 인쇄본, 제출용 HTML 두 개](docs/report/20261230병원진료예약/) · [바로봄 개발기](docs/development/2026-12-30-clinic.md) · [옥상 촬영 개발기](docs/development/2026-12-30-hanbom-rooftop.md) · [수문 불꽃 개발기](docs/development/2026-12-30-winter-fireworks.md) · [Blender 원본](art/blender/new-year.blend)
+
+바로봄은 가상의 한봄병원에서 진료 일정을 잡고 바꾸는 모의 예약 앱입니다. 카드와 앱에서 Three.js로 재생하는 병원 GLB는 두 제출 HTML에도 들어 있습니다. 한국 시각으로 가장 빠른 시간부터 찾습니다. 예약은 현재 브라우저의 해당 주소와 버전에 한 건씩 저장됩니다. 실제 병원에 예약을 보내지 않습니다. 내려받은 달력 파일은 일정 변경 시 직접 수정해야 합니다.
 
 ```sh
 npm ci

@@ -81,3 +81,32 @@ for(const aspect of [390/844,768/1024,1,16/9,2.4]){
   }
 }
 console.log('Five camera aspect ratios, initial sign, rail clearance and field direction passed.');
+
+checkModel('winter/suwon-landmarks',[
+  'tapdong','gwonseon','station','hwaseo-stop','hwaseo','starfield','cityhall',
+  'paldal','stadium','palace','jangan','west-gate','hwahong','changnyong',
+],79490);
+const terrain=fs.readFileSync('site/assets/winter/suwon-terrain.bin');
+assert.equal(terrain.readUInt32LE(0),0x53555731);
+assert.equal(terrain.readUInt32LE(4),513**2);
+assert.equal(terrain.readUInt32LE(8),385**2);
+assert.equal(terrain.readUInt32LE(12),5248*3);
+const satellite=20+2*(513**2+385**2)+5248*3*4;
+assert.equal(terrain.readUInt16BE(satellite),0xffd8);
+assert.equal(terrain.readUInt32BE(satellite+terrain.readUInt32LE(16)),0x89504e47);
+const {outputFiles:[cityBundle]}=await build({
+  stdin:{contents:`export {addBuildings} from './src/launcher/suwon-buildings';
+      export {Scene,MeshBasicMaterial} from 'three';`,resolveDir:process.cwd()},
+  bundle:true,format:'esm',write:false,minify:true,
+});
+const {Scene,MeshBasicMaterial,addBuildings}=await import('data:text/javascript;base64,'+Buffer.from(cityBundle.contents).toString('base64'));
+const city=new Scene();
+addBuildings(city,Uint8Array.from(fs.readFileSync('site/assets/winter/suwon-buildings.bin')).buffer,new MeshBasicMaterial());
+assert.equal(city.children.length,119);
+assert.equal(city.children.reduce((total,node)=>total+node.geometry.index.count/3,0),402557);
+for(const {geometry:g} of city.children){
+  assert(Number.isFinite(g.boundingSphere.radius));
+  assert.equal(g.getAttribute('seed').count,g.getAttribute('position').count);
+  assert(g.index.array.every(i=>i<g.getAttribute('position').count));
+}
+console.log('All 14 landmarks, Suwon terrain, two street detail levels and 119 building cells passed.');
