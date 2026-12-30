@@ -2,6 +2,8 @@
 
 ## 현재 승인 범위
 
+2026-12-30 [결정 0009](docs/decisions/0009-new-year-clinic.md)에 따라 Blender 새해 특별전과 병원 진료 예약 앱, 쇼룸, 12월 30일 HWPX와 HTML 제출본, 개발기 및 단계별 자동 배포 확인을 포함한다. 병원 양식은 RHWP 오픈소스로 직접 편집한다.
+
 2026-12-17 [결정 0008](docs/decisions/0008-harugyeol-submission.md)에 따라 하루결 v2와 v3, 두 버전의 문서용 자동 캡처, 직접 설치한 RHWP로 지정 보고서를 편집하는 작업과 같은 폴더에 두 HTML을 올리는 작업을 포함한다. 기존 제출본과 템플릿을 보존한다.
 
 2026-12-17 [겨울 디지털 발표회 결정](docs/decisions/0005-winter-exhibition.md)에 따라 Next.js 런처와 코레일, 하루결 두 단계, 쇼룸, Blender 배경 및 추가 주소 한봄바이브코딩앱제작.rhee.life를 포함한다. [두 주소 연결 결정](docs/decisions/0006-domain-compatibility.md)에 따라 같은 브라우저에서 두 운영 주소의 테마와 같은 단계의 하루결 기록을 연결한다. [결정 0007](docs/decisions/0007-document-publishing.md)에 따라 작업일지, 문서 자료실, 인쇄용 합본을 기존 빌드에 포함한다. 정적 HTML은 초기 기록이며 현재 운영 화면은 pages/와 src/에서 수정한다.
