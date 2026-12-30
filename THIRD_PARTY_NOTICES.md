@@ -50,3 +50,10 @@
 - 바로봄의 화면 전환에 [GSAP 3.15.1](https://gsap.com/standard-license/)을 사용한다. 진료 선택과 달력, 위치 아이콘은 [Lucide React 1.96.0](https://lucide.dev/license)을 사용하며 제출 HTML 안에 패키지의 라이선스를 보존한다.
 - 전시회 작품 카드의 점 무늬는 기존 [InteractiveDots](src/components/ui/interactive-dots.tsx)를 사용한다. 출처는 [21st.dev의 Dots Pattern](https://21st.dev/@uilayout.contact/components/dots-pattern)이다.
 - [RHWP 0.9.3](https://github.com/edwardkim/rhwp)은 보고서 편집과 검수에 사용한 도구다. 병원과 구급차, 수문과 불꽃 궤적은 이 저장소의 Blender 제작 코드로 만들었다.
+
+## 한봄고 옥상의 열여섯 초
+
+- 병원 GLB와 학교 GLB를 [Three.js r188](https://github.com/mrdoob/three.js/tree/r188)로 표시한다. [MIT 라이선스](site/assets/three-LICENSE.txt)와 저작권 표기를 배포한다.
+- 학교 모형은 [한봄고 3D 탐방의 campus.glb](https://github.com/hslcrb/thehanbom/blob/353b7679811dfee6699b493932501705386cb3a6/public/campus.glb)에서 가져왔다. 원본 면과 교명을 유지하고 웹 전시를 위해 재질과 구역을 합쳤다.
+- [Adieu 2026의 공개 자산](https://github.com/hslcrb/adieu2026/tree/ab0952c3478aa596ccc7fd4301f7b0a0ecabbdcf/public)에서 무음 영상 fireworks.mp4와 sparks.mp4를 가져왔다. 재사용한 학교 및 영상 자료는 이 전시용으로 제공된 원본이며, 이 저장소 코드의 라이선스가 원본에 대한 추가 권리를 부여하지 않는다.
+- 고운바탕 보통 굵기에서 두 문장에 필요한 글리프만 추려 RooftopTitle로 제공한다. Copyright 2021 The Gowun Batang Project Authors. [SIL Open Font License 1.1](site/assets/fonts/GowunBatang-OFL.txt).
