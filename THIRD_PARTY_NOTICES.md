@@ -65,3 +65,9 @@
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), © [Overture Maps Foundation](https://docs.overturemaps.org/attribution/). 지도 데이터와 [건물 자료](site/assets/winter/suwon-buildings.bin)는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 제공한다. 보충한 저층 건물은 [Qian Shi 외 (2023)](https://doi.org/10.5281/zenodo.8174931), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 자료를 가공한 것이다. [원본 및 변환 과정](https://github.com/hslcrb/thehanbom/blob/8122e266ca93242371578c850b16a4aa4e7e0acd/docs/infill.md).
 - Contains modified Copernicus Sentinel data (2026). © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. [Mapzen Terrain Tiles 출처](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)와 [산지 격자 가공 기록](https://github.com/hslcrb/thehanbom/blob/8122e266ca93242371578c850b16a4aa4e7e0acd/docs/ridges.md).
+
+### 학교 식재와 거리, 교통
+
+- [탐방 원본의 조경 생성기](https://github.com/hslcrb/thehanbom/blob/8122e266ca93242371578c850b16a4aa4e7e0acd/landscape.js)에서 나무 모양, 배치와 잎·수피 자료를 가져왔다. [수목 자료](site/assets/winter/suwon-trees.bin)의 배치와 산림 경계는 위의 OpenStreetMap과 ESA WorldCover 자료에 기반한다. 지도에서 가공한 데이터에는 ODbL 1.0을 적용한다.
+- [학교와 수원의 원본 GLB 22개 및 지도 자료](https://github.com/hslcrb/thehanbom/tree/8122e266ca93242371578c850b16a4aa4e7e0acd/public)를 전시 카메라에 맞춰 변환했다. [거리와 수변](site/assets/winter/suwon-streets.glb), [실내와 교통](site/assets/winter/suwon-extras.glb)에 포함한 지도 데이터도 위의 ODbL 1.0 조건으로 제공한다.
+- 88번 버스 경유지의 출처는 경기버스정보 노선 200000107이다. [정류장 자료와 가상 운행 계산](https://github.com/hslcrb/thehanbom/blob/8122e266ca93242371578c850b16a4aa4e7e0acd/docs/bus.md)을 사용했다. 전시 속 차량 위치와 시각은 연출한 값이다.
