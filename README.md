@@ -8,7 +8,7 @@
 
 [수원 전역 3D 탐방](https://twin.thehanbom.rhee.life/#aerial) · [본관 정면](https://twin.thehanbom.rhee.life/#front) · [간판을 포함한 Blender 편집본](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [지도 자료 출처](THIRD_PARTY_NOTICES.md)
 
-전시 카메라는 수원 탐방의 20.48km 사방 시가지와 61.44km 사방 주변 지형을 사용합니다. 건물과 도로 자료를 전시 시점에 맞춰 경량화했습니다. 전면 교표와 국문 교명은 두 모델에서 크기와 위치가 같습니다.
+전시 카메라는 수원 탐방의 20.48km 사방 시가지와 61.44km 사방 주변 지형을 사용합니다. 원본 GLB 22개를 모두 사용하고 식재 313개와 원경 수목 11,639개를 배치했습니다. 건물과 도로, 실내와 멀리 보이는 모형은 옥상 시점에 맞춰 단순화했습니다. 전면 교표와 국문 교명은 두 모델에서 크기와 위치가 같습니다.
 
 [병원 예약 체험](https://edu.kioskrenew.rhee.life/clinic/) · [초기안](https://edu.kioskrenew.rhee.life/clinic/first) · [이미지 쇼룸 10장](https://edu.kioskrenew.rhee.life/showroom/clinic?version=all) · [한글 보고서와 인쇄본, 제출용 HTML 두 개](docs/report/20261230병원진료예약/) · [바로봄 개발기](docs/development/2026-12-30-clinic.md) · [옥상 촬영 개발기](docs/development/2026-12-30-hanbom-rooftop.md) · [수문 불꽃 개발기](docs/development/2026-12-30-winter-fireworks.md) · [Blender 원본](art/blender/new-year.blend)
 
