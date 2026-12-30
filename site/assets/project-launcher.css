@@ -285,9 +285,9 @@
     pointer-events: none;
 }
 .rooftop {
-    background: #070a22 center / cover url('/assets/winter/hanbom-first.jpg');
+    background: #070a22 center / cover url('/assets/winter/hanbom-first.jpg?v=6e54bfbd');
 }
-.rooftop[data-renderer=sky] {background-image:url('/assets/winter/hanbom-roof.jpg')}
+.rooftop[data-renderer=sky] {background-image:url('/assets/winter/hanbom-roof.jpg?v=ccc14cf4')}
 .rooftop :is(canvas,video) {visibility:hidden; object-fit:cover}
 .rooftop[data-renderer=live] .roof-live,
 .rooftop[data-renderer=film] video,
