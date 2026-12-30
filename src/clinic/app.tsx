@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HospitalModel } from './hospital-model';
 import { gsap } from 'gsap';
 import {
     ArrowLeft,
@@ -35,7 +36,7 @@ import {
 } from './schedule';
 
 type Screen = 'welcome' | 'slots' | 'review' | 'booked' | 'change' | 'cancel' | 'empty';
-type Props = { version: 0 | 1; artwork?: string; offline?: boolean };
+type Props = { version: 0 | 1; modelSrc?: string; offline?: boolean };
 const icons = [Bone, Stethoscope, ScanFace, Eye];
 const example = Date.parse('2026-12-30T09:04:00+09:00');
 
@@ -86,7 +87,7 @@ function Ticket({ visit }: { visit: Visit }) {
     );
 }
 
-export default function Clinic({ version, artwork = '/assets/brand/clinic.webp', offline = false }: Props) {
+export default function Clinic({ version, modelSrc, offline = false }: Props) {
     const [screen, setScreen] = useState<Screen>('welcome');
     const [saved, setSaved] = useState<Visit>(null);
     const [draft, setDraft] = useState<Visit>(null);
@@ -545,13 +546,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                     </div>
                 </section>
                 <aside className="clinic-scene" aria-label="한봄병원 방문 안내">
-                    <img
-                        className="hospital-model"
-                        src={artwork}
-                        width="1200"
-                        height="1000"
-                        alt="나무와 구급차가 있는 한봄병원 모형"
-                    />
+                    <HospitalModel className="hospital-model" src={modelSrc} still={demo} />
                     {!improved && modifying && saved ? (
                         <div className="glass-note previous">
                             <Clock3 />

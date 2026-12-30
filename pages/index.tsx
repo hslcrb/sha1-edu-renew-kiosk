@@ -1,3 +1,4 @@
+import {HospitalModel} from '../src/clinic/hospital-model';
 import {Emblem} from '../src/launcher/emblem';
 import {InteractiveDots} from '../src/components/ui/interactive-dots';
 import Head from 'next/head';
@@ -212,7 +213,7 @@ export default function Launcher(){
        const dx=t.clientX-start.x,dy=t.clientY-start.y;
        if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)go(active+(dx<0?1:-1))
      }}>
-      {projects.map((project,index)=><Exhibit key={project.key} project={project} hidden={carousel&&capacity>0&&(index<first||index>=first+perPage)}/>)}
+      {projects.map((project,index)=><Exhibit key={project.key} project={project} paused={paused} hidden={carousel&&capacity>0&&(index<first||index>=first+perPage)}/>)}
       {!projects.length&&<p>현재 공개된 프로젝트가 없습니다.</p>}
     </nav>
     <footer className="colophon">
@@ -223,7 +224,7 @@ export default function Launcher(){
  </>;
 }
 
-function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
+function Exhibit({project:p,hidden,paused}:{project:Project;hidden:boolean;paused:boolean}){
  const clinic=p.id==='clinic',kiosk=p.id==='kiosk',haru=p.id==='harugyeol';
  const primary=clinic?'clinic/index.html':p.landingPath||p.stages[0]?.path||'';
  const launch=haru?submissionFor(p.id,primary)?.stagePath||primary:primary;
@@ -242,7 +243,7 @@ function Exhibit({project:p,hidden}:{project:Project;hidden:boolean}){
  return <article hidden={hidden} className={'exhibit '+p.id} style={{'--accent':p.accent,'--contrast':foregroundFor(p.accent)} as CSSProperties}>
    <div className="print" aria-hidden="true">
      <InteractiveDots dotColor={clinic?'#32e6bb':haru?'#00df71':'#06aeff'} backgroundColor="#060d17"/>
-     {clinic?<img className="clinic-mark" src="/assets/brand/clinic.webp" alt="바로봄" draggable={false}/>:kiosk?<div className="rail-lockup"><img src="/assets/brand/korail-card-white-text.svg" alt="" draggable={false}/></div>:
+     {clinic?<HospitalModel className="clinic-mark" still={paused}/>:kiosk?<div className="rail-lockup"><img src="/assets/brand/korail-card-white-text.svg" alt="" draggable={false}/></div>:
       haru?<img className="leaf" src="/assets/brand/harugyeol-card-logo.svg" alt="" draggable={false}/>:<strong>{p.title.slice(0,1)}</strong>}
    </div>
    <div className="description">

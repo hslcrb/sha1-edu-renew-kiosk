@@ -260,7 +260,7 @@
     margin: auto;
     width: 90%;
     height: 98%;
-    object-fit: contain;
+    pointer-events: auto;
 }
 .clinic .print {
     background: #103644;

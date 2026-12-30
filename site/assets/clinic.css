@@ -215,10 +215,12 @@ body:has(.clinic-app) {
 }
 .hospital-model {
     display: block;
+    aspect-ratio: 6 / 5;
+    touch-action: pan-y pinch-zoom;
     width: 110%;
     margin-left: -4%;
     height: auto;
-    filter: saturate(135%) drop-shadow(0 28px 22px #24668530);
+    filter: drop-shadow(0 28px 22px #24668530);
 }
 .glass-note {
     position: absolute;

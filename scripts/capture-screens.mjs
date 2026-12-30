@@ -100,7 +100,7 @@ async function render(base,e){
   await capture(e,e.screen,e.index,kiosk,ready);
  }else if(e.id==='clinic'){
   const viewport={width:1120,height:834};
-  const ready='!!document.querySelector(".clinic-app[data-ready=true][data-demo=true][data-screen='+e.screen+']")';
+  const ready='!!document.querySelector(".clinic-app[data-ready=true][data-demo=true][data-screen='+e.screen+'] canvas:is([data-model=webgl],[data-model=software])")';
   await navigate('about:blank',viewport,'true');
   await navigate(base+e.submissionHref+'#demo=1&screen='+e.screen,viewport,ready);
   await fonts(['Pretendard GOV']);

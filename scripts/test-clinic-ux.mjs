@@ -19,6 +19,7 @@ try {
     const page=await browser.newPage({viewport:{width:1366,height:840},reducedMotion:'no-preference'});
     const errors=[];
     page.setDefaultTimeout(14000);
+    page.setDefaultNavigationTimeout(45000);
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',route=>{
         const url=new URL(route.request().url());
@@ -69,10 +70,12 @@ try {
             await page.goto('about:blank');
             await page.goto(base+file+'#demo=1&screen='+view);
             await screen(view);
+            // On a narrow viewport the model is hidden on all but the first screen.
+            await page.locator('canvas.hospital-model:is([data-model=webgl],[data-model=software])').waitFor();
             assert(await page.evaluate(async ()=>{
                 const faces=await document.fonts.load('16px "Pretendard GOV"','바로봄');
                 await document.fonts.ready;
-                return faces.length>0 && [...document.images].some(i=>i.src.startsWith('data:image/webp')&&i.naturalWidth>0);
+                return faces.length>0 && document.querySelector('canvas.hospital-model').width>0;
             }),file+' missing embedded resources');
             for(const width of [320,390,768,920,1120,1440]){
                 await page.setViewportSize({width,height:844});

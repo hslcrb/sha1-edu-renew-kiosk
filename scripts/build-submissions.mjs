@@ -188,6 +188,7 @@ function verify(name,content){
   if(/url\(\s*["']?(?!["']?data:)/i.test(css))throw Error('Unexpected standalone CSS resource: '+name);
  }
  if(!content.includes('data:font/woff2;base64,')||!content.includes(policy))throw Error('Offline resources missing: '+name);
+ if(content.includes('data-project="clinic"')&&!content.includes('data:model/gltf-binary;base64,Z2xURg'))throw Error('Missing embedded hospital GLB: '+name);
  if(content.includes('data-project="korail"')&&(!content.includes('data:font/ttf;base64,')||!content.includes('data:image/svg+xml;base64,')))throw Error('Offline Korail assets missing: '+name);
  const n=Buffer.byteLength(content);if(n>24*1024*1024)throw Error('Pages asset too large: '+name);
  return {file:name,bytes:n,sha256:sha(Buffer.from(content))};
@@ -197,14 +198,14 @@ const outputs = new Map([['harugyeol.html',haru]]);
 const bundles={korail:kiosk,harugyeol:haru};
 for(const entry of submissionEntries()){
  if(entry.bundle==='clinic'){
-  const art=data('image/webp',bytes('site/assets/brand/clinic.webp'));
+  const model=data('model/gltf-binary',bytes('site/assets/brand/clinic.glb'));
   const css=read('site/assets/clinic.css').replace(/@font-face\s*\{[^{}]*\}/gi,'');
   const js=await bundle('clinic-v'+entry.version,`
     import {createRoot} from 'react-dom/client';
     import Clinic from './src/clinic/app';
-    createRoot(document.getElementById('root')).render(<Clinic version={${entry.version}} artwork={${JSON.stringify(art)}} offline/>);
+    createRoot(document.getElementById('root')).render(<Clinic version={${entry.version}} modelSrc={${JSON.stringify(model)}} offline/>);
   `);
-  const notes=read('node_modules/lucide-react/LICENSE')+'\nGSAP Standard License https://gsap.com/standard-license/';
+  const notes=read('node_modules/three/LICENSE')+'\n'+read('node_modules/lucide-react/LICENSE')+'\nGSAP Standard License https://gsap.com/standard-license/';
   outputs.set(entry.filename,html({name:'clinic',title:'바로봄 | '+entry.title,css,js,faces:[font139],initialRoute:entry.initialRoute,notes}));
   continue;
  }
