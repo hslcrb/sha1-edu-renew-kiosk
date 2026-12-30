@@ -13,6 +13,11 @@ body:has(.clinic-app) {
     --muted: #425f70;
     --teal: #006d66;
     --edge: 1px solid #ffffffaa;
+    --focus: #075e91;
+    --glass: linear-gradient(122deg, #f4fffd8a, #cffff643 60%, #b3f0e557);
+    --radius: 16px;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--teal);
     color-scheme: light;
     color: var(--ink);
     min-height: 100svh;
@@ -61,7 +66,7 @@ body:has(.clinic-app) {
     opacity: 0.72;
 }
 .clinic-app :is(button, a):focus-visible {
-    outline: 3px solid #0467ac;
+    outline: 3px solid var(--focus);
     outline-offset: 4px;
 }
 .clinic-app svg {
@@ -85,15 +90,14 @@ body:has(.clinic-app) {
 .clinic-app .brand {
     font-size: 28px;
     font-weight: 850;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.035em;
     gap: 6px;
 }
 .clinic-header nav,
 .glass-note,
 .clinic-app .department,
 .visit-ticket {
-    border: var(--edge);
-    background: linear-gradient(135deg, #ffffffa8, #ffffff4a);
+    background: var(--glass);
     box-shadow:
         inset 0 1px 1px #fff9,
         inset 0 -1px 2px #d7ffff7a,
@@ -103,7 +107,7 @@ body:has(.clinic-app) {
 }
 .clinic-header nav {
     display: flex;
-    gap: 3px;
+    gap: 0;
     padding: 5px;
     border-radius: 48px;
     position: absolute;
@@ -123,8 +127,6 @@ body:has(.clinic-app) {
     border-radius: 50%;
 }
 .clinic-header nav [aria-pressed='true'] {
-    background: #fff;
-    box-shadow: 0 2px 9px #044d6017;
     color: var(--teal);
 }
 .clinic-header .help {
@@ -147,48 +149,31 @@ body:has(.clinic-app) {
     max-width: 554px;
     perspective: 1000px;
 }
-.clinic-app .location {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 17px;
-    font-weight: 700;
-    color: #145e62;
-    margin-bottom: 20px;
-}
-.location span {
-    background: #10776913;
-    border-radius: 8px;
-    padding: 3px 9px;
-    font-size: 13px;
-    letter-spacing: -0.01em;
-}
 .clinic-app h1 {
-    font-size: clamp(34px, 3.6vw, 48px);
+    font-size: 2.75rem;
     line-height: 1.19;
-    letter-spacing: -0.065em;
+    letter-spacing: -0.035em;
     font-weight: 795;
     outline: 0;
     text-wrap: balance;
 }
 .clinic-app[data-screen='welcome'] h1 {
-    font-size: clamp(40px, 4.6vw, 63px);
+    font-size: 3.25rem;
 }
 .content-panel > p,
 .clinic-app dialog p {
     color: var(--muted);
     margin-top: 14px;
-    font-size: clamp(16px, 1.42vw, 19px);
+    font-size: 1.125rem;
     line-height: 1.6;
 }
 .department-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: clamp(26px, 4vh, 46px);
 }
 .clinic-app .department {
-    border-radius: 24px;
+    border-radius: var(--radius);
     justify-content: flex-start;
     gap: 15px;
     padding: 22px 18px;
@@ -224,18 +209,6 @@ body:has(.clinic-app) {
     height: 27px;
     stroke-width: 1.85;
 }
-.department:nth-child(2) i {
-    background: #d8eaff;
-    color: #356aaf;
-}
-.department:nth-child(3) i {
-    background: #ffe5d7;
-    color: #af562e;
-}
-.department:nth-child(4) i {
-    background: #e7e1ff;
-    color: #7051b2;
-}
 .clinic-scene {
     position: relative;
     min-width: 0;
@@ -256,9 +229,9 @@ body:has(.clinic-app) {
     gap: 16px;
     font-weight: 730;
     font-size: 17px;
-    border-radius: 24px;
+    border-radius: var(--radius);
     padding: 15px 23px;
-    background: linear-gradient(133deg, #ffffffc7, #efffff83);
+    background: var(--glass);
 }
 .glass-note svg {
     width: 32px;
@@ -271,7 +244,7 @@ body:has(.clinic-app) {
 .clinic-footer {
     padding: 16px 0 22px;
     font-size: 14px;
-    color: #406270;
+    color: #284e5b;
     gap: 10px;
 }
 .clinic-footer a {
@@ -346,7 +319,8 @@ body:has(.clinic-app) {
 }
 .clinic-app :is(.time-grid, .dates) button:disabled {
     background: #bed6dc4f;
-    color: #4b6472;
+    color: #45616a;
+    opacity: 1;
     text-decoration: line-through;
 }
 .hint {
@@ -365,7 +339,7 @@ body:has(.clinic-app) {
 .clinic-app .primary,
 .clinic-app .secondary {
     min-height: 56px;
-    border-radius: 17px;
+    border-radius: var(--radius);
     font-weight: 720;
     font-size: 18px;
     margin-top: 18px;
@@ -402,7 +376,7 @@ body:has(.clinic-app) {
     height: 40px;
 }
 .visit-ticket {
-    border-radius: 26px;
+    border-radius: var(--radius);
     margin-top: 24px;
     padding: 26px 30px;
     font-size: 19px;
@@ -418,10 +392,12 @@ body:has(.clinic-app) {
     width: 21px;
 }
 .visit-ticket strong {
-    display: block;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
     font-weight: 750;
-    font-size: clamp(54px, 6vw, 78px);
-    letter-spacing: -0.065em;
+    font-size: 4.5rem;
+    letter-spacing: -0.035em;
     line-height: 1.22;
     border-bottom: 1px dashed #82b4b4;
     padding-bottom: 15px;
@@ -439,7 +415,7 @@ body:has(.clinic-app) {
     color: var(--ink);
     background: #e8f9f9;
     border: var(--edge);
-    border-radius: 26px;
+    border-radius: var(--radius);
     max-width: min(430px, 92%);
     padding: 30px;
 }
@@ -486,7 +462,7 @@ body:has(.clinic-app) {
     background: white;
 }
 @media (hover: hover) {
-    .clinic-app .department:hover {
+    .classic .department:hover {
         background: #fffd;
         transform: translateY(-4px);
         box-shadow: 0 12px 26px #10716917;
@@ -549,20 +525,21 @@ body:has(.clinic-app) {
         width: 30px;
     }
     .clinic-header .help {
-        width: 36px;
+        width: 44px;
     }
     .clinic-header .help span {
         display: none;
     }
     .clinic-header nav {
-        position: static;
+        position: relative;
+        left: auto;
         transform: none;
-        padding: 3px;
+        padding: 5px;
     }
     .clinic-header nav button {
         width: 82px;
         font-size: 14px;
-        min-height: 39px;
+        min-height: 44px;
     }
     .clinic-scene {
         width: 100%;
@@ -609,13 +586,9 @@ body:has(.clinic-app) {
     }
 }
 @media (max-width: 540px) {
-    .clinic-app .location {
-        font-size: 15px;
-        margin-bottom: 14px;
-    }
     .clinic-app h1,
     .clinic-app[data-screen='welcome'] h1 {
-        font-size: clamp(27px, 8.6vw, 39px);
+        font-size: 2rem;
     }
     .content-panel > p {
         font-size: 15px;
@@ -627,15 +600,12 @@ body:has(.clinic-app) {
         margin-top: 23px;
     }
     .clinic-app .department {
-        display: grid;
-        grid-template-columns: 1fr 18px;
         gap: 7px;
         padding: 14px;
         border-radius: 18px;
         font-size: 17px;
     }
     .department i {
-        grid-column: 1/3;
         width: 36px;
         height: 36px;
     }
@@ -674,10 +644,10 @@ body:has(.clinic-app) {
         width: 25px;
     }
     .clinic-header nav button {
-        width: 72px;
+        width: 68px;
     }
     .clinic-app .help {
-        width: 28px;
+        width: 44px;
     }
     .clinic-main {
         padding-top: 24px;
@@ -686,7 +656,183 @@ body:has(.clinic-app) {
         font-size: 13px;
     }
 }
+/* One shared schedule, with the next visit aligned down the right edge. */
+.clinic-app ::selection {
+    background: #07554f;
+    color: #f3fffd;
+}
+.clinic-header nav::before {
+    content: '';
+    position: absolute;
+    inset: 5px auto 5px 5px;
+    width: calc(50% - 5px);
+    background: #f5fffdc7;
+    box-shadow:
+        inset 0 1px 2px white,
+        0 3px 9px #164f5a15;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.clinic-header nav[data-appointments='true']::before {
+    transform: translateX(100%);
+}
+.clinic-header nav button {
+    position: relative;
+}
+.modern .department-list {
+    gap: 0;
+    padding: 0 18px;
+    background: var(--glass);
+    border: var(--edge);
+    border-radius: var(--radius);
+    backdrop-filter: blur(14px) saturate(130%);
+}
+.modern .department {
+    padding: 13px 4px;
+    gap: 14px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-radius: 0;
+}
+.modern .department + .department {
+    border-top: 1px solid #17535826;
+}
+.modern .department:focus-visible {
+    outline-offset: -2px;
+    border-radius: 8px;
+}
+.modern .department i {
+    background: transparent;
+    color: var(--teal);
+    width: 32px;
+    height: auto;
+}
+.modern .department > svg {
+    margin: 0;
+    width: 17px;
+    color: var(--teal);
+    transition: transform 0.18s ease-out;
+}
+.modern .first-time {
+    margin-left: auto;
+    font-size: 1.0625rem;
+    color: #005750;
+    font-weight: 690;
+    text-align: right;
+}
+.visit-ticket strong small {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+}
+.clinic-app .existing-visit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: #114c52;
+    font-size: 0.975rem;
+}
+.existing-visit strong {
+    margin-left: 6px;
+}
+.existing-visit svg {
+    width: 18px;
+}
+.clinic-app .month-start {
+    font-size: 1rem;
+    line-height: 25px;
+}
+.clinic-app .hint button {
+    color: #005750;
+}
+.clinic-app button:enabled:active {
+    transform: scale(0.985);
+}
+@media (hover: hover) {
+    .modern .department:hover {
+        background: #f4fffd55;
+        color: var(--teal);
+    }
+    .modern .department:hover > svg {
+        transform: translateX(3px);
+    }
+    .clinic-app .secondary:hover {
+        background: #f6fffe;
+        border-color: currentColor;
+    }
+    .clinic-app :is(.help, .back, .download, .hint button, .clinic-footer a):hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+}
+@media (max-width: 1120px) {
+    .clinic-app[data-screen='welcome'] h1 {
+        font-size: 2.75rem;
+    }
+    .content-panel > p {
+        font-size: 1rem;
+    }
+}
+@media (max-width: 540px) {
+    .clinic-app[data-screen='welcome'] h1 {
+        font-size: 2rem;
+    }
+    .modern .department-list {
+        padding: 0 10px;
+    }
+    .modern .department {
+        gap: 9px;
+        padding: 11px 2px;
+    }
+    .modern .first-time {
+        font-size: 0.9375rem;
+    }
+    .modern .department i {
+        width: 26px;
+    }
+    .clinic-app .existing-visit {
+        font-size: 0.875rem;
+    }
+    .clinic-app .visit-ticket strong {
+        font-size: 3.375rem;
+    }
+    .clinic-app .month-start {
+        font-size: 0.875rem;
+    }
+}
+@media (max-width: 365px) {
+    .modern .department {
+        gap: 6px;
+    }
+    .modern .department i {
+        display: none;
+    }
+    .clinic-app .dates button {
+        padding-inline: 0;
+    }
+    .clinic-app .doctor-list button {
+        gap: 3px;
+        padding-inline: 3px;
+    }
+    .clinic-header nav button {
+        width: 61px;
+    }
+}
+@media (min-width: 851px) {
+    .clinic-app[data-screen='change'] .clinic-main {
+        padding-block: 32px;
+    }
+}
 @media (prefers-reduced-motion: reduce) {
+    .clinic-header nav::before,
+    .modern .department > svg {
+        transition: none;
+    }
     .clinic-app button,
     .clinic-app a {
         transition: none !important;

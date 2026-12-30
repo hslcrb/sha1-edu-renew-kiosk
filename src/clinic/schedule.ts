@@ -50,6 +50,8 @@ export function earliest(now: number, dept: number, doctor?: number, saved?: Vis
     for (let i = 0; i < 28; i++) {
         const day = plus(today(now), i);
         for (const time of times) {
+            // Recommend a different hour first. A doctor-only change is still selectable.
+            if (saved && saved.day === day && saved.time === time) continue;
             for (const person of doctor === undefined ? [0, 1] : [doctor]) {
                 const v = { day, time, dept, doctor: person };
                 if (available(v, now, saved)) return v;

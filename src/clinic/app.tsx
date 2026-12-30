@@ -14,7 +14,6 @@ import {
     Clock3,
     Download,
     Eye,
-    Hospital,
     MapPin,
     ScanFace,
     Stethoscope,
@@ -56,6 +55,13 @@ function Brand() {
     );
 }
 
+function nextLabel(visit: Visit, first: string) {
+    const { month, day } = label(visit.day);
+    const when =
+        visit.day === first ? '오늘' : visit.day === plus(first, 1) ? '내일' : month + '월 ' + day + '일';
+    return when + ' ' + visit.time;
+}
+
 function Ticket({ visit }: { visit: Visit }) {
     const clinic = clinics[visit.dept];
     return (
@@ -64,7 +70,10 @@ function Ticket({ visit }: { visit: Visit }) {
                 <CalendarDays />
                 {longDate(visit.day)}
             </div>
-            <strong>{visit.time}</strong>
+            <strong>
+                <time dateTime={visit.day + 'T' + visit.time + ':00+09:00'}>{visit.time}</time>
+                <small>한국 시간</small>
+            </strong>
             <div>
                 <MapPin />
                 한봄병원 {clinic.room}
@@ -95,6 +104,18 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
     const place = clinics[draft?.dept ?? saved?.dept ?? 0];
     const first = today(now);
     const expired = !!saved && startTime(saved) <= now;
+    const outdated = !!draft?.time && !available(draft, now, saved);
+    const changeSummary = improved && modifying && (
+        <p className="existing-visit">
+            <Clock3 aria-hidden="true" />
+            <span>
+                기존 예약{' '}
+                <strong>
+                    {longDate(saved.day)} {saved.time} · {place.doctors[saved.doctor]}
+                </strong>
+            </span>
+        </p>
+    );
 
     useEffect(() => {
         const query = new URLSearchParams(location.hash.slice(1));
@@ -147,20 +168,19 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
         window.scrollTo(0, 0);
         if (!improved || demo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const ctx = gsap.context(() => {
-            const intro = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
-            intro.from('.content-panel', { y: 16, opacity: 0, duration: 0.4 });
-            if (screen === 'welcome') {
-                intro
-                    .from('.hospital-model', { y: 32, rotation: 3, scale: 0.93, opacity: 0, duration: 0.78 }, 0)
-                    .from('.department', { y: 14, opacity: 0, stagger: 0.05, duration: 0.4 }, 0.1);
-            } else if (screen === 'booked') {
-                intro
-                    .from(
-                        '.visit-ticket',
-                        { rotationX: -18, scale: 0.92, transformOrigin: '50% 0%', duration: 0.46 },
-                        0.08,
-                    )
-                    .from('.confirmed', { scale: 0.3, opacity: 0, ease: 'back.out(2)', duration: 0.36 }, 0.17);
+            // Leave every action usable during the transition. Only the receipt unfolds.
+            if (screen === 'booked' && el.querySelector('.visit-ticket')) {
+                gsap.timeline({ defaults: { ease: 'expo.out', clearProps: 'transform,opacity' } })
+                    .from('.visit-ticket', { rotationX: -10, y: 8, transformOrigin: '50% 0%', duration: 0.32 })
+                    .from('.confirmed', { scale: 0.6, opacity: 0.5, duration: 0.23 }, 0.08);
+            } else if (screen !== 'welcome') {
+                gsap.from('.content-panel', {
+                    y: 6,
+                    opacity: 0.82,
+                    duration: 0.2,
+                    ease: 'expo.out',
+                    clearProps: 'transform,opacity',
+                });
             }
         }, el);
         return () => ctx.revert();
@@ -203,7 +223,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
         const basic = { ...draft, day, doctor };
         const time = times.find((t) => available({ ...basic, time: t }, now, saved));
         setDraft({ ...basic, time: improved && time ? time : '' });
-        setMessage('');
+        setMessage(time ? '' : '이날은 빈 시간이 없어요. 다른 날짜나 선생님을 선택해 주세요.');
     }
     function jump(n: number) {
         const start = plus(first, n * 7);
@@ -249,7 +269,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                     <Brand />
                     바로봄
                 </button>
-                <nav aria-label="예약 메뉴">
+                <nav aria-label="예약 메뉴" data-appointments={appointments}>
                     <button aria-pressed={!appointments} onClick={home}>
                         진료 예약
                     </button>
@@ -276,12 +296,12 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                     )}
                     {screen === 'welcome' && (
                         <>
-                            <div className="location">
-                                <Hospital />
-                                수원 한봄병원<span>모의 예약</span>
-                            </div>
                             <h1 tabIndex={-1}>
-                                {saved ? '예약이 있어요' : improved ? '어디가 불편하세요?' : '진료과를 선택하세요'}
+                                {saved
+                                    ? '예약이 있어요'
+                                    : improved
+                                      ? '어디가 불편하세요?'
+                                      : '진료과를 선택하세요'}
                             </h1>
                             {saved ? (
                                 <>
@@ -299,12 +319,18 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                 <>
                                     <p>
                                         {improved
-                                            ? '불편한 곳을 고르면 가장 빠른 진료 시간을 찾아드려요.'
-                                            : '진료과를 고른 뒤 담당자와 진료 시간을 정해 주세요.'}
+                                            ? '수원 한봄병원의 가장 빠른 예약 시간이에요.'
+                                            : '수원 한봄병원에서 진료과와 담당자, 진료 시간을 정해 주세요.'}
                                     </p>
-                                    <div className="department-list">
+                                    <div
+                                        className="department-list"
+                                        role="group"
+                                        aria-label="진료과 선택"
+                                        aria-busy={!now}
+                                    >
                                         {clinics.map((c, i) => {
                                             const Icon = icons[i];
+                                            const next = improved && now ? earliest(now, i) : null;
                                             return (
                                                 <button
                                                     className="department"
@@ -319,6 +345,11 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                                         {improved ? c.area : c.name}
                                                         {improved && <small>{c.name}</small>}
                                                     </span>
+                                                    {improved && (
+                                                        <span className="first-time">
+                                                            {next ? nextLabel(next, first) : '시간 확인 중'}
+                                                        </span>
+                                                    )}
                                                     <ChevronRight />
                                                 </button>
                                             );
@@ -334,6 +365,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                             <p>
                                 {place.name} · {place.room}
                             </p>
+                            {changeSummary}
                             <div className="doctor-list" role="group" aria-label="담당자">
                                 {place.doctors.map((doctor, i) => (
                                     <button
@@ -341,16 +373,27 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                         aria-pressed={draft.doctor === i}
                                         onClick={() => select(draft.day, i)}
                                     >
+                                        {improved && draft.doctor === i && (
+                                            <Check size={17} aria-hidden="true" />
+                                        )}
                                         {doctor} 선생님
                                     </button>
                                 ))}
                             </div>
                             <div className="week-title">
-                                <strong>{longDate(draft.day)}</strong>
-                                <button disabled={week === 0} aria-label="이전 주" onClick={() => jump(week - 1)}>
+                                <strong aria-live="polite">{longDate(draft.day)}</strong>
+                                <button
+                                    disabled={week === 0}
+                                    aria-label="이전 주"
+                                    onClick={() => jump(week - 1)}
+                                >
                                     <ChevronLeft />
                                 </button>
-                                <button disabled={week === 3} aria-label="다음 주" onClick={() => jump(week + 1)}>
+                                <button
+                                    disabled={week === 3}
+                                    aria-label="다음 주"
+                                    onClick={() => jump(week + 1)}
+                                >
                                     <ChevronRight />
                                 </button>
                             </div>
@@ -370,7 +413,9 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                             onClick={() => select(day, draft.doctor)}
                                         >
                                             {day === first ? '오늘' : info.weekday}
-                                            <b>{info.day}</b>
+                                            <b className={info.day === 1 ? 'month-start' : undefined}>
+                                                {info.day === 1 ? info.month + '/1' : info.day}
+                                            </b>
                                         </button>
                                     );
                                 })}
@@ -379,9 +424,12 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                 {times.map((time) => (
                                     <button
                                         key={time}
-                                        aria-pressed={time === draft.time}
+                                        aria-pressed={!outdated && time === draft.time}
                                         disabled={!available({ ...draft, time }, now, saved)}
-                                        onClick={() => setDraft({ ...draft, time })}
+                                        onClick={() => {
+                                            setDraft({ ...draft, time });
+                                            setMessage('');
+                                        }}
                                     >
                                         {time}
                                     </button>
@@ -396,8 +444,12 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                 )}
                                 취소선은 예약 불가
                             </div>
-                            <button className="primary" disabled={!draft.time} onClick={confirm}>
-                                {draft.time} {modifying ? '변경 내용 확인' : '예약 내용 확인'}
+                            <button className="primary" disabled={!draft.time || outdated} onClick={confirm}>
+                                {outdated
+                                    ? '다른 시간을 골라 주세요'
+                                    : !draft.time
+                                      ? '진료 시간을 골라 주세요'
+                                      : draft.time + (modifying ? ' 변경 내용 확인' : ' 예약 내용 확인')}
                                 <ArrowRight />
                             </button>
                         </>
@@ -410,6 +462,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                                     ? '확정할 때까지 원래 예약은 유지돼요.'
                                     : '모의 진료 일정입니다. 실제 예약은 접수되지 않아요.'}
                             </p>
+                            {changeSummary}
                             <Ticket visit={draft} />
                             <button className="primary" onClick={confirm}>
                                 {modifying ? '변경 확정' : '모의 예약 확정'}
@@ -487,7 +540,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                         </>
                     )}
                     <div role="status">
-                        {message}
+                        {outdated ? '선택한 시간이 지났어요. 새 시간을 선택해 주세요.' : message}
                         {memoryOnly && ' 저장소를 사용할 수 없어 이 화면에서만 유지됩니다.'}
                     </div>
                 </section>
@@ -499,7 +552,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                         height="1000"
                         alt="나무와 구급차가 있는 한봄병원 모형"
                     />
-                    {modifying && saved ? (
+                    {!improved && modifying && saved ? (
                         <div className="glass-note previous">
                             <Clock3 />
                             <span>
@@ -520,7 +573,7 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                 </aside>
             </main>
             <footer className="clinic-footer">
-                <span>교육용 모의 예약 · 실제 진료와 연결되지 않습니다.</span>
+                <span>모의 예약입니다. 실제 병원에 접수되지 않습니다.</span>
                 {!offline && (
                     <a href="/#projects">
                         한봄 디지털 발표회 <ArrowUpRight />
@@ -534,8 +587,8 @@ export default function Clinic({ version, artwork = '/assets/brand/clinic.webp',
                 <h2>바로봄 이용 안내</h2>
                 <p>진료과와 시간을 고르고 마지막에 확정하세요. 한 번에 한 건을 체험할 수 있어요.</p>
                 <p>
-                    오늘부터 4주간의 예시 시간표입니다. 시간은 한국 기준이며 병원과 의료진은 가상입니다. 진단이나
-                    실제 예약을 제공하지 않습니다.
+                    오늘부터 4주간의 예시 시간표입니다. 시간은 한국 기준이며 병원과 의료진은 가상입니다.
+                    진단이나 실제 예약을 제공하지 않습니다.
                 </p>
                 <p>예약은 현재 브라우저에만 저장돼요. 공용 기기에서는 사용 후 내 예약에서 취소해 주세요.</p>
                 <button className="primary" onClick={() => guide.current.close()}>

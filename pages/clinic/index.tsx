@@ -6,7 +6,8 @@ export default function Reservation() {
         <>
             <Head>
                 <title>바로봄 | 병원 진료 예약</title>
-                <link rel="stylesheet" href="/assets/clinic.css" />
+                <link rel="icon" href="/assets/brand/barobom.svg" type="image/svg+xml" />
+                <link rel="stylesheet" href="/assets/clinic.css?v=20261230-2" />
             </Head>
             <Clinic version={1} />
         </>
